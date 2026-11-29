@@ -99,7 +99,8 @@ integration suite runs separately (`.github/workflows/integration.yml`, manual d
   built on those (`REFUSED_SERIES`, `NoFreeSourceError`) degrades.
 - One run per weekday at 22:00 UTC plus Saturday 05:00 UTC (`vercel.json`), so the band trails an
   intraday move by up to a trading day.
-- Indicator states confirm on the same close (`CONFIRM_TIERS`, all 0), so a one-day blip can raise WATCH.
+- A worse indicator state confirms on the same close (only an improvement waits 2 clean closes,
+  `CONFIRM_TIERS`), so a one-day blip can raise WATCH.
 - Only the indicators keyed in `CALIB_MAP` (`src/domain-cuts.ts`) carry a measured cut; every other
   cut-line is a hand-set prior.
 - It cannot warn ahead of a crash that shows nothing first in credit, rates, volatility or trend.

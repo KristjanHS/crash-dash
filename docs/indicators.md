@@ -22,9 +22,9 @@ The reason behind each cut is in [indicator-cut-provenance.md](indicator-cut-pro
 Many signals skip `classify()` altogether and run bespoke scorers with their own
 constants (`scorers-price.ts` / `scorers-composite.ts`); count them off the registry.
 
-Every family confirms same-day (`families.ts CONFIRM_TIERS`, all tiers 0). The per-family table
-stays so that re-buffering one family later is a one-value edit. Today no indicator waits for a
-second close.
+A worse state confirms on the same close; an improvement stands down only after 2 clean closes
+(`CONFIRM_TIERS` in `src/family-table.ts`, 2 for every family). The per-family table stays so that
+re-buffering one family's stand-down is a one-value edit.
 
 Staleness is a flag, and it never vetoes a reading. A stale reading still scores at its frozen last
 value; only the band-level verdict-hold reacts to it. `lagCutFor()` resolves a per-indicator

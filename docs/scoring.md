@@ -8,15 +8,17 @@ and the reasons behind their cut-lines in [indicator-cut-provenance.md](indicato
 
 Every indicator scores GREEN / AMBER / RED off its level and/or its 20-day velocity.
 
-## 2. Confirmation (same-day)
+## 2. Confirmation (worse at once, better after 2 closes)
 
-A new state counts at once, in both directions; the raw state is the state. There is no 2-close
-buffer at the indicator layer: the free/keyless feeds this project is limited to already arrive late,
-and a buffer would stack a self-inflicted delay on top of an unavoidable one. The alert path is
-chattier for it.
+A worse state counts on the same close. An improvement counts only once it has held for 2 consecutive
+clean closes (`CONFIRM_TIERS` in `src/family-table.ts`, 2 for every family; the fold is
+`asymConfirmedStateSeries` in `src/domain-fold.ts`). Escalation gets no buffer because the
+free/keyless feeds this project is limited to already arrive late, and a buffer would stack a
+self-inflicted delay on top of an unavoidable one; the stand-down buffer is where whipsaw is bought
+back. So during a stand-down the raw state can read calmer than the confirmed state for a close.
 
 Positions work differently. The leg-level regime fold in `src/danger-engine.ts` keeps its own
-2-close confirmation on top of a re-risk deadband; only the *indicator* layer is same-day.
+symmetric 2-close confirmation on top of a re-risk deadband.
 
 ## 3. Confirmed states feed a family panel
 
@@ -71,9 +73,11 @@ are two different machines, each with its own list of inputs:
   it may still move the position by another route (the `cr`/`rt` families carry `MEMBER_WEIGHT` rows; only
   the early-warn nudge `ew` is cleanly notify-only).
 - What moves the POSITION (which leg you hold): the dial's rung window `[lo,hi]`. This is where
-  valuation / CAPE enters, as the `computeT1Dial` severity multiplier that deepens the rung and so the
-  window's top `hi` (CAPE is a member of no family; `MEMBER_WEIGHT.vb` is `{}`, so the valuation cell is
-  always `na`). Then the per-leg danger field inside that window (the family cells and their
+  valuation enters, through `ECY` (excess CAPE yield, trend-gated), the valuation family's one weighted
+  member. CAPE itself (F7) is an unscored context card that only feeds `ECY`, and `computeT1Dial`
+  carries no valuation multiplier. Valuation is a no-arm family (`NO_ARM_FAMILIES`), so `ECY` never arms
+  or widens the window; its `MEMBER_WEIGHT.ECY` row deepens the rung within the window through `legP`,
+  and it scores each leg through the `vb` cell (`FAMILY_LEG_WEIGHT.vb`). Then the per-leg danger field inside that window (the family cells and their
   `MEMBER_WEIGHT` rows); the exogenous danger term (a confirmed oil shock, G1, OVX or Brent, raises
   *every* leg's danger to at least its own `MEMBER_WEIGHT × severity`, more on the oil-sensitive ones; it
   is a worst-of `max` term, never added on top of the other families, so it re-orders the board rather
