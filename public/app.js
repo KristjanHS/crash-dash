@@ -41,7 +41,7 @@ import { wireFitToggle } from "./fit-toggle.js";
 import { renderDetailTab as renderDetailTabImpl, fetchDetailSeries, chipWindow, readDetailWindow, writeDetailWindow } from "./detail-tab.js";
 import { ladderChart } from "./ladder-chart.js";
 import { formatDelta, latestValue } from "./format.js";
-import { cardValueText } from "./card-value.js";
+import { cardValueHtml } from "./card-value.js";
 import { sortByFamilyOrder } from "./family-order.js";
 import { cardLagMark, familyLagCountMark, feedsBehindPill, intradayMark, intradayVerdictChip, lastPrintMark } from "./feed-age-mark.js";
 import { bottomPanelHTML, slowPanelHTML } from "./off-ladder-panel.js";
@@ -376,7 +376,7 @@ function renderZoneA({
 // off-ladder panels draw no cards). Callers map their own
 // data onto a CardSpec; this function owns the markup and NOTHING else.
 //
-//   CardSpec = { id, label, value, dot, tip?, ariaLabel, delta?, marker?, lagHtml? }
+//   CardSpec = { id, label, valueHtml (PRE-ESCAPED), dot, tip?, ariaLabel, delta?, marker?, lagHtml? }
 //   Dot      = { color, letter, label } | null   (null → neutral dim dot)
 //   Delta    = { text, tip? } | null             (inline, on the .card-value line)
 //   Marker   = { kind, tip } | null              (one head marker; see below)
@@ -443,7 +443,7 @@ function cardMarkup(spec) {
         ${marker}
         ${dot}
       </div>
-      <div class="card-value">${esc(spec.value)}${delta}</div>
+      <div class="card-value">${spec.valueHtml}${delta}</div>
     </article>
   `;
 }
@@ -538,7 +538,7 @@ function renderCard(meta, reading) {
   // ETFs cards paint the served 20d window return, never the level. A `redacted` row (R7a) reads
   // "withheld (licence)" — its null is a withheld level, not a missing reading (`card-value.js`).
   const windowReturn = meta.family === "pension-drawdown" ? (reading?.return20d ?? null) : undefined;
-  const value = cardValueText(meta, reading);
+  const valueHtml = cardValueHtml(meta, reading);
 
   // State dot: letter + aria-label, never color-only. No reading -> neutral. VT
   // relabels its G/A/R with term-structure vocabulary (VT_DOT — contango/flat/
@@ -590,9 +590,9 @@ function renderCard(meta, reading) {
   // marker takes its colour from the FIRST note, so the ordering here is a priority:
   // pending (transient, act on it) before context (permanent property).
   const notes = [];
-  // raw flipped without confirming on the close this reading was scored. Every indicator confirms
-  // same-day, so a FRESH reading can never diverge — this only fires on a stored legacy row. Skip for
-  // value-only cards: they assert no state anywhere, so a placeholder rawState/state must never badge.
+  // raw flipped without confirming on the close this reading was scored. A worse state confirms
+  // same-day, but an improvement waits 2 clean closes (`CONFIRM_TIERS`), so this fires during a
+  // stand-down. Skip for value-only cards: they assert no state anywhere, so a placeholder rawState/state must never badge.
   if (reading && !reading.valueOnly && reading.rawState !== reading.state) {
     notes.push({ kind: "pending", text: "pending", tip: "raw state flipped without confirming on that close" });
   }
@@ -619,7 +619,7 @@ function renderCard(meta, reading) {
   return cardMarkup({
     id: meta.id,
     label: meta.label,
-    value,
+    valueHtml,
     dot,
     tip: cardTip,
     ariaLabel: name,
