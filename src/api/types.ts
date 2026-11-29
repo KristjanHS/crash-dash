@@ -48,8 +48,19 @@ import type { Episode, ExposureReplayPoint } from "../exposure-replay.js";
  * construction (P3). `openapi.yaml`'s `AlertRecord` schema is the remaining
  * separate copy; the contract test (contract.test.ts) guards that drift.
  */
-// `runInputs` is replay-only (`withRunInputs` reads) — never on the wire.
-export type AlertRecordDTO = Omit<AlertRecord, "runInputs">;
+// `runInputs` is replay-only (`withRunInputs` reads) — never on the wire. The four dead channel-verdict
+// columns are re-declared ONLY to carry `@deprecated` on the wire type (openapi `deprecated: true`); their
+// types stay indexed off the store's, so the by-construction identity holds.
+export type AlertRecordDTO = Omit<AlertRecord, "runInputs" | "fin" | "rate" | "coincident" | "finReds"> & {
+  /** @deprecated Dead column, always 0; kept for schema compatibility. */
+  fin: AlertRecord["fin"];
+  /** @deprecated Dead column, always 0; kept for schema compatibility. */
+  rate: AlertRecord["rate"];
+  /** @deprecated Dead column, always GREEN; kept for schema compatibility. */
+  coincident: AlertRecord["coincident"];
+  /** @deprecated Dead column, always 0; kept for schema compatibility. */
+  finReds: AlertRecord["finReds"];
+};
 
 /**
  * A per-indicator reading as exposed by GET /status — a `StoredReading` plus the

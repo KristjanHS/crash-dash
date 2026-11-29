@@ -777,19 +777,23 @@ components:
             or `no-dial` (a dial-less/degraded run — band IS the escalator floor, none fired). Null on pre-migration rows.
         fin:
           type: integer
-          description: legacy NOT-NULL channel-verdict column — constant sentinel (always 0) since the verdict retirement 2026-07-15; column drop is DDL, deferred behind the Stage-3 gate
+          deprecated: true
+          description: "Dead column, always 0 (or GREEN for coincident); kept for schema compatibility."
         rate:
           type: integer
-          description: legacy NOT-NULL channel-verdict column — constant sentinel (always 0) since 2026-07-15; drop deferred behind the Stage-3 DDL gate
+          deprecated: true
+          description: "Dead column, always 0 (or GREEN for coincident); kept for schema compatibility."
         geoFlags:
           type: integer
           description: manual active geo-flag count (loadGeoActiveCount) this run — the REAL value feeding the escalator floor (audit rank 13; was hardcoded 0, misstating the audit trail)
         coincident:
           $ref: "#/components/schemas/State"
-          description: legacy NOT-NULL channel-verdict column — constant sentinel (always GREEN) since 2026-07-15; drop deferred behind the Stage-3 DDL gate
+          deprecated: true
+          description: "Dead column, always 0 (or GREEN for coincident); kept for schema compatibility."
         finReds:
           type: integer
-          description: legacy NOT-NULL channel-verdict column — constant sentinel (always 0) since 2026-07-15; drop deferred behind the Stage-3 DDL gate
+          deprecated: true
+          description: "Dead column, always 0 (or GREEN for coincident); kept for schema compatibility."
         firedAt: { type: string, format: date-time, description: when this run fired (every run) }
         pushedAt:
           type: [string, "null"]
