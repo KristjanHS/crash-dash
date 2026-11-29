@@ -1,0 +1,5 @@
+# README stats block: python3 -I ~/projects/claudeconf/scripts/agentic_stats.py --config scripts/agentic-stats.toml [--check]
+[[repo]]
+name = "crash-dash"
+path = ".."
+langs = ["ts"]
