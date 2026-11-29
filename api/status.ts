@@ -53,7 +53,8 @@ type StatusSeams = { env: Env; now?: Date; freshness?: (store: ReadStore, now: D
 const passesRedaction = (id: string): boolean => !hidesLevel(id) && !isLicensedId(id);
 
 /** The served `/status` body from the FULL one: restricted reading levels (value/delta20/return20d) and the verdict's
- *  VIXCLS/VXVCLS levels null; `ratio` is a 2-input derived value and stays. `licensedEstimates` = the readings of
+ *  VIXCLS/VXVCLS levels null; `ratio` is a 2-input derived value and stays. Each nulled reading is stamped
+ *  `redacted: true` (its level WITHHELD, its state still the scored one). `licensedEstimates` = the readings of
  *  THIS body whose served row is an estimate carried over a licensed lead (`isLicensedEstimateId`) — nulled the same
  *  way; the body cannot tell them apart itself (`estimated` is a card label, absent on an EOD run's own estimate row).
  *  Pure — `serveRedactable`'s redact. */
@@ -64,7 +65,7 @@ export function redactStatus(raw: StatusResponse, licensedEstimates: { has(r: Re
     readings: raw.readings.map((r) =>
       passesRedaction(r.indicatorId) && !licensedEstimates.has(r)
         ? r
-        : { ...r, value: null, delta20: null, ...(r.return20d !== undefined ? { return20d: null } : {}) },
+        : { ...r, value: null, delta20: null, ...(r.return20d !== undefined ? { return20d: null } : {}), redacted: true as const },
     ),
   };
 }

@@ -681,6 +681,12 @@ components:
         delta20:
           type: [number, "null"]
           description: null exactly where `value` is (R7a); a number otherwise.
+        redacted:
+          type: boolean
+          enum: [true]
+          description: >-
+            R7a: set on exactly the rows whose `value`/`delta20` the served body withholds (the cases `value` lists) —
+            the level is withheld, not missing, and `rawState`/`state` are the real scored states. ABSENT otherwise.
         rawState: { $ref: "#/components/schemas/State" }
         state: { $ref: "#/components/schemas/State" }
         ageDays:

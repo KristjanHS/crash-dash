@@ -116,8 +116,9 @@ describe("GET /api/status - licensed values withheld from every body", () => {
     for (const res of [await getLic(), await getLic(bearer())]) {
       const body = (await res.json()) as StatusResponse;
       const byId = new Map(body.readings.map((r) => [r.indicatorId, r]));
-      expect(byId.get("F1")).toMatchObject({ value: null, delta20: null, state: "GREEN" });
+      expect(byId.get("F1")).toMatchObject({ value: null, delta20: null, state: "GREEN", redacted: true });
       expect(byId.get("R1")).toMatchObject({ value: 1.5, delta20: 0.1 });
+      expect(byId.get("R1")).not.toHaveProperty("redacted");
       expect(body.verdict).toMatchObject({ vix: null, vix3m: null, fallVelocity: null, ratio: 0.92 });
     }
   });
@@ -317,6 +318,7 @@ describe("GET /api/status - served body = redactStatus(raw body)", () => {
             "label": "HY OAS",
             "lag": false,
             "rawState": "GREEN",
+            "redacted": true,
             "source": "run-row",
             "state": "GREEN",
             "unit": "days",
@@ -343,6 +345,7 @@ describe("GET /api/status - served body = redactStatus(raw body)", () => {
             "label": "Value XDEV",
             "lag": false,
             "rawState": "GREEN",
+            "redacted": true,
             "return20d": null,
             "source": "run-row",
             "state": "GREEN",
@@ -358,6 +361,7 @@ describe("GET /api/status - served body = redactStatus(raw body)", () => {
             "label": "Dev Europe VGK",
             "lag": false,
             "rawState": "GREEN",
+            "redacted": true,
             "return20d": null,
             "source": "run-row",
             "state": "GREEN",

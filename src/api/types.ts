@@ -87,6 +87,9 @@ export type ReadingDTO = Omit<StoredReading, "value" | "delta20"> & {
   // R7a: null on a PENSION / ETFs-card / `isLicensedId` row, for every request; a number otherwise.
   value: number | null;
   delta20: number | null;
+  /** R7a: set on exactly the rows `redactStatus` (api/status.ts) nulled — the level is WITHHELD on the served body,
+   *  not missing, and `state`/`rawState` are the real scored states. ABSENT on every other row. */
+  redacted?: true;
   label: string;
   ageDays: number;
   /**
