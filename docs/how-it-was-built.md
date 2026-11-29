@@ -1,8 +1,8 @@
 # How it was built
 
 The code is written by a coding agent (Claude Code), working from plans in [plans/](plans/) under the
-project rules in `.claude/rules/`. I write the plans and make the rulings marked `[USER]` in the code and
-docs. Five trails follow. Each one gives the problem, what the agent produced, what changed and why, the
+project rules in `.claude/rules/`. I set the goals, review the plans and make the rulings marked `[USER]` in
+the code and docs. Five trails follow. Each one gives the problem, what the agent produced, what changed and why, the
 quoted diff, and the check that guards it now.
 
 Terms used below: the *band* is the alert level pushed to a phone (OK, WATCH, WARNING, CRITICAL); the
@@ -124,8 +124,8 @@ because the cut shortened the index titles on purpose. A floor keeps a broken pa
 What I decided. A new class goes into the taxonomy only when I ask for one (`docs/claim-verification.md:9`,
 `.claude/rules/doc-writing.md:39`). Lessons the agent was not asked to file go into the commit message.
 
-The guard now. Three mutations were each run red before the test shipped: a changed route ("§56 routes to
-measurements.md, which has no `## 56` heading"), a deleted tombstone and a duplicated ordinal.
+The guard now. The test fails on a changed route ("§56 routes to measurements.md, which has no `## 56`
+heading"), a deleted tombstone and a duplicated ordinal.
 
 ## 5. A failed publish that printed nothing
 
