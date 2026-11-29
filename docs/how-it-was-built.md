@@ -18,12 +18,11 @@ two rows had rotted while nothing ran them: `src/run.ts` had become a short re-e
 uncovered branch is unreachable under vitest, and `src/fred.ts` branches measured 76.38 against a bar of 85.
 The `run.ts` row moved onto the three files its logic had moved to. Two coverage passes, one per vitest
 project, were rejected: the second pass overwrites the first pass's map, so files only the first touches
-would read 0%.
+would read 0%. Both reasons sit in a comment above the new step (`.github/workflows/ci.yml:93-106`).
 
 ```diff
 -      - name: Test (unit — integration half self-skips without DB_TESTS=1 + creds)
 -        run: npm test
-+      # […] a comment giving both reasons, now ci.yml:93-105
 +      - name: Test (unit + coverage gate — integration half self-skips without DB_TESTS=1 + creds)
 +        run: npm run coverage -- --silent
 ```
@@ -42,7 +41,10 @@ floor of 55. The stable rows were tightened, and the loose ones now say they are
 +          "src/fred.ts": { statements: 92, branches: 74, functions: 98, lines: 95 },
 ```
 
-The guard now. The CI step at `.github/workflows/ci.yml:106`, and the same thresholds at `make ship`
+What I decided. Every finished change is reviewed by a separate agent that did not write it. That review is
+what caught the false comment.
+
+The guard now. The CI step at `.github/workflows/ci.yml:107`, and the same thresholds at `make ship`
 (`$COV` in `scripts/ship.sh`). The rule for the next re-measure sits in `vitest.config.ts:112-121`.
 
 ## 2. The notify-band oracle
@@ -71,7 +73,7 @@ What I decided. Where the push cuts sit is my call; the repo marks it a `[USER D
 (`docs/reference.md:41`). The scenario file states the rule for a mismatch: fix the scenario, never the
 production code (`scripts/simulate-notify.ts:212-214`).
 
-The guard now. `.github/workflows/ci.yml:109-113`, and `npm run check` runs it on every local check
+The guard now. `.github/workflows/ci.yml:110-114`, and `npm run check` runs it on every local check
 (`scripts/check.sh:62`). Its limit is written down: the simulator sets indicator states directly, so it never
 touches the cut layer, and a green run proves nothing about a cut change (`.claude/rules/research-probes.md:31`).
 
@@ -98,6 +100,9 @@ enough, because the service-role key is also a JWT starting `eyJ`. So the stamp 
 +  if (claims.role !== "anon")
 +    throw new StampRefusal(`SUPABASE_ANON_KEY is a JWT with role ${JSON.stringify(claims.role)}, not "anon" — refusing to publish it`);
 ```
+
+What I decided. The repo is public, so no production value goes into git: `.env.example` holds placeholders
+only (`docs/reference.md:900`).
 
 The guard now. `scripts/stamp-deploy-config.test.ts` covers each refusal, including a service-role key, another
 project's key and a placeholder spelling that no token covers. After a deploy, `scripts/probe-prod-smoke.ts:10` checks that the served
