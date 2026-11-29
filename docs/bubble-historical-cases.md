@@ -8,9 +8,9 @@
 # Historical Bubble Cases and Pattern Analysis
 
 ## Table of Contents
-1. [Late 1990s: Dotcom Bubble](#dotcom-bubble)
-2. [Late 2017: Crypto Bubble](#crypto-bubble)
-3. [2020-21: Pandemic Bubble Complex](#pandemic-bubble)
+1. [Late 1990s: Dotcom Bubble](#dotcom-bubble-1995-2000)
+2. [Late 2017: Crypto Bubble](#crypto-bubble-2017)
+3. [2020-21: Pandemic Bubble Complex](#pandemic-bubble-2020-2021)
 4. [Common Patterns and Lessons](#common-patterns)
 
 ---

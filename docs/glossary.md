@@ -22,7 +22,10 @@ early warning. A widening spread = a warning sign.
 thresholds, AMBER = elevated, RED = severe.
 
 **Danger dial / regime** — the live alert engine: the family panel rolls up into a graded dial whose
-regime (Calm/Caution/Stress/Crisis) maps 1:1 to the pushed band (OK/WATCH/WARNING/CRITICAL).
+regime (Calm/Caution/Stress/Crisis) gives a starting band (OK/WATCH/WARNING/CRITICAL). The pushed band is
+not always that one. It rises with the dial at once but steps down only after the lower reading has held
+for a couple of days, and it is then raised to the floor of any escalator that fired (such as a credit-spread
+blowout or a geopolitical flag), so the pushed band can sit above the dial's regime.
 
 **9-leg rotation ladder / held leg** — nine risk rungs from aggressive equities down to cash; the
 danger field picks which rung ("held leg") to hold as danger shifts.
