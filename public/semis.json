@@ -1,5 +1,5 @@
 {
-  "run": "2026-11-27",
+  "run": "2026-11-29",
   "rules": [
     "Catch-up: a SEC0 close above every one of the prior 250 fills each unfilled tranche whose gates are clear. Rates absorbed: a rates family that fails reads n/a (out of the count, never met) when DFII10 made a new 60-close high within the last 20 SEC0 closes while SEC0 rose over them.",
     "The episode box holds every tranche when a coincident and a lead cluster both vote (a strict majority of their live members — see Episode gates), or when a capex_guides sign row blocks; every other BLOCK (dram_contract, taiwan_export …) is shown and holds nothing; below quorum (70 % of members live) T2/T3 hold too. A gate on an unread feed reads n/a and holds; the close decides.",
@@ -70,14 +70,14 @@
     {
       "sign": "real_yield",
       "measure": "probe:dfii10",
-      "label": "UNCHANGED 11-24",
+      "label": "UNCHANGED 11-25",
       "lean": "neutral (single-source)",
-      "finding": "DFII10 2.79 % close 11-24 · Δ120 +72 bp vs +75 bp line under line — the real yield stays under the 3.0 % bear line after the 11-19 10y TIPS reopening cleared at the highest auction real yield since 2002, and the nominal 10y sits under the 5.25 % bear leg at tipswatch 5.05 % close 11-19, FRED 11-24",
+      "finding": "DFII10 2.73 % close 11-25 · Δ120 +62 bp vs +75 bp line under line — the real yield has eased back under the 3.0 % bear line after the 11-19 10y TIPS reopening cleared at the highest auction real yield since 2002, and the nominal 10y sits under the 5.25 % bear leg at tipswatch 5.05 % close 11-19, FRED 11-25",
       "why": "[manual] box sign 1 `real_yield` (measured only, never blocks; the probe reads DFII10 `R4` · 10y `R2`); cadence at CPI/FOMC; src F:11",
       "measurable": "bear = DFII10 ≥ 3.0 % sustained ∧ 10y > 5.25 %; \"sustained\" window unstated",
       "block": true,
-      "checked": "2026-11-27",
-      "due": "2026-11-27",
+      "checked": "2026-11-29",
+      "due": "2026-11-29",
       "primary": [
         "https://fred.stlouisfed.org/series/DFII10"
       ],
@@ -86,6 +86,10 @@
       ],
       "seed": [],
       "sources": [
+        {
+          "date": "2026-11-25",
+          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10&cosd=2026-02-02"
+        },
         {
           "date": "2026-11-24",
           "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10&cosd=2026-01-31"
@@ -101,14 +105,10 @@
         {
           "date": "2026-11-23",
           "url": "https://fred.stlouisfed.org/series/DFII10"
-        },
-        {
-          "date": "2026-11-20",
-          "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10&cosd=2026-01-28"
         }
       ],
       "extendedOn": "2026-11-13",
-      "quiet": 23,
+      "quiet": 24,
       "blocked": {
         "on": "2026-11-13",
         "by": "US Oct CPI",
@@ -128,8 +128,8 @@
       "why": "[manual] box sign 4 `memory_turn` (manual half) + the spot-vs-contract gate; cadence quarterly, ~1 wk before qtr start; src B:9, B:22, B:70, B:75",
       "measurable": "TrendForce next-qtr conventional DRAM contract q/q: bear ≤ 0 %; turn = decline narrowing 2 qtrs (−20 → −10/15 → 0/5)",
       "block": false,
-      "checked": "2026-11-27",
-      "due": "2026-11-27",
+      "checked": "2026-11-29",
+      "due": "2026-11-29",
       "primary": [],
       "search": [
         "TrendForce DRAM contract price forecast 1Q27 QoQ"
@@ -144,11 +144,11 @@
         },
         {
           "date": "2026-11-11",
-          "url": "https://www.trendforce.com/presscenter/news/20260930-13258.html"
+          "url": "https://cryptobriefing.com/trendforce-pc-dram-prices-rise-4q26/"
         },
         {
           "date": "2026-11-11",
-          "url": "https://cryptobriefing.com/trendforce-pc-dram-prices-rise-4q26/"
+          "url": "https://www.trendforce.com/presscenter/news/20260930-13258.html"
         },
         {
           "date": "2026-11-11",
@@ -216,8 +216,8 @@
         }
       ],
       "cadence": 91,
-      "extendedOn": "2026-11-27",
-      "quiet": 21
+      "extendedOn": "2026-11-29",
+      "quiet": 22
     },
     {
       "sign": "mu_dio",
@@ -261,7 +261,7 @@
     },
     {
       "sign": "mu_gm",
-      "label": "STALE 11-19",
+      "label": "HELD until 2026-12-04",
       "lean": "unknown until 2026-12-17 (draft)",
       "finding": "Micron's FQ1-27 non-GAAP gross-margin guide stays about 86.25 % (GAAP about 85.95 %), a step down from the 87.0 % FQ4 print, with no re-guide since; Micron has now set its FQ1-27 report for 12-17, GlobeNewswire via finviz 11-19",
       "why": "[manual] feeds no box sign — context only, cannot block (a block holds nothing); cadence MU print; src B:8, B:78",
@@ -336,8 +336,8 @@
       "why": "[manual] feeds no box sign — context only, cannot block (a block holds nothing); cadence monthly (~17th bulletin); src B:52, B:56, B:67",
       "measurable": "sourced 2027 HBM oversupply/ASP cut vs TrendForce's 2027 ASP forecast; BLOCKING = none (context row) · draft: bear = a named house (TrendForce, UBS, KB, Counterpoint) calls 2027 HBM oversupply or a blended ASP cut ; fizzle = 2027 HBM ASP forecasts hold ≥ +100 % y/y and supply called tight through 2027 ; neutral = no in-window house view",
       "block": false,
-      "checked": "2026-11-27",
-      "due": "2026-11-27",
+      "checked": "2026-11-29",
+      "due": "2026-11-29",
       "primary": [],
       "search": [
         "HBM4 pricing share 2027 Micron SK hynix Samsung"
@@ -363,39 +363,11 @@
         {
           "date": "2026-10-31",
           "url": "https://www.thetechoutlook.com/current-affairs/business/samsung-electronics-announces-q3-2026-results-operating-profit-reported-at-krw-107-4-trillion/"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://trendforce.com/news/2026/10/29/news-samsung-says-hbm-share-matches-dram-standing-as-hbm4-sales-triple-ds-margin-hits-72-10-lta-clients-signed"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://news.samsung.com/global/samsung-electronics-announces-third-quarter-2026-results"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://www.digitaltoday.co.kr/en/view/121461/samsung-electronics-memory-demand-rise-hbm4-sales-triple"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://www.trendforce.com/news/?p=65900"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://news.samsungsemiconductor.com/global/samsung-electronics-announces-third-quarter-2026-results/"
-        },
-        {
-          "date": "2026-10-28",
-          "url": "https://www.fool.com/earnings/call-transcripts/2026/10/28/sk-hynix-skhy-q3-2026-earnings-call-transcript/"
-        },
-        {
-          "date": "2026-10-28",
-          "url": "https://news.skhynix.com/"
         }
       ],
       "cadence": 30,
-      "extendedOn": "2026-11-27",
-      "quiet": 21
+      "extendedOn": "2026-11-29",
+      "quiet": 22
     },
     {
       "sign": "china_memory",
@@ -510,8 +482,8 @@
       "why": "[manual] feeds no box sign — context only, cannot block (a block holds nothing); cadence monthly ~10th; src C:16, C:59, C:68",
       "measurable": "2 consecutive m/m falls with y/y < +30 % (C:68); alt 2 y/y < ~+20 % after > +40 % [M] (C:16); BLOCKING = none (context row) · draft: bear = 2 consecutive m/m falls with y/y < +30 %, or 2 months y/y < +20 % after a > +40 % run ; fizzle = y/y ≥ +30 % with at most one m/m dip ; neutral = no monthly print in window",
       "block": false,
-      "checked": "2026-11-27",
-      "due": "2026-11-27",
+      "checked": "2026-11-29",
+      "due": "2026-11-29",
       "primary": [],
       "search": [
         "TSMC monthly revenue September 2026 year over year"
@@ -533,7 +505,7 @@
       ],
       "cadence": 30,
       "extendedOn": "2026-11-14",
-      "quiet": 16
+      "quiet": 17
     },
     {
       "sign": "capex_guides",
@@ -543,8 +515,8 @@
       "why": "[manual] box sign 2 `capex_clock` (manual half; the probe measures `HCX`); cadence at prints; src C:30, C:49, C:68",
       "measurable": "Big-4 first 2027 capex ≤ +10 %, \"pacing\"/lease-cancel language, raise on component cost only; confirmer 2 of 3 anchors (NVDA, TSMC, AVGO) raise with SOX > 50d — hypothesis, confidence low · draft: bear = a Big-4 first 2027 capex guide ≤ +10 % y/y, a cut, or pacing/lease-cancel language ; fizzle = 2027 capex raised at 2 of the Big-4 or 2 of 3 anchors (NVDA, TSMC, AVGO) raise ; neutral = no 2027 guide given yet",
       "block": true,
-      "checked": "2026-11-27",
-      "due": "2026-11-27",
+      "checked": "2026-11-29",
+      "due": "2026-11-29",
       "primary": [
         "https://abc.xyz/investor/news/",
         "https://www.microsoft.com/en-us/investor",
@@ -563,7 +535,7 @@
           "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/"
         }
       ],
-      "extendedOn": "2026-11-27",
+      "extendedOn": "2026-11-29",
       "leanLog": [
         {
           "date": "2026-10-20",
@@ -586,13 +558,13 @@
         "reviewBy": "2027-01-10"
       },
       "searchNext": [
-        "Microsoft Alphabet Meta Amazon 2027 capital expenditures outlook investor conference",
-        "hyperscaler 2027 capital expenditures guidance raised"
+        "hyperscaler 2027 capital expenditures guidance raised",
+        "Microsoft Alphabet Meta Amazon first 2027 capital expenditures guide figure"
       ]
     },
     {
       "sign": "ai_funding",
-      "label": "CHANGED",
+      "label": "HELD until 2026-12-04",
       "lean": "neutral (draft)",
       "finding": "Banks including ING, HSBC and SocGen are offloading AI data-centre loans, some Oracle-linked ones below face value, and press reports record Oracle CDS spreads as the stock slides, but no dated CDS close is printed and no AI financing has been pulled — Oracle says its OpenAI cloud contract is fully funded, dataconomy 11-26",
       "why": "[manual] feeds no box sign — context only, cannot block (a block holds nothing); cadence weekly; src C:37, C:41, E:37",
@@ -646,7 +618,7 @@
     },
     {
       "sign": "lab_revenue",
-      "label": "STALE 11-11",
+      "label": "HELD until 2026-12-04",
       "lean": "neutral (draft)",
       "finding": "OpenAI told investors a ~$50B run-rate at end-Sep vs the ~$70B circulated — partner sales counted net, Q3 run-rate growth 77 %; Bloomberg sources say it still sees the run-rate reaching or topping US$70B by end-2026, newsquawk 10-09",
       "why": "[manual] feeds no box sign — context only, cannot block (a block holds nothing); cadence at headline; src C:40-41, E:32",
@@ -673,7 +645,7 @@
     },
     {
       "sign": "mu_strike",
-      "label": "STALE 11-17",
+      "label": "HELD until 2026-12-04",
       "lean": "neutral (draft)",
       "finding": "The Taoyuan union ended its bonus talks with Micron, formally conceding its profit-share campaign failed and skipping the 11-17 session, with some members expected to sign the company's offer; no strike date or walkout since the symbolic 10-22 one, Taichung already settled, though no settlement is signed at Taoyuan, Taipei Times 11-13",
       "why": "[manual] feeds no box sign — context only, cannot block (a block holds nothing); cadence event; src E:38",
@@ -720,8 +692,8 @@
       "why": "[manual] box sign 6 `taiwan_export` (manual only); cadence weekly; src C:63-64, D:69-73, F:16",
       "measurable": "box sign 6: Section 232 phase 2, export controls, Strait — event: widened China restriction, Strait incident, new US control tier, Section 232 phase-2 chip tariffs · draft: bear = a new US control tier, a Section 232 phase-2 chip-tariff proclamation, or a Strait incident ; neutral = allied-alignment moves (Taiwan-side controls) with no US tier or tariff ; fizzle = controls eased or phase 2 shelved",
       "block": false,
-      "checked": "2026-11-27",
-      "due": "2026-12-04",
+      "checked": "2026-11-29",
+      "due": "2026-12-06",
       "primary": [],
       "search": [
         "US chip export controls Taiwan Section 232 semiconductor tariff"
@@ -749,8 +721,8 @@
         }
       ],
       "searchNext": [
-        "Taiwan Trade Act amendment AI servers advanced chips China controlled list effective date",
-        "Section 232 semiconductor tariff phase two proclamation"
+        "Section 232 semiconductor tariff phase two proclamation",
+        "Taiwan Trade Act amendment China controlled items AI servers advanced chips"
       ]
     },
     {
@@ -798,7 +770,7 @@
     },
     {
       "sign": "yen_carry",
-      "label": "PROBE 11-26",
+      "label": "PROBE 11-27",
       "lean": "fizzle",
       "finding": "The yen slid to its weakest in ten weeks, tradingnews USD/JPY — intraday 11-11, just under the 160 line Tokyo is seen defending after disclosing its summer intervention, with the BoJ eyeing a December hike; no carry unwind — the 10-close move stays well inside 3 %, tradingnews 11-11",
       "why": "[dash] box sign `yen_carry` (`F17`) — a probe row: its lean is read off that family, never researched, cannot block; cadence daily; src D:59",
@@ -809,7 +781,7 @@
         "tripped": "bear",
         "clear": "fizzle"
       },
-      "checked": "2026-11-26",
+      "checked": "2026-11-27",
       "due": "2026-11-21",
       "primary": [],
       "search": [
@@ -877,14 +849,14 @@
     },
     {
       "sign": "curve_10y3m",
-      "label": "PROBE 11-26",
+      "label": "PROBE 11-27",
       "lean": "fizzle",
       "finding": "FRED T10Y3M +0.83 pp close 10-16 (0.82 close 10-15, 0.95 close 10-13) — narrowing but not inverted, FRED 10-16",
       "why": "[dash] box sign 9 `curve_10y3m` (close-only, `T10Y3M_RAW`) — a probe row: its lean is read off that family, never researched, cannot block; cadence daily; src F:21",
       "measurable": "bear = 10y−3m < 0 on raw daily T10Y3M (T10Y3M_RAW, not R1's 21-close mean; box curve_10y3m trips) ; fizzle = box curve_10y3m clear",
       "block": false,
       "probe": true,
-      "checked": "2026-11-26",
+      "checked": "2026-11-27",
       "due": "2026-10-24",
       "primary": [],
       "search": [
@@ -905,7 +877,7 @@
     },
     {
       "sign": "cg_drop",
-      "label": "PROBE 11-26",
+      "label": "PROBE 11-27",
       "lean": "neutral",
       "finding": "metalcharts gold-to-copper 637 intraday 10-17 (from 619 intraday 10-14), 52-wk range 605–915 — copper/gold off a few percent in three sessions, still near its 52-wk high, no 20d change figure on the page, metalcharts 10-17",
       "why": "[dash] box sign 10 `cg_drop` (close-only, `CG`) — a probe row: its lean is read off that family, never researched, cannot block; cadence daily; src F:21",
@@ -916,7 +888,7 @@
         "tripped": "fizzle",
         "clear": "neutral"
       },
-      "checked": "2026-11-26",
+      "checked": "2026-11-27",
       "due": "2026-10-24",
       "primary": [],
       "search": [
@@ -949,8 +921,8 @@
       "why": "[manual] feeds the watch's manual set — PC/client units as the memory-cost demand-destruction carrier (Intel Q3 10-29 guided PC chip revenue −20 % q/q with the slump through 1H27; the clause sat on Samsung and AMD, not Intel); cadence at Intel/AMD prints + the quarterly Counterpoint/IDC PC shipment release",
       "measurable": "bear = Intel or AMD guides client/PC revenue down ≥ 10 % q/q naming memory or component cost, or quarterly PC shipments fall y/y for 2 prints ; neutral = PC flat with data-center carrying the guide ; fizzle = PC units up y/y with memory cost absorbed; BLOCKING = none (context row)",
       "block": false,
-      "checked": "2026-11-27",
-      "due": "2026-11-27",
+      "checked": "2026-11-29",
+      "due": "2026-11-29",
       "primary": [
         "https://www.intc.com/",
         "https://ir.amd.com/",
@@ -993,46 +965,10 @@
         {
           "date": "2026-11-03",
           "url": "https://www.sec.gov/Archives/edgar/data/0000002488/000000248826000188/q32026991.htm"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://hothardware.com/news/intel-data-center-surges-78-lingering-pc-slump-crushes-shares"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://gamesbeat.com/intel-hits-targets-in-q3-but-stock-falls-23-on-weak-q4-forecast/"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://finviz.com/news/412059/intel-reports-third-quarter-2026-financial-results"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://cryptobriefing.com/intel-ceo-lip-bu-tan-q3-memory-costs/"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://www.intc.com/news-events/press-releases/detail/1786/intel-reports-third-quarter-2026-financial-results"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://www.techpowerup.com/354291/intel-reports-third-quarter-2026-financial-results"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://wccftech.com/intel-q3-2026-earnings-data-center-nearly-matches-pc-business/"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://www.intc.com/"
-        },
-        {
-          "date": "2026-10-29",
-          "url": "https://www.sec.gov/Archives/edgar/data/0000050863/000005086326000188/q326earningsrelease.htm"
         }
       ],
       "cadence": 30,
-      "extendedOn": "2026-11-27",
+      "extendedOn": "2026-11-29",
       "leanLog": [
         {
           "date": "2026-11-03",
@@ -1047,7 +983,7 @@
           "lean": "bear"
         }
       ],
-      "quiet": 12
+      "quiet": 13
     }
   ],
   "events": [
@@ -1086,9 +1022,7 @@
       ],
       "escalationIf": "capex cut, ROI hedging, first 2027 ≤ +10 % (C:30)",
       "fizzleIf": "2027 capex raised",
-      "holds": [
-        "T3"
-      ],
+      "holds": [],
       "secondary": false,
       "status": "mixed: Microsoft FY27 Q1 capex incl. finance leases US$45.2B, Q2 to exceed US$50B, calendar-2026 spend ~US$170B on third-party capacity delays with H2 accelerating, FY27 FCF-positive, demand above supply; Alphabet 2026 capex range US$195–205B held, 'continue to expect our CapEx to increase significantly in 2027', ROIC 'meaningfully above our cost of capital' — no cut, no ROI hedging, Alphabet's 2027 direction up without a figure, 10-28 — unchecked: first 2027 capex guide (Microsoft gave none; Alphabet's is directional, no figure) · called: capex_guides=neutral",
       "verifyChecked": "2026-10-27",
@@ -1386,7 +1320,7 @@
       "secondary": false,
       "dateNote": "est.: expected in the lame duck before the funding deadline; no vote date set",
       "status": "NOT DUE until 2026-12-11",
-      "verifyChecked": "2026-11-26"
+      "verifyChecked": "2026-11-29"
     },
     {
       "date": "2027-01-03",
@@ -1417,21 +1351,12 @@
   ],
   "calendar": [
     {
-      "date": "2026-11-27",
-      "sign": "taiwan_export",
-      "event": "China gallium/germanium/antimony ban suspension ends",
-      "matters": "escalation: no extension · fizzle: extended",
-      "verified": true,
-      "dateNote": "no extension news found; source 2025-11",
-      "verifyChecked": "2026-11-06"
-    },
-    {
       "date": "2026-12-01",
       "sign": "korea_exports",
       "event": "Korea Nov exports",
       "matters": "escalation: weak · fizzle: strong",
       "verified": false,
-      "verifyChecked": "2026-11-26"
+      "verifyChecked": "2026-11-29"
     },
     {
       "date": "2026-12-03",
@@ -1440,7 +1365,7 @@
       "matters": "escalation: 3MMA m/m < 0 · fizzle: —",
       "verified": false,
       "dateNote": "~12-03–10",
-      "verifyChecked": "2026-11-26"
+      "verifyChecked": "2026-11-29"
     },
     {
       "date": "2026-12-04",
@@ -1556,6 +1481,14 @@
   ],
   "runs": [
     {
+      "date": "2026-11-29",
+      "t1": "1/4 ✗",
+      "t2": "1/4 ✗",
+      "t3": "1/4 ✗",
+      "live": "✗✗✗",
+      "watch": "HIGH"
+    },
+    {
       "date": "2026-11-27",
       "t1": "0/4 ✗",
       "t2": "0/4 ✗",
@@ -1586,14 +1519,6 @@
       "t3": "1/4 ✗",
       "live": "✗✗✗ prov.",
       "watch": "SEVERE"
-    },
-    {
-      "date": "2026-11-23",
-      "t1": "0/4 ✗",
-      "t2": "0/4 ✗",
-      "t3": "1/4 ✗",
-      "live": "✗✗✗ prov.",
-      "watch": "SEVERE"
     }
   ],
   "verdict": {
@@ -1612,10 +1537,10 @@
           "job": "regime",
           "agg": "kOfN"
         },
-        "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.640>0✗",
+        "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.679>0✗",
         "verdict": "unmet",
         "live": {
-          "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.640>0✗ @11-26",
+          "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.679>0✗",
           "verdict": "unmet"
         }
       },
@@ -1634,10 +1559,10 @@
           "agg": "kOfN",
           "variant": "absΔ10"
         },
-        "value": "Δ10 -0.1771>0",
+        "value": "Δ10 -0.1212>0",
         "verdict": "unmet",
         "live": {
-          "value": "Δ10 -0.1771>0 @11-25",
+          "value": "Δ10 -0.1212>0",
           "verdict": "unmet"
         }
       },
@@ -1656,10 +1581,10 @@
           "agg": "kOfN",
           "variant": "absΔ10"
         },
-        "value": "Δ10 -0.2%>0",
+        "value": "Δ10 -0.5%>0",
         "verdict": "unmet",
         "live": {
-          "value": "Δ10 -0.2%>0 @11-25",
+          "value": "Δ10 -0.5%>0",
           "verdict": "unmet"
         }
       },
@@ -1679,11 +1604,11 @@
           "job": "speed",
           "agg": "kOfN"
         },
-        "value": "Δ20 0.13≤0.1✗ · z 0.81<1✓",
-        "verdict": "unmet",
+        "value": "Δ20 0.09≤0.1✓ · z 0.56<1✓",
+        "verdict": "met",
         "live": {
-          "value": "Δ20 0.09≤0.1✓ · z 0.56<1✓ @11-25 est.",
-          "verdict": "met"
+          "value": "Δ20 0.12≤0.1✗ · z 0.75<1✓ est.",
+          "verdict": "unmet"
         }
       },
       {
@@ -1700,10 +1625,10 @@
           "job": "recovery",
           "agg": "allOf"
         },
-        "value": "—/3.41 (peak — 11-20 base —)",
+        "value": "—/3.42 (peak — 11-25 base —)",
         "verdict": "unmet",
         "live": {
-          "value": "—/3.43 (peak — 11-25 base —) @11-25 est.",
+          "value": "—/3.42 (peak — 11-25 base —) @11-26",
           "verdict": "unmet"
         }
       },
@@ -1724,14 +1649,14 @@
         "value": "no low —/— (11-25)✗ · >dd-open —/— (10-13)✗",
         "verdict": "unmet",
         "count": {
-          "got": 1,
+          "got": 2,
           "need": 3
         },
         "live": {
-          "value": "no low —/— (11-25)✗ · >dd-open —/— (10-13)✗ @11-26",
+          "value": "no low —/— (11-25)✗ · >dd-open —/— (10-13)✗",
           "verdict": "unmet",
           "count": {
-            "got": 1,
+            "got": 2,
             "need": 3
           }
         }
@@ -1762,7 +1687,7 @@
         "value": "votes credit · veto capex_guides · live 5/5 need 4",
         "verdict": "met",
         "live": {
-          "value": "votes credit · veto capex_guides · live 5/5 need 4 @11-25 est.",
+          "value": "votes credit · veto capex_guides · live 5/5 need 4 @11-26 est.",
           "verdict": "met"
         }
       },
@@ -1780,17 +1705,17 @@
           "job": "composite",
           "agg": "kOfN"
         },
-        "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.640>0✗ · >MA200 —✗ · MA200 Δ10 0.140>0✓ · no low —/— (11-25)✗",
+        "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.679>0✗ · >MA200 —✗ · MA200 Δ10 0.133>0✓ · no low —/— (11-25)✗",
         "verdict": "unmet",
         "count": {
-          "got": 1,
+          "got": 2,
           "need": 10
         },
         "live": {
-          "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.640>0✗ · >MA200 —✗ · MA200 Δ10 0.140>0✓ · no low —/— (11-25)✗ @11-26",
+          "value": "—>0.96×MA50 —✗ · MA50 Δ10 -0.679>0✗ · >MA200 —✗ · MA200 Δ10 0.133>0✓ · no low —/— (11-25)✗",
           "verdict": "unmet",
           "count": {
-            "got": 1,
+            "got": 2,
             "need": 10
           }
         }
@@ -1809,10 +1734,10 @@
           "job": "regime",
           "agg": "kOfN"
         },
-        "value": "1.4232>MA50 1.6448✗ · MA50 Δ10 -0.0415>0✗",
+        "value": "1.4701>MA50 1.6393✗ · MA50 Δ10 -0.0440>0✗",
         "verdict": "unmet",
         "live": {
-          "value": "1.4232>MA50 1.6448✗ · MA50 Δ10 -0.0415>0✗ @11-25",
+          "value": "1.4701>MA50 1.6393✗ · MA50 Δ10 -0.0440>0✗",
           "verdict": "unmet"
         }
       },
@@ -1830,10 +1755,10 @@
           "job": "composite",
           "agg": "kOfN"
         },
-        "value": "-7.5%/-5.0%✗ · Δ20 +0.4%>0✓",
+        "value": "-7.1%/-5.0%✗ · Δ20 +3.9%>0✓",
         "verdict": "unmet",
         "live": {
-          "value": "-7.5%/-5.0%✗ · Δ20 +0.4%>0✓ @11-25",
+          "value": "-7.1%/-5.0%✗ · Δ20 +3.9%>0✓",
           "verdict": "unmet"
         }
       },
@@ -1853,15 +1778,15 @@
           "job": "composite",
           "agg": "kOfN"
         },
-        "value": "no high✓ · Δ20 0.13≤0.1✗",
-        "verdict": "unmet",
+        "value": "no high✓ · Δ20 0.09≤0.1✓",
+        "verdict": "met",
         "count": {
           "got": 5,
           "need": 5
         },
         "live": {
-          "value": "no high✓ · Δ20 0.09≤0.1✓ @11-25 est.",
-          "verdict": "met",
+          "value": "no high✓ · Δ20 0.12≤0.1✗ est.",
+          "verdict": "unmet",
           "count": {
             "got": 5,
             "need": 5
@@ -1882,10 +1807,10 @@
           "job": "recovery",
           "agg": "allOf"
         },
-        "value": "—/3.23 (peak — 11-20 base —) · 2/10 closes",
+        "value": "—/3.24 (peak — 11-25 base —) · 1/10 closes",
         "verdict": "unmet",
         "live": {
-          "value": "—/3.25 (peak — 11-25 base —) · 0/10 closes @11-25 est.",
+          "value": "—/3.24 (peak — 11-25 base —) · 1/10 closes @11-26",
           "verdict": "unmet"
         }
       },
@@ -1903,10 +1828,10 @@
           "job": "recovery",
           "agg": "allOf"
         },
-        "value": "—/1.10 (peak — 11-20 base —) · 2/10 closes",
+        "value": "—/1.11 (peak — 11-25 base —) · 1/10 closes",
         "verdict": "unmet",
         "live": {
-          "value": "—/1.10 (peak — 11-20 base —) · 2/10 closes @11-24",
+          "value": "—/1.11 (peak — 11-25 base —) · 1/10 closes @11-26",
           "verdict": "unmet"
         }
       },
@@ -1924,10 +1849,10 @@
           "job": "level",
           "agg": "allOf"
         },
-        "value": "-7.5%/-10.0%",
+        "value": "-7.1%/-10.0%",
         "verdict": "met",
         "live": {
-          "value": "-7.5%/-10.0% @11-25",
+          "value": "-7.1%/-10.0%",
           "verdict": "met"
         }
       },
@@ -1957,7 +1882,7 @@
         "value": "votes credit · veto capex_guides · live 5/5 need 4",
         "verdict": "unmet",
         "live": {
-          "value": "votes credit · veto capex_guides · live 5/5 need 4 @11-25 est.",
+          "value": "votes credit · veto capex_guides · live 5/5 need 4 @11-26 est.",
           "verdict": "unmet"
         }
       },
@@ -1975,14 +1900,14 @@
           "job": "regime",
           "agg": "kOfN"
         },
-        "value": "—>MA200 —✗ · MA200 Δ10 0.140>0✓ · MA50 —>MA200 —✓",
+        "value": "—>MA200 —✗ · MA200 Δ10 0.133>0✓ · MA50 —>MA200 —✓",
         "verdict": "unmet",
         "count": {
           "got": 10,
           "need": 10
         },
         "live": {
-          "value": "—>MA200 —✗ · MA200 Δ10 0.140>0✓ · MA50 —>MA200 —✓ @11-26",
+          "value": "—>MA200 —✗ · MA200 Δ10 0.133>0✓ · MA50 —>MA200 —✓",
           "verdict": "unmet",
           "count": {
             "got": 10,
@@ -2004,10 +1929,10 @@
           "job": "regime",
           "agg": "kOfN"
         },
-        "value": "1.4232>MA200 1.4393✓",
+        "value": "1.4701>MA200 1.4417✓",
         "verdict": "met",
         "live": {
-          "value": "1.4232>MA200 1.4393✓ @11-25",
+          "value": "1.4701>MA200 1.4417✓",
           "verdict": "met"
         }
       },
@@ -2025,14 +1950,14 @@
           "job": "level",
           "agg": "kOfN"
         },
-        "value": "-7.5%/-5.0%",
+        "value": "-7.1%/-5.0%",
         "verdict": "unmet",
         "count": {
           "got": 0,
           "need": 20
         },
         "live": {
-          "value": "-7.5%/-5.0% @11-25",
+          "value": "-7.1%/-5.0%",
           "verdict": "unmet",
           "count": {
             "got": 0,
@@ -2056,14 +1981,14 @@
           "job": "composite",
           "agg": "kOfN"
         },
-        "value": "no high✓ · Δ20 0.13≤0✗",
+        "value": "no high✓ · Δ20 0.09≤0✗",
         "verdict": "unmet",
         "count": {
           "got": 10,
           "need": 10
         },
         "live": {
-          "value": "no high✓ · Δ20 0.09≤0✗ @11-25 est.",
+          "value": "no high✓ · Δ20 0.12≤0✗ est.",
           "verdict": "unmet",
           "count": {
             "got": 10,
@@ -2085,10 +2010,10 @@
           "job": "recovery",
           "agg": "allOf"
         },
-        "value": "—/3.06 (peak — 11-20 base —)",
+        "value": "—/3.06 (peak — 11-25 base —)",
         "verdict": "unmet",
         "live": {
-          "value": "—/3.07 (peak — 11-25 base —) @11-25 est.",
+          "value": "—/3.06 (peak — 11-25 base —) @11-26",
           "verdict": "unmet"
         }
       },
@@ -2106,10 +2031,10 @@
           "job": "recovery",
           "agg": "allOf"
         },
-        "value": "—/1.07 (peak — 11-20 base —)",
+        "value": "—/1.07 (peak — 11-25 base —)",
         "verdict": "unmet",
         "live": {
-          "value": "—/1.07 (peak — 11-20 base —) @11-24",
+          "value": "—/1.07 (peak — 11-25 base —) @11-26",
           "verdict": "unmet"
         }
       },
@@ -2127,10 +2052,10 @@
           "job": "level",
           "agg": "allOf"
         },
-        "value": "-7.5%/-10.0%",
+        "value": "-7.1%/-10.0%",
         "verdict": "met",
         "live": {
-          "value": "-7.5%/-10.0% @11-25",
+          "value": "-7.1%/-10.0%",
           "verdict": "met"
         }
       },
@@ -2160,15 +2085,15 @@
         "value": "votes credit · veto capex_guides · live 5/5 need 4",
         "verdict": "unmet",
         "live": {
-          "value": "votes credit · veto capex_guides · live 5/5 need 4 @11-25 est.",
+          "value": "votes credit · veto capex_guides · live 5/5 need 4 @11-26 est.",
           "verdict": "unmet"
         }
       }
     ],
     "asOf": {
-      "close": "2026-11-26",
+      "close": "2026-11-27",
       "live": "2026-11-27",
-      "est": false
+      "est": true
     },
     "escalation": {
       "tripped": 1,
@@ -2181,10 +2106,10 @@
         {
           "name": "memory_turn",
           "rule": "MU ≤ −20% off 250-close high",
-          "value": "MU -50.4%/-20.0%",
+          "value": "MU -46.7%/-20.0%",
           "verdict": "unmet",
           "live": {
-            "value": "MU -50.4%/-20.0% @11-25",
+            "value": "MU -46.7%/-20.0%",
             "verdict": "unmet"
           },
           "signs": [
@@ -2229,10 +2154,10 @@
         {
           "name": "vxsmh",
           "rule": "VXSMH > 1.2×250d median",
-          "value": "VXSMH — > 52.99",
+          "value": "VXSMH — > 53.27",
           "verdict": "unmet",
           "live": {
-            "value": "VXSMH — > 52.99 @11-25",
+            "value": "VXSMH — > 53.27",
             "verdict": "unmet"
           },
           "signs": [],
@@ -2248,10 +2173,10 @@
         {
           "name": "curve_10y3m",
           "rule": "10y−3m < 0",
-          "value": "10y−3m 0.51/0",
+          "value": "10y−3m 0.59/0",
           "verdict": "met",
           "live": {
-            "value": "10y−3m 0.51/0 @11-25",
+            "value": "10y−3m 0.59/0",
             "verdict": "met"
           },
           "signs": [
@@ -2273,10 +2198,10 @@
         {
           "name": "cg_drop",
           "rule": "Cu/Au Δ20 ≤ -10.0%",
-          "value": "Cu/Au Δ20 -7.4%/-10.0%",
+          "value": "Cu/Au Δ20 -7.8%/-10.0%",
           "verdict": "met",
           "live": {
-            "value": "Cu/Au Δ20 -6.3%/-10.0%",
+            "value": "Cu/Au Δ20 -7.8%/-10.0%",
             "verdict": "met"
           },
           "signs": [
@@ -2299,10 +2224,10 @@
         {
           "name": "yen_carry",
           "rule": "USD/JPY worst d10 ≤ -3.0%",
-          "value": "USD/JPY worst d10 +0.4%/-3.0%",
+          "value": "USD/JPY worst d10 -0.4%/-3.0%",
           "verdict": "met",
           "live": {
-            "value": "USD/JPY worst d10 -0.3%/-3.0%",
+            "value": "USD/JPY worst d10 -0.4%/-3.0%",
             "verdict": "met"
           },
           "signs": [
@@ -2332,7 +2257,7 @@
               "id": "vol_flip",
               "cell": false,
               "rule": "VT ≥ 1.05 ×10",
-              "value": "VT 1.08 · ≥1.05 1/10",
+              "value": "VT 1.00 · ≥1.05 0/10",
               "tag": {
                 "indicator": "VT",
                 "series": [
@@ -2341,7 +2266,7 @@
                 "job": "level",
                 "agg": "box"
               },
-              "live": "VT 1.08 · ≥1.05 1/10 @11-25",
+              "live": "VT 1.00 · ≥1.05 0/10",
               "liveCell": false
             }
           ],
@@ -2358,7 +2283,7 @@
               "id": "real_yield",
               "cell": false,
               "rule": "10y RY Δ120 ≥ +75bp",
-              "value": "10y RY Δ120 +72bp/+75bp",
+              "value": "10y RY Δ120 +62bp/+75bp",
               "tag": {
                 "indicator": "10y RY",
                 "series": [
@@ -2371,18 +2296,18 @@
               "signs": [
                 {
                   "sign": "real_yield",
-                  "lean": "neutral",
+                  "lean": "neutral (single-source)",
                   "block": true
                 }
               ],
-              "live": "10y RY Δ120 +62bp/+75bp @11-25 est.",
+              "live": "10y RY Δ120 +68bp/+75bp est.",
               "liveCell": false
             },
             {
               "id": "move",
-              "cell": "hit",
+              "cell": false,
               "rule": "MOVE > 1.3×250d median",
-              "value": "MOVE — > 95.41",
+              "value": "MOVE — ≤ 95.45",
               "tag": {
                 "indicator": "MOVE",
                 "series": [
@@ -2391,11 +2316,11 @@
                 "job": "regime",
                 "agg": "box"
               },
-              "live": "MOVE — > 95.41 @11-25",
-              "liveCell": "hit"
+              "live": "MOVE — ≤ 95.45",
+              "liveCell": false
             }
           ],
-          "hits": 1,
+          "hits": 0,
           "live": 2,
           "n": 2,
           "vote": false
@@ -2408,7 +2333,7 @@
               "id": "credit_confirms",
               "cell": "hit",
               "rule": "HY ≥ 1.1× its MA200, unless HY Δ30 ≤ 0.22 and < its 10-close high",
-              "value": "HY —/3.22 (MA200 —)",
+              "value": "HY —/3.23 (MA200 —)",
               "tag": {
                 "indicator": "HY OAS",
                 "series": [
@@ -2417,7 +2342,7 @@
                 "job": "regime",
                 "agg": "box"
               },
-              "live": "HY —/3.23 (MA200 —) @11-25 est.",
+              "live": "HY —/3.23 (MA200 —) @11-26",
               "liveCell": "hit"
             }
           ],
@@ -2434,7 +2359,7 @@
               "id": "capex_clock",
               "cell": false,
               "rule": "HCX < -10.0%",
-              "value": "HCX -7.5%/-10.0%",
+              "value": "HCX -7.1%/-10.0%",
               "tag": {
                 "indicator": "HCX",
                 "series": [
@@ -2450,7 +2375,7 @@
                   "block": true
                 }
               ],
-              "live": "HCX -7.5%/-10.0% @11-25",
+              "live": "HCX -7.1%/-10.0%",
               "liveCell": false
             }
           ],
@@ -2472,7 +2397,7 @@
       "hold": false,
       "holdT2T3": true
     },
-    "sessionsSinceExit": 32,
+    "sessionsSinceExit": 33,
     "regime": {
       "set": "entry"
     },
@@ -2531,7 +2456,7 @@
           "key": "epdd",
           "label": "SEC0 off high",
           "cluster": "depth",
-          "now": "SEC0 -32.9% off its 2026-10-05 high",
+          "now": "SEC0 -30.9% off its 2026-10-05 high",
           "correction": {
             "rule": "≤ -8.0% off the high since the last episode ended",
             "cell": "hit"
@@ -2553,14 +2478,14 @@
           "key": "r10",
           "label": "SEC0 speed",
           "cluster": "speed",
-          "now": "SEC0 -16.4% over 10 closes",
+          "now": "SEC0 -9.7% over 10 closes",
           "correction": {
             "rule": "10-close return ≤ -8.0%",
             "cell": "hit"
           },
           "bear": {
             "rule": "≤ -15.0%",
-            "cell": "hit"
+            "cell": false
           },
           "tag": {
             "indicator": "SEC0",
@@ -2624,7 +2549,7 @@
           "label": "HCX capex basket",
           "cluster": "capex",
           "role": "context",
-          "now": "HCX -7.5% off 12-mo high · Δ20 +0.4% · Δ63 +3.4%",
+          "now": "HCX -7.1% off 12-mo high · Δ20 +3.9% · Δ63 +1.7%",
           "correction": {
             "rule": "Δ20 ≤ -7.5%",
             "cell": false
@@ -2648,7 +2573,7 @@
           "label": "MU off high",
           "cluster": "memory",
           "role": "context",
-          "now": "MU — · -50.4% off 250-close high",
+          "now": "MU — · -46.7% off 250-close high",
           "correction": {
             "rule": "≤ -20.0% off 250-close high",
             "cell": "hit"
@@ -2674,7 +2599,7 @@
           "now": "VXSMH — · Δ10 —",
           "correction": {
             "rule": "Δ10 ≥ +30.0%",
-            "cell": "hit"
+            "cell": false
           },
           "bear": {
             "rule": "—",
@@ -2695,7 +2620,7 @@
           "label": "10y real yield",
           "cluster": "rates",
           "role": "context",
-          "now": "RY 2.79 · Δ20 +0.13",
+          "now": "RY 2.73 · Δ20 +0.09",
           "correction": {
             "rule": "Δ20 ≥ +0.25",
             "cell": false
@@ -2719,7 +2644,7 @@
           "label": "SMH vs SPY",
           "cluster": "leadership",
           "role": "context",
-          "now": "RS 0.59 · Δ20 -19.8%",
+          "now": "RS 0.60 · Δ20 -17.2%",
           "correction": {
             "rule": "Δ20 ≤ -8.0%",
             "cell": "hit"
@@ -3056,13 +2981,13 @@
             "members": [
               {
                 "id": "r10",
-                "cell": "hit"
+                "cell": false
               }
             ],
-            "hits": 1,
+            "hits": 0,
             "live": 1,
             "n": 1,
-            "vote": true
+            "vote": false
           },
           {
             "name": "events",
@@ -3080,8 +3005,7 @@
           }
         ],
         "votes": [
-          "depth",
-          "speed"
+          "depth"
         ],
         "hold": false,
         "holdT2T3": false,
@@ -3097,7 +3021,7 @@
     "tranches": [
       {
         "id": "T1",
-        "met": 0,
+        "met": 1,
         "total": 4,
         "need": 1,
         "ok": false,
@@ -3112,7 +3036,7 @@
       },
       {
         "id": "T2",
-        "met": 0,
+        "met": 1,
         "total": 4,
         "need": 2,
         "ok": false,
@@ -3146,7 +3070,7 @@
     "live": [
       {
         "id": "T1",
-        "met": 1,
+        "met": 0,
         "total": 4,
         "need": 1,
         "ok": false,
@@ -3161,7 +3085,7 @@
       },
       {
         "id": "T2",
-        "met": 1,
+        "met": 0,
         "total": 4,
         "need": 2,
         "ok": false,
@@ -3192,9 +3116,9 @@
         "filledSince": "2026-10-16"
       }
     ],
-    "prov": true
+    "prov": false
   },
-  "runAt": "2026-11-27T05:42:13.145Z",
+  "runAt": "2026-11-29T14:24:59.626Z",
   "situation": {
     "lean": "HIGH: the drawdown watch has eased one grade, but the leg still sits far below its October high with chip leadership broken and every slice still shut, so the holder stays out of the whole leg. Memory makers remain sold out and Nvidia's guide steadies the AI-spend story, yet re-entry waits on rates and credit easing plus a first 2027 spend figure from the big cloud buyers.",
     "slow": "The grind is rates: real yields sit just under the bear line after the latest inflation-protected auction cleared at its highest yield in over two decades, keeping a December hike in play. Beneath that, costly memory keeps shrinking PC and phone demand, with AMD and Intel planning for another down year in 2027 while memory makers stay sold out.",
