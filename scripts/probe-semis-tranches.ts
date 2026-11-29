@@ -2,7 +2,7 @@
  * Semis (SEC0) re-entry ladder — four voting families + a credit gate (`ladder-credit.ts`) × three tranches over prod `/api/series` plus the `signs[]` rows of `public/semis.json`;
  * read-only report, `--into=` writes `verdict` only (+ re-renders `docs/semis.md` on the canonical path, `ladder-into.ts`). Cuts = `SEMIS_RULES`; shape = the Value probe's family ladder.
  * Reads stored `LEGP_SEMIS` price rows, which exist only once a daily-closes source is bound and `retainable()` keeps them
- * (README §Data sources and extension points); with none its price rungs read unread (`–`) and no SEC0 drawdown opens.
+ * (docs/running.md §Data sources and extension points); with none its price rungs read unread (`–`) and no SEC0 drawdown opens.
  */
 import { META } from "../src/api/http.js";
 import { heldSigns, reachOf, reviewedSigns } from "../src/ladder-block.js";

@@ -145,6 +145,7 @@
     "seed:dump": "bash scripts/preview/dump-seed.sh",
     "preview:check": "for f in public/*.js; do case $f in *.test.js) ;; *) node --check \"$f\" || exit 1 ;; esac; done",
     "preview:shot": "node scripts/preview/screenshot.mjs",
+    "shot:readme": "node scripts/capture-readme-shot.mjs",
     "preview:ticks": "node scripts/preview/bar-tick-check.mjs",
     "preview:mobile-audit": "node scripts/preview/mobile-tooltip-audit.mjs",
     "verify:migrations": "bash scripts/verify-migration-state.sh",

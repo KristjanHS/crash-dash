@@ -76,7 +76,7 @@ It is not committed; `npx tsx scripts/fetch-hyoas-vintage.ts` builds it locally 
 capture of the series' FRED page. When present, `src/hyoas-vintage.ts` loads it for the read handlers
 `api/replay.ts` and `api/lab.ts` (`?replay=`), which use it only once a stored `BAMLH0A0HYM2` tail exists to
 stitch after it. `BAMLH0A0HYM2` is on `REFUSED_SERIES`, so this tree neither fetches nor stores it and no
-tail exists (`refusedSeries` changes the set, README §Data sources and extension points). With no tail,
+tail exists (`refusedSeries` changes the set, running.md §Data sources and extension points). With no tail,
 `/api/replay` serves empty episode `points`, and `/api/lab?replay=` notes "HY-OAS live tail unavailable"
 and falls back to the stored F1 series; with no vintage file, both views degrade the same way. Its use is subject to the series owner's terms, as named on the
 series' FRED page.

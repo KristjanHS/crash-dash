@@ -10,6 +10,10 @@ pushed to a phone (OK, WATCH, WARNING, CRITICAL).
 - [architecture.md](architecture.md): the daily run as one diagram, plus the decisions behind it.
 - [how-it-was-built.md](how-it-was-built.md): worked trails. What the coding agent produced, what changed, and the check that now guards it.
 - [glossary.md](glossary.md): plain-English terms, from credit spreads to Green/Amber/Red and the ladder.
+- [running.md](running.md): running it locally, the ports your own data feed plugs into, scheduled jobs and signing in.
+- [notifications.md](notifications.md): one phone push, decoded line by line.
+- [indicators.md](indicators.md): how a raw number becomes a traffic light, and the founding indicator set.
+- [scoring.md](scoring.md): from traffic lights to the alert band, the escalator floors, and when a push fires.
 
 ## Design and reference
 

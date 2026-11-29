@@ -24,7 +24,7 @@
  * ⚠ **PROD, read-only** (`research-probes.md` §The instrument is a claim too): `getSeries` selects only; the dev DB has no cron, so a
  * label history reconstructed there would be an artifact of the last backfill.
  * Reads stored `LEGP_*` price rows, which exist only once a daily-closes source is bound and `retainable()` keeps them
- * (README §Data sources and extension points); with none it throws `LEGP_SPX is empty` before any replay.
+ * (docs/running.md §Data sources and extension points); with none it throws `LEGP_SPX is empty` before any replay.
  *
  * WHAT IS MEASURED WITH WHAT
  *   • danger + growth per (close, leg) — the SHIPPED `computeField`, fed the same `rsBySleeve` /
