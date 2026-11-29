@@ -781,6 +781,26 @@ describe("openapi ↔ TS DTO contract", () => {
   });
 });
 
+// The dead AlertRecord columns are flagged on BOTH copies: openapi `deprecated: true` ⟷ a JSDoc `@deprecated` on
+// the AlertRecordDTO member in types.ts. Reads both sources; a flag on one side only reds. Vacuity: `fin` must parse
+// on both sides, so a rotted parse that finds nothing on either side cannot pass as agreement.
+describe("openapi ↔ TS deprecated-field parity (AlertRecord)", () => {
+  it("AlertRecord deprecated properties ⟷ AlertRecordDTO @deprecated members", () => {
+    const yamlDeprecated: string[] = [];
+    let key: string | undefined;
+    for (const l of schemaBlock("AlertRecord").split("\n")) {
+      key = l.match(/^ {8}([A-Za-z]\w*):/)?.[1] ?? key;
+      if (/^ {10}deprecated: true\s*$/.test(l) && key) yamlDeprecated.push(key);
+    }
+    const TYPES = readFileSync(fileURLToPath(new URL("./types.ts", import.meta.url)), "utf8");
+    const dto = TYPES.slice(TYPES.indexOf("export type AlertRecordDTO ="), TYPES.indexOf("\n};", TYPES.indexOf("export type AlertRecordDTO =")));
+    const tsDeprecated = [...dto.matchAll(/\/\*\*\s*@deprecated[^]*?\*\/\s*(\w+):/g)].map((m) => m[1]);
+    expect(yamlDeprecated).toContain("fin");
+    expect(tsDeprecated).toContain("fin");
+    expect(yamlDeprecated.sort()).toEqual(tsDeprecated.sort());
+  });
+});
+
 /**
  * Enum sync: every "TS enum/union ⟷ hand-typed copy" check, one table. The CASES
  * harness above compares KEY sets and is blind to enum CONTENTS, so each value list below needs its

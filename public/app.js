@@ -32,7 +32,6 @@ import { velocityChipLabel, velocityTip } from "./velocity-span.js";
 import {
   ALERT_COLORS,
   STATE_LETTER,
-  formatValue,
   esc,
   STACK_CH,
 } from "./chart-primitives.js";
@@ -41,7 +40,8 @@ import { wireHoverReadout } from "./hover-readout.js";
 import { wireFitToggle } from "./fit-toggle.js";
 import { renderDetailTab as renderDetailTabImpl, fetchDetailSeries, chipWindow, readDetailWindow, writeDetailWindow } from "./detail-tab.js";
 import { ladderChart } from "./ladder-chart.js";
-import { formatDelta, latestValue, windowReturnPct } from "./format.js";
+import { formatDelta, latestValue } from "./format.js";
+import { cardValueText } from "./card-value.js";
 import { sortByFamilyOrder } from "./family-order.js";
 import { cardLagMark, familyLagCountMark, feedsBehindPill, intradayMark, intradayVerdictChip, lastPrintMark } from "./feed-age-mark.js";
 import { bottomPanelHTML, slowPanelHTML } from "./off-ladder-panel.js";
@@ -535,10 +535,10 @@ const VT_DOT = {
 /** One Zone-C indicator card. */
 function renderCard(meta, reading) {
   const unit = meta.unit; // '%', '', '€' or '$' — the API materializes the "%" default, so never undefined
-  // ETFs cards paint the served 20d window return (null in the served body, R7a ⇒ "-"), never the level.
+  // ETFs cards paint the served 20d window return, never the level. A `redacted` row (R7a) reads
+  // "withheld (licence)" — its null is a withheld level, not a missing reading (`card-value.js`).
   const windowReturn = meta.family === "pension-drawdown" ? (reading?.return20d ?? null) : undefined;
-  const value =
-    windowReturn !== undefined ? windowReturnPct(windowReturn) : reading ? formatValue(reading.value, unit) : "-";
+  const value = cardValueText(meta, reading);
 
   // State dot: letter + aria-label, never color-only. No reading -> neutral. VT
   // relabels its G/A/R with term-structure vocabulary (VT_DOT — contango/flat/
@@ -565,11 +565,12 @@ function renderCard(meta, reading) {
   // same string the detail chart's primary axis carries, pinned in `velocity-span.test.js`.
   const deltaTip = velocityTip(meta);
   // Value-only cards (F7/CAPE) carry no scored Δ — drop the delta line entirely rather than
-  // print a fake "Δ 0.00" (cardMarkup renders nothing for a null delta).
+  // print a fake "Δ 0.00" (cardMarkup renders nothing for a null delta). A redacted row's delta20 is
+  // withheld too, so it drops the chip rather than print a bare "Δ20 " label.
   const delta = reading
     ? windowReturn != null
       ? { text: "20d", tip: "return over the last 20 stored closes (live while the market is open)" }
-      : reading.valueOnly
+      : reading.valueOnly || reading.redacted
       ? null
       : { text: `${velocityChipLabel(meta)} ${formatDelta(reading.delta20, unit, meta.velocityMode)}`, tip: deltaTip }
     : { text: "no reading yet" };
