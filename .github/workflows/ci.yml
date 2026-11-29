@@ -21,6 +21,9 @@ on:
       - ".claude/**"
       - "LICENSE"
   pull_request:
+  # Weekly run on main so the public Actions tab shows a sustained green record.
+  schedule:
+    - cron: "17 4 * * 1"
 
 # Cancel a superseded in-flight CI run on the same ref: a burst of rapid pushes to main
 # (15-46/day here) previously ran EVERY superseded run to completion. Keyed
