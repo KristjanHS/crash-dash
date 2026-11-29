@@ -798,6 +798,13 @@ body {
   margin-bottom: 40px;
 }
 
+/* Inline, so the 22px .card-value strut keeps the line height; small enough that "withheld (licence)" fits one line at 184px. */
+.card-value-redacted {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-dim);
+}
+
 /* Δ20 rides inline on the .card-value line rather than owning a block of its own —
    it is a qualifier of the value, and folding it in is what buys the height parity. */
 .card-delta {

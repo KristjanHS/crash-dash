@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { renderBandPanel } from "./band-panel.js";
 import { cellTipHtml } from "./cell-tip.js";
 import { absentMark, heldMark, lagMark, legCellLagMark, legLagMark } from "./cell-observed.js";
+import { cardValueHtml } from "./card-value.js";
 import { holdingList } from "./ext-links.js";
 import { renderFamiliesLit } from "./lab-board.js";
 import {
@@ -265,6 +266,12 @@ const ROWS = [
     sheets: ["styles.css"],
     emitted: () => classesIn(feedAgeMarks()),
     anchors: ["intraday-mark-est"],
+  },
+  {
+    name: "card-value redacted slot",
+    sheets: ["styles.css"],
+    emitted: () => classesIn(cardValueHtml({ id: "F1", unit: "%" }, { value: null, state: "AMBER", redacted: true })),
+    anchors: ["card-value-redacted", "card-delta"],
   },
   {
     name: "ext-links",
