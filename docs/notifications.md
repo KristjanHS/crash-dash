@@ -31,9 +31,9 @@ Read one indicator line left to right:
 | State | `(RED)` | This indicator's traffic-light: GREEN = calm, AMBER = building stress, RED = high stress. |
 | 20d Δ | `+1.80%` | How much the value moved over the last 20 trading days (~1 month). Positive = stress rising. |
 
-The state shown is the one that drives the alert. Every indicator confirms same-day, so the raw and
-confirmed states are the same value by construction and the line carries no separate "raw" annotation
-([scoring.md](scoring.md)).
+The state shown is the confirmed one, which drives the alert. A worse state confirms same-day, but an
+improvement waits 2 clean closes, so during a stand-down the raw state can already be calmer than the
+state shown. The line carries no separate "raw" annotation ([scoring.md](scoring.md)).
 
 The header and the last two lines tie it together.
 

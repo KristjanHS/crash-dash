@@ -51,8 +51,8 @@ More detail: [running it](docs/running.md), [decoding a notification](docs/notif
 
 ## Live deployment
 
-[crash-dash-pearl.vercel.app](https://crash-dash-pearl.vercel.app) runs this code, and it also reads
-non-free data feeds that this tree refuses.
+The live deployment at [crash-dash-pearl.vercel.app](https://crash-dash-pearl.vercel.app) reads
+licence-restricted data feeds that this tree refuses (`REFUSED_SERIES`).
 
 The live dashboard reads credit spreads (HY, IG, CCC and EM option-adjusted spreads) and volatility indices from data owners who do not allow redistribution, so the public API leaves their numbers out: `value` and `delta20` are null and the row carries `redacted: true`. Each row's GREEN/AMBER/RED state is still the real score computed from the real number, and those states feed the alert band, so a CRITICAL band with null credit values is a genuine reading, not a missing feed. This public tree refuses those series (`REFUSED_SERIES`), so a local run degrades them instead.
 
@@ -100,7 +100,8 @@ integration suite runs separately (`.github/workflows/integration.yml`, manual d
   built on those (`REFUSED_SERIES`, `NoFreeSourceError`) degrades.
 - One run per weekday at 22:00 UTC plus Saturday 05:00 UTC (`vercel.json`), so the band trails an
   intraday move by up to a trading day.
-- Indicator states confirm on the same close (`CONFIRM_TIERS`, all 0), so a one-day blip can raise WATCH.
+- A worse indicator state confirms on the same close (only an improvement waits 2 clean closes,
+  `CONFIRM_TIERS`), so a one-day blip can raise WATCH.
 - Only the indicators keyed in `CALIB_MAP` (`src/domain-cuts.ts`) carry a measured cut; every other
   cut-line is a hand-set prior.
 - It cannot warn ahead of a crash that shows nothing first in credit, rates, volatility or trend.
