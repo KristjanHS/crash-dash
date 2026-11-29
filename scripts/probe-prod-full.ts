@@ -461,10 +461,10 @@ export async function c8(deps: Deps): Promise<Result> {
 
 const DAY_MS = 86_400_000;
 
-/** Optional operator-side schedules, not in `.github/workflows/` (README §Scheduled jobs and leg runs); `gh run list` runs at the
+/** Optional operator-side schedules, not in `.github/workflows/` (docs/running.md §Scheduled jobs and leg runs); `gh run list` runs at the
  *  checkout root, so it queries `GH_REPO`, else the repo of the checkout's git remote — one without them FAILs c9. */
 export const BACKUP_WORKFLOWS = ["backup-prod-data", "dead-man-ping"] as const;
-/** README §Scheduled jobs and leg runs: each job completes at least every 3 days (a weekday schedule's Fri→Mon gap); +1 day slack. */
+/** docs/running.md §Scheduled jobs and leg runs: each job completes at least every 3 days (a weekday schedule's Fri→Mon gap); +1 day slack. */
 export const BACKUP_MAX_RUN_AGE_MS = 4 * DAY_MS;
 
 export async function c9(deps: Deps): Promise<Result> {

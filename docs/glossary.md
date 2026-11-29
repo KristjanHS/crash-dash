@@ -2,7 +2,7 @@
 
 Plain-English definitions of the financial terms crash-dash uses. The app-specific scoring mechanics
 (confirmation buffer, danger dial, alert band) live in the
-[README → How the score works](../README.md#-how-the-score-works).
+[How the score works](scoring.md).
 
 **Credit spread** — the *extra* interest rate companies must pay to borrow, compared to the US
 government. When lenders get nervous about the economy, they demand more extra interest, so the spread

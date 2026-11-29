@@ -239,7 +239,7 @@ function floorSection(f, source) {
  *     rate floors' INPUTS carry `MEMBER_WEIGHT` rows and so move the leg by another route.
  *  Deliberately STATIC copy: the second list names engine concepts (`RERISK_DEADBAND`, `TREND_GATE_FLOOR`,
  *  `CONC_THRESHOLD`, the exogenous member weights, the cash overlay) with no served projection here.
- *  Mirrored in README §How the score works step 4 — kept in sync BY HAND.
+ *  Mirrored in docs/scoring.md §4 — kept in sync BY HAND.
  *  COLLAPSED BY DEFAULT: the toggle is `position:absolute` into the panel's existing 12px top padding,
  *  so it adds ZERO height; wired by the delegated `.bp-note-toggle` handler in lab.js `buildBandPanel`. */
 /** The floors disclosure ([USER] 2026-08-29): the escalation sentence AND the five floor blocks are

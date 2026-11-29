@@ -150,7 +150,7 @@ keys.
 - **Snapshot update: `vitest run <files> --update`, never `vitest run -u <file>`** — vitest 4.1 parses the path as `-u`'s value and re-snapshots the WHOLE suite.
 - **No jsdom** (`inline-pos.test.js:11`): a `public/*.test.js` proving DOM *behaviour* is impossible —
   pin the selector + its `lab.css` rule instead, or pay for `scripts/e2e/*` (playwright, live DB stack).
-- **CI:** `ci.yml` (main check gate) + `integration.yml` are this repo's only workflows; migration drift, backup and dead-man are optional operator-side schedules, break-glass migrate an optional operator-side manual dispatch (README §Scheduled jobs and leg runs).
+- **CI:** `ci.yml` (main check gate) + `integration.yml` are this repo's only workflows; migration drift, backup and dead-man are optional operator-side schedules, break-glass migrate an optional operator-side manual dispatch (running.md §Scheduled jobs and leg runs).
 - **DB migrations:** `supabase/migrations/*.sql` (e.g. add_calibration, calibration_cell,
   alert_mode_cells).
 - **API contract:** `openapi.yaml` + `src/api/types.ts`.
@@ -493,7 +493,7 @@ pension track's ≥400 aligned rows, or a brand-new id with no stored series at 
 - A plain `git push` deploys nothing and applies no migration — CI on push runs only the unit `check` (~1 min). Skip the schema step and deployed
   code 500s on a column prod lacks while the read API stays green (`select("*")` hides it). Backstop: a scheduled migration-drift check (optional, operator-side; fails on any unapplied migration).
 - Break-glass: dispatch the operator-side break-glass migrate job (schema only). The `ci.yml` `deploy` job runs only on a `main` push with repo variable `CI_DEPLOY=true` (+ variables `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `SUPABASE_URL`, `PROD_ALIAS`; secrets `VERCEL_TOKEN`, `SUPABASE_ANON_KEY`); unset, code ships only via `make ship`. Creds: `.env.prod` (`SUPABASE_PROJECT_REF` +
-  `SUPABASE_DB_PASSWORD`) + one-time `supabase login` + `vercel login`. No PITR — rollback = forward-fix migration + the data-only backups repo (README §Deploy, `.claude/rules/migrations.md`).
+  `SUPABASE_DB_PASSWORD`) + one-time `supabase login` + `vercel login`. No PITR — rollback = forward-fix migration + the data-only backups repo (running.md §Data sources and extension points, `.claude/rules/migrations.md`).
 - `make verify` = mid-dev gate (local only, no push); `all-local` aliases `make ship`. Heavy steps are path-conditional (empty range ⇒ run all);
   vitest runs exactly ONCE — DB-armed always in `ship`, in `verify` only when the range touches `src/store*`/`supabase/migrations/**`.
 - The release is pinned to ONE commit (`ship.sh` §0a): check tree, deploy payload and push all name `$SHIP_SHA` — the push is
@@ -663,7 +663,7 @@ Schema reaches prod only via `make ship` (mechanism → §[runbook] Deploying to
 says nothing about prod's schema, and the read API stays green over a missing column (`select("*")`).
 Always verify the actual columns, not just the migration ledger.
 
-(a) The drift/apply jobs are optional operator-side (README §Scheduled jobs and leg runs) — `./scripts/verify-migration-state.sh` is the local check; or use the column query below.
+(a) The drift/apply jobs are optional operator-side (running.md §Scheduled jobs and leg runs) — `./scripts/verify-migration-state.sh` is the local check; or use the column query below.
 ```bash
 # (b) authoritative — query the live schema via Management API
 REF=$(. scripts/lib/prod-config.sh && prod_project_ref); TOKEN=$(cat ~/.supabase/access-token)
@@ -867,7 +867,7 @@ re-derive — a scorer/cut change does not move stored state without a `--restat
 
 The Vercel cron is the heartbeat; **a heartbeat can't detect its own non-execution.** The dead-man
 ping (`dead-man-ping`) is an optional operator-side job on an independent scheduler, run after the Vercel
-22:00 UTC run lands (README §Scheduled jobs and leg runs); this repo ships no such workflow.
+22:00 UTC run lands (running.md §Scheduled jobs and leg runs); this repo ships no such workflow.
 
 A watcher, not a redundant trigger: it reads the unauthenticated read-only `/api/status` (no
 `CRON_SECRET`), never runs the scoring cycle, and fails when `verdict.firedAt` (the alert row = the
@@ -1283,7 +1283,7 @@ Prohibitions and live symbols only — the track narrative stays in `git log`.
 - ⚠ **`broad_usd_fires_level.csv` / `_vel.csv` are DELETED** — recover from git history if needed.
 - ⛔ **`docs/reference.md` is the merged home; the five old paths are read-only stubs** — its index is
   `grep -n '^#\+ '`; a `§[tag] <name>` cite may resolve to a `###`, which carries no tag.
-- ⛔ **The sentinel arms at the PARENT slug only** — the session driver (`impag-chain`, per-user `~/.claude/` config, README §Agent tooling) computes `$mem` from `${PWD//\//-}`, so a worktree
+- ⛔ **The sentinel arms at the PARENT slug only** — the session driver (`impag-chain`, per-user `~/.claude/` config, running.md §Agent tooling) computes `$mem` from `${PWD//\//-}`, so a worktree
   launch resolves a dir with no `memory/` and the grep fails silently. Verify with the driver's own slug, not the harness's.
 - ⛔ **A repo-root `--include=*.md` sweep CANNOT see auto-memory** — `project_state.md` lives in
   `~/.claude/projects/<slug>/memory/`. Add that dir to any cite sweep before calling it repo-wide.
