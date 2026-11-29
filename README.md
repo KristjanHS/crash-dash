@@ -84,6 +84,14 @@ and the notify-band oracle (`npm run sim:notify -- all`, a dry run that never pu
 integration suite runs separately (`.github/workflows/integration.yml`, manual dispatch).
 
 <!-- agentic-stats:start -->
+| Metric | Value | Definition |
+|---|---|---|
+| Tests | 5744 | static count: lines matching `^\s*(it\|test)\(` in `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.test.js` at HEAD, excl. `.claude`; `.each`/parametrized cases count once |
+| CI gates | 1 | workflows triggered on push / pull_request / merge_group; schedule- or dispatch-only ops jobs excluded |
+| Releases | — | not tracked |
+| ADRs | — | not tracked |
+| Lines | 168142 | scc code lines (no blanks/comments) at HEAD, excl. docs/data formats, `.claude` |
+| In prod since | — | first production deploy (manual) |
 <!-- agentic-stats:end -->
 
 ## Limits
