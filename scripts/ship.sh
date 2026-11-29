@@ -735,7 +735,7 @@ prep_payload() {
   # the deploy worktree only, never the repo tree; any esbuild failure aborts the release.
   npm run --silent bundle:public -- "$DEPLOY_DIR" || { echo "::error:: public/ bundle failed — refusing to deploy a partially-bundled payload"; return 1; }
 
-  # Rung 8 (P-3): minify the DEPLOY WORKTREE's public/*.js before it is uploaded. The repo working
+  # Rung 8 (P-3): minify the DEPLOY WORKTREE's public/*.{js,css} and strip public/*.html comments before upload. The repo working
   # tree is never touched — `public/*.js` stays exactly what is authored and what dev serves, and only
   # the deployed copy is minified (per-file transform; the bundle step above already collapsed the graph).
   # ⚠ This step lives HERE and not in deploy-prod-local.sh on purpose: the only mutation that script
