@@ -62,7 +62,7 @@ export type BundMaturity = keyof typeof SERIES_KEYS;
 // short for `scoreBundCurve`'s leg (c) (`bundLegHead()` obs), so every scorer caller passes `sinceDate`.
 const BUND_TAIL = VELOCITY_WINDOW + CONFIRM_CLOSES + 38;
 
-// Hand-set with headroom over a business-daily feed's longest holiday gap; past it the fetch throws.
+/** Hand-set with headroom over a business-daily feed's longest holiday gap; past it the fetch throws. @internal */
 export const BUND_MAX_STALE_DAYS = 10;
 
 /**
