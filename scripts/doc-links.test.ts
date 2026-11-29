@@ -14,12 +14,19 @@
  * target `.md`; anchors into non-markdown targets are not checked.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+/** Repo files: `git ls-files`, or a walk minus node_modules in ship.sh's `git archive` check tree (no .git). */
+const repoFiles = (): string[] =>
+  existsSync(join(REPO_ROOT, ".git"))
+    ? execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: REPO_ROOT, encoding: "utf8" }).split("\0")
+    : readdirSync(REPO_ROOT, { recursive: true, withFileTypes: true })
+        .filter((d) => d.isFile() && !/(^|\/)node_modules(\/|$)/.test(d.parentPath))
+        .map((d) => posix.relative(REPO_ROOT, join(d.parentPath, d.name)));
 
 export interface Link {
   line: number;
@@ -157,9 +164,7 @@ describe("doc links: every relative link in README.md + docs/*.md resolves", () 
 
   it("no dead links in the repo's reader docs", () => {
     const known = new Set(
-      execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: REPO_ROOT, encoding: "utf8" })
-        .split("\0")
-        .filter((p) => p !== "" && existsSync(join(REPO_ROOT, p))),
+      repoFiles().filter((p) => p !== "" && existsSync(join(REPO_ROOT, p))),
     );
     const files = [...known].filter((p) => p === "README.md" || /^docs\/[^/]+\.md$/.test(p)).sort();
     // Vacuity anchor: the scan must reach the entry pages, and they must carry links.
