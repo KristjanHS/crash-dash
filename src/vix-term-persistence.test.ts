@@ -98,7 +98,7 @@ describe("vixTermPersistenceState - streak cuts (EW-11/12: 5 → Amber, 10 → R
 });
 
 // (b1) The HISTORY builder — the per-close
-// streak series `scripts/backfill.ts specs()` seeds VTP's deep history from, and the series whose
+// streak series `scripts/backfill/specs-vol.ts` seeds VTP's deep history from, and the series whose
 // TAIL `scoreVixTermPersistence` now returns. Two things can break independently: the per-day
 // count (a running counter that never RESETS would read a broken run as one long streak, and the
 // cuts above cannot see it — they only ever inspect the last day), and tail parity with the live

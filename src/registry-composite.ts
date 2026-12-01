@@ -530,7 +530,7 @@ export const CHART_ONLY_INDICATORS: readonly Indicator[] = withMembers(
   (m) => m.chartOnly,
 );
 /** The `CHART_ONLY_INDICATORS` ids — the id-keyed half of the same invariant (seed coverage in
- *  `scripts/backfill.ts specs()`, the notify-body + lagging-leg exclusion in `notify_format.ts`, the
+ *  `scripts/backfill/spec-roster.ts`, the notify-body + lagging-leg exclusion in `notify_format.ts`, the
  *  `chartOnly` flag on the served `/api/indicators` union). */
 export const CHART_ONLY_IDS: readonly string[] = CHART_ONLY_INDICATORS.map((i) => i.id);
 

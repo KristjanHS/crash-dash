@@ -234,7 +234,7 @@ Shape guard: `scripts/reference-shape.test.ts` — every unit ≤2 physical line
 - **Backfill plans each leg from `latestStoredDate` — a recent row never re-deepens; `BACKFILL_YEARS` caps, never forces.**
   Force `{mode:"full"}`: `--reshadow-all=`/`--restate=` (gated; never dry-run first — `dev-workflow.md` §Standing answers for an impag/qimpag round) or `--deepen[=<ids>]`; flags via `backfill:raw`.
 
-- **Backfill trims READINGS, never FEEDS** — `backfillAll` alone trims, at `specCutoff`; a `trim(` inside `specs()` shapes
+- **Backfill trims READINGS, never FEEDS** — `backfillAll` alone trims, at `specCutoff`; a `trim(` inside a spec (`scripts/backfill/specs-*.ts`) shapes
   a feed. A DEEP feed burns warmup below the cutoff — `fredObs` bounds at `cutoff − warmupDays` (the spec's own, default `SCORED_WARMUP_DAYS`), never the bare cutoff (that pinned G1/BRENT's 756-obs level leg GREEN forever).
 
 - **`DETAIL_WINDOW_CONFIG` (`family-descriptor-rows.ts`) is the SOLE detail-chart span, in both units;** `resolveBackfillSince`'s
@@ -1004,8 +1004,8 @@ sweep-grid membership, plan-time checks) → `.claude/rules/indicator-loop.md`.
 ## [indicator] 2. Explainer copy (`public/indicator-desc.js`)
 - [ ] Add an `INDICATOR_DESC[id]` entry: `{tip, means, drives}`, plus optional `derivation:{rationale}` (rendered as app.js's "Why these cut-points" block). Threshold-free prose (bands carry live cuts). *Else `indicator-desc.test.js` reds (`npm run check` fails) — it requires an entry per `ALL_INDICATORS` id with `tip`/`means`/`drives`; `derivation` is optional. Add no other keys: every prose leaf is scanned by `public/prose-names.test.ts`'s vacuity floor.*
 
-## [indicator] 3. Deep history (`scripts/backfill.ts` → `specs()`)
-- [ ] Add a `{ id, build }` entry reusing the **same `*ReadingSeries` builder + fetch symbols** the live scorer uses (anti-drift). *Else `backfill -- indicators` exits 0 seeding zero history → the detail chart shows only cron-only single-day points.*
+## [indicator] 3. Deep history (`scripts/backfill/specs-*.ts` → `spec-roster.ts`)
+- [ ] Add a `{ id, build }` entry to the id's family list in `scripts/backfill/specs-*.ts` (`spec-roster.ts` joins the lists; a new family joins there), reusing the **same `*ReadingSeries` builder + fetch symbols** the live scorer uses (anti-drift). *Else `backfill -- indicators` exits 0 seeding zero history → the detail chart shows only cron-only single-day points.*
 - [ ] Bump the hermetic count in `scripts/backfill.jobs.test.ts` (`toHaveLength(N)`) + its id list.
 
 **Retuning a cut ≠ backfilling a source.** A backfill fixes a SOURCE revision (re-fetches the recent tail only); a per-id CUT change invalidates the WHOLE persisted `state` history, and plain insert-missing preserves the stale scores verbatim. Suite AND notify both stay GREEN over the stale history, so nothing surfaces it — after any cut retune re-seed with `--restate=<id,…>` (re-scores existing rows), not `backfill -- indicators`. Flag mechanics + bare-flag guard → §[runbook] Cheaper than a backfill.
@@ -1145,7 +1145,7 @@ Prohibitions and live symbols only — the track narrative stays in `git log`.
 - **E6(b) geo count.** `autoGeoBase` counts distinct FACTORS, not readings — weight-gating and
   provisional-gating are both DECLINED. R2's `Semis` shape-match is the remaining ruled item.
 - **E6(b) SPCONC half.** ⛔ DONE — do not re-arm: `MEMBER_WEIGHT.SPCONC` already sits below F5 on every cell
-  and `scripts/backfill.ts` already holds its `specs()` entry.
+  and `scripts/backfill/specs-price.ts` already holds its spec entry.
 - **EU2 (SovCISS France).** ⛔ REMOVED OUTRIGHT [USER] 2026-09-05 (supersedes the 08-31 KEEP; its marginal bar had FAILED — never re-add on coverage grounds): indicator, descriptor, ECB SovCISS key, backfill job, drift fixture, probe all deleted.
   Prod `readings` rows for `EU2` are orphaned, not deleted (no reader) — `DELETE … WHERE indicator = 'EU2'` is the owed cleanup.
 - **T10YIE/T5YIFR cut pairs.** ⛔ FINAL [USER] 2026-08-31, `provisional` dropped — a percentile-asymmetry
