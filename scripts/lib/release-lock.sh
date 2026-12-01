@@ -3,8 +3,7 @@
 # machine, whichever checkout runs it. `ship.sh` (both modes: `verify` runs the DB-armed suite on that stack too),
 # `smoke-cron.sh` and `run-integration-tests.sh` hold it for their whole run; a second holder fails fast with one
 # `::error::` line (no wait: the scripts' other single-flight locks are `flock -n` too, and a queued release would
-# re-poll a cron run that is no longer its own). eufin-run-local.sh only PROBES it (`release_lock_busy`) before its
-# prod scoring cron trigger / ship.
+# re-poll a cron run that is no longer its own). `release_lock_busy` only PROBES it.
 #
 # Path: fixed — independent of cwd, of the checkout, and of session env (a systemd timer and a login shell can see
 # different XDG_RUNTIME_DIR/TMPDIR, which would split one lock into two). CRASH_DASH_RELEASE_LOCK overrides it

@@ -9,10 +9,6 @@ home for USER-owed items — anything only the user can judge or decide).
 
 ## Open
 
-⚠ `rules` / `expect` are user-set leg fields (CLAUDE.md: no leg field may rely on the user) and `rules[0]` is stale ("holds every tranche", pre-Stage-4) · seam: make `rules` apply-writable via a vetted patch key or derive it at read · falsifier: `grep -c "holds every tranche" public/{value,semis,spit,sp500}.json`
-
-⚠ An API ladder run whose init lacks WebFetch (real-key policy fetch fails → `allow_web_fetch` fails closed) still commits + ships; `<leg>:no-webfetch` only alerts · seam: `scripts/eufin-run-local.sh` ship block (gate on `failed`) or a stream-json init abort · falsifier: `npx vitest run --silent=true scripts/ladder-claude-summary.test.ts`
-
 
 ⚠ **`REDERIVE=0` smoke-cron passes on a seam-stamped write (runAt−1 ms) when the run is killed (504) before `recordReadings`** — no slot sentinel in that mode · seam: `scripts/smoke-cron.sh` REDERIVE=0 branch · falsifier: a `REDERIVE=0` prod scoring cron trigger against a run killed after its seam write must exit 1.
 
@@ -23,15 +19,7 @@ home for USER-owed items — anything only the user can judge or decide).
 ⚠ F1's served percentile cuts (`f1_cuts.json`) were measured on weekend-tainted HY OAS rows — `scripts/backtest/f1-percentile-cuts.ts` + its test read `loadHyOasVintageAsFiled()` (n 1307→1291 weekday-only) and `scripts/backtest/data/hyoas_live_overlap.json` carries weekend rows; its live-tail splice now drops weekends, so the next regen mixes both · seam: switch both to `loadHyOasVintage`, recapture the overlap fixture, follow `indicator-cut-provenance.md` §Read/write protocol · falsifier: `npm run probe:f1-cuts` regen + `scripts/backtest/f1-percentile-cuts.test.ts` green on weekday rows
 
 
-⚠ sp500 `--replay=p0:*` is deferred (throws): sp500 `firesAt` ≡ spit `firesFrom` except the binding split · seam: extract into `scripts/ladder-tranche.ts`, give sp500's `replaySpec` a `head.p0` · falsifier: `npm run probe:sp500-tranches -- --replay=p0:sweep` exits 0
-
-⚠ sp500 breadth watch rows are manual ([USER] 2026-10-24: own plan) — needs a daily job over ~500 member closes → % ≥20 % off 52-wk high, % > MA200 · seam: new member-breadth feed · falsifier: `npm run -s probe:sp500-tranches` grades the breadth row
-
-[USER] `/spit` 2026-10-22 (crowding row next due): cite etf.com 10-15 daily flows https://www.etf.com/sections/daily-etf-flows/etf-fund-flows-semiconductors-leveraged-etfs-dominate — 10-14 creations SOXL $1.71 B (AUM $22.39 B) · NVDL $1.08 B · TQQQ $654 M · SMH $618 M, QQQ redemptions -$4.28 B — in the crowding finding (lean stays neutral; etf.com 403s the fetcher, user pastes) · falsifier: `grep -c 'etf-fund-flows-semiconductors' public/spit.json` (0 until written); delete this line in that commit.
-
 [USER] `make ship` the Saturday repair cron (`0 5 * * 6`, `isIntradayCronRun`) · falsifier: `npx vercel crons ls` lists both entries.
-
-[USER] `$LADDER_RELEASE_MAKE ship` (carries the 2026-11-19 semis live-state commit + the ECB 15 s × 2 fix) → `make ladder-prod` → `systemctl --user enable --now ~/projects/crash-dash/scripts/systemd/crash-dash-eufin.timer` · falsifier: `npm run -s probe:prod-full` → c10 PASS after the next timer run, c4 PASS on the next 5 EOD crons.
 
 [USER] `.claude/rules/indicator-loop.md` `paths:` still lists the deleted family-descriptor barrel — re-point to `src/family-descriptor-rows.ts` · falsifier: `! grep -n 'family-descriptor.ts"' .claude/rules/indicator-loop.md`
 
@@ -44,15 +32,11 @@ then allow-list `scripts/prod-psql-ro.sh` + deny Edit/Write on it, drop the `pro
 
 ⚠ guard-ask re-measure owed on/after 2026-11-20 — **trailer audit only**: since 2026-11-18 the hook warns the agent instead of asking (GUARD_ASK=1 restores the ask), so no new `hook:PreToolUse` ask records land and the ask-count half of the re-measure is retired (sample ends 2026-11-18) · seam: `.claude/hooks/guard-ask.mjs` · falsifier: `npm run probe:guard-ask -- --since=2026-11-13` (trailer audit)
 
-[USER] restart Claude Code so `.claude/settings.json` loads (`guard-ask` hook + `CLAUDE_CODE_FORK_SUBAGENT=0`); the next ladder run checks its `Agent` call blocks.
+[USER] restart Claude Code so `.claude/settings.json` loads (`guard-ask` hook + `CLAUDE_CODE_FORK_SUBAGENT=0`); the next `Agent` call checks it blocks.
 
 ⚠ `danger-deadband.ts` EW ROC lookback 20 rests on "every EW member is DAILY" — ECY (`vb`) is monthly · seam: EW ROC lookback · falsifier: a monthly-step ECY fixture through the deadband ROC
 
-Re-landing a `mixed:` event as `escalation:` sets `block` on its sign rows without the "finding not rewritten for <row> after <event>" check (`src/ladder-run.ts`, the check skips any event already landed) — output-visible (a block with a stale finding). Fix: gate on `!unresolved(was)` plus a same-status skip; found in the order-plan row 12 review.
 
-
-
-[USER] Value escalation box retune candidate (measured 2026-10-13): with the box disabled (ESC_NEED 7) the P5 holdout worst bear reads +0.0 % vs −0.6 % and the `all` column +35.3 % vs +33.7 %, worst fill −11.4 % unchanged, sweep inert — the box costs holdout return and protects nothing in either window. Kept by the S5 rule (any change → keep); dropping `escLeg` + `tally`'s guard (display table stays) is a user call.
 
 ⚠ `/lab` `span.leg-calm` is a DEAD `[title]` host on tap in scenario/replay/episodes modes (mobile tooltip unreachable) · seam: `public/lab*.js` leg-calm render · falsifier: `node scripts/preview/mobile-tooltip-audit.mjs` exits 0
 
@@ -117,8 +101,6 @@ falsifier: give F17 a `lagAfterDays` in its registry cfg — `npx vitest run --s
 ⚠ The OQ-5 6.1 fabricated-calm detector was a throwaway one-off — the only check that catches Option A2 silently reverting (a measured cell with `observed.fresh + stale === 0` carrying `wsev !== null`) is not in `scripts/` · seam: promote it beside `probe-absence-field` as a re-runnable guard. · falsifier: none stated (2026-09-13 sweep)
 
 ⚠ Ledger panel: no Playwright/screenshot cover — `wireCellTip`'s open/pin/close and `placeCellTip`'s viewport clamp are DOM behaviour the pure-seam suite cannot reach. · falsifier: none stated (2026-09-13 sweep)
-
-⚠ Semis watch lead re-test — TRIGGER: a SEC0 episode exiting after 2026-10-13: bump `TO` in `scripts/capture-semis-watch-fixture.ts`, run `npm run probe:semis-watch-fixture`, then `npx vitest run scripts/probe-semis-tranches.watch.test.ts`; a context lead row (`hcx`/`ry`/`rs`/`dram`) that passes admission drops `role: "context"` · seam: `SEMIS_WATCH` (`scripts/semis-watch.ts`), knobs in `scripts/probe-semis-tranches.ts`.
 
 ## 2026-08-30 — R6's read-time ribbon diverges from its scored state (C5 rung)
 
@@ -236,21 +218,18 @@ falsifier: give F17 a `lagAfterDays` in its registry cfg — `npx vitest run --s
 ⚠ **Owed: geo calm streak counts a stale trigger's carried GREEN as calm** — no lag gate in the streak read. **Seam:** the streak loop in `src/run-core.ts`. **Falsifier:** feed a trigger reading with stale lag + GREEN mid-dwell; streak advances. · not run (2026-09-13 sweep: manual class excluded)
 
 ## §OWED[USER] — open decisions only
-- **Capped manual block exit?** (stale-review-cap review): a `STALE_REVIEW_CAP`-released `by`-less block (sp500 `private_credit` after 11-26) is due every run with no clearing path — let it clear on sourced-lean / `causeFalse`, or due-every-run only for `spares` releases? seam: `resolveBlocks` `!rel` gates · `isReleased` due gate (`ladder-run.ts`)
 
 - **Last-guards widen?** (last-guards review): add `email`/`treasury`/`indicator-feed`/`feed-http`/`db-fetch`/`official-legs` to G3's `IO_SHELL`; add a parse-diagnostics syntax gate for `public/*.js` to `npm run check`.
 - **guard-ask: re-ask on non-WRITER Bash writes to gate paths?** `chmod -x`, `python3 -c`/`node -e`, `perl -pi`, `install`, `git stash push -- .claude/hooks/…` edit a live hook unasked (G1 sees it only at commit). seam: `liveCmds` (`.claude/hooks/guard-ask.mjs`)
 - **Superseded text: keep or delete?** `claim-verification.md` §20/§50/§11 say keep the pre-verdict text marked superseded; `~/.claude/rules/prose-budget.md` + `doc-writing.md` say delete it (`git show` keeps it). Rule which wins, then rewrite the losers.
 - **`graftQuoteLevel` (pure, no IO) is a `FeedPorts` port**, against the X4b "never port non-feed logic" ruling: delete the intraday BUND "two sessions past the bars" test (prod can't build that world), re-drive it on a calendar-coverage-gap year, or keep the port? The GILT "throwing estimate path" test also uses it. seam: `FeedPorts` (`src/feed-ports.ts`)
 
-- **Blockers shows a HELD tranche as filled with nothing blocking it** (semis T2 is `HELD until 29 Oct` by deciding events, yet `docs/semis.md` / `/lab` Blockers print `**T2** ✓ …` alone): `filled` is the probe's close `ok`; fold the event-hold + sign-veto predicate (`afterHolds`, `src/ladder-run.ts`) into `blockers` (public/ladder-views.js, takes `events`/`signs`/`blockReach`) and print ` · HELD …` on the head line, or leave Blockers to the close verdict as ruled? seam: `blockers` · falsifier: `npx tsx -e` rendering semis T2 after the port.
 - **Trend-gate ramp reach** (`trendGateFactor`): a RED `uT` now reads a leg RED from C=J EW ≥ 0.138 with ONE family lit (Semis rt-only 0.21 → 0.60) — keep the ramp, or step gate on the C=J pillars? falsifier: `npm run probe:leg-ordering -- --env=prod --arm=diff` across dates (prod read needs a user run/permission).
 
 - **⌁ cannot-arm counts unweighted off-band members** (e.g. rates `R8` while R1 speaks) under "deepens the dial" — gate `cannotArmMark` on the dial `legP` predicate too? seam: `cannotArmMark` (`src/families.ts`).
 - **Rename leg id `EU-Fin` → `EU-HiDiv`?** the fund is 60% fins (labels flipped 2026-09-20); an id rename is a persisted-key migration — seam: the `High-Div` legacy alias in `src/families.ts`.
 - **R8's Δ10-of-mean velocity leg is scored but undrawn** — drawing it needs a third axis or displacing the probit; recorded as `chart-lines-explain-ribbon.test.ts`'s accepted blind spot, deliberately NOT allowlisted.
 - **Level-1 quasi-max sub-rulings:** bounded (`max + λ(1−max)·mean(rest)`) or clamped, and what λ? λ=0.25 staged hand-set · seam: `observedWeightedMax`, `src/danger-engine.ts`.
-- **Ladder push: should unknown → `quiet` (eufin's neutral) also stay silent,** as unknown → neutral does? seam: `leanMoved` (`src/ladder-run.ts`).
 - **Banked for a GLOBAL session:** a scanner that records output ONLY on a match cannot distinguish blind from clean — any such gate owes a positive proof-of-reach assertion (instance: nuclei `-include-rr`; seam: `scripts/probe-dast.sh` guard C).
 - ⛔ **One item is SIBLING-SESSION-OWNED — do not re-ask:** the `R4_EXIT_HY` level pick.
 - Should `pillarsLive` (`src/t1dial.ts`) count a **carried-only** family as live? Today it does, so R4's cash-breaker EXIT leg can clear on zero genuinely-present members — the starved-read case it exists to catch. A ruling that needs code owes a new `docs/plans/` doc.
@@ -261,11 +240,8 @@ falsifier: give F17 a `lagAfterDays` in its registry cfg — `npx vitest run --s
 
 - **Move the cron region `iad1` → `arn1` (next to Supabase eu-north-1)?** First cold prod scoring cron trigger (2026-10-19): `[db] busy=15.3s` of a ~35 s run, 362 calls, slowest 1.3 s · seam: `vercel.json` `regions`.
 - **Delete orphan prod rows?** `XDEV_GATE` `readings` ×11, the old `EXSH_RS`/`EXSH_TREND` rows, the `EUNH.DE` input rows.
-- **Confirm the EU-Fin gate-row ruling:** the episode-gate row holds own-leg fills while the escalation box trips · seam: `scripts/probe-eufin-tranches.ts`.
 - **Re-eye hand-set cuts off `/lab` detail:** INS_RS (KBE_RS's −0.03/−0.06) · BUND 0.35/−0.03 · BONOS levels · MU_RS/JPT (unblocks D2) — keep, or hand-edit.
 - **CH tick lane?** the wide CH frame's worst-case y-tick label can occlude ~2 px of the stripe — model a CH tick lane, or accept.
-- **eufin `brief.primaryTier` agency hosts** (`moodys.com` · `spglobal.com` · `fitchratings.com`) — confirm the set · seam: `public/eufin.json` `brief.primaryTier`.
-- **OBDC escalationIf `non-accruals up q/q` fired on a 2.8→2.9 % at-cost tick (11-04)**; [USER] 11-05: re-landed `mixed:` — next `/sp500` owes `private_credit` `block: false`; add a size threshold?
 
 ## Plan-doc menu — armable work, one pointer per doc
 
@@ -314,4 +290,3 @@ _2026-09-20: every older entry is archived._
 ⚠ The breadth SPY series silently depends on the pension writer storing ADJUSTED closes under the `SPY` id — same feed today, nothing pins it · seam: `BREADTH_READ_ONLY` (`registry-price.ts`) vs the `pension_holdings.ts` SPY row · falsifier: assert the two paths' feed-option shapes agree — no such assertion exists. · not run (2026-09-13 sweep: manual class excluded)
 
 ⚠ §2's exit-1 vintage falsifier stays report-only by [USER] ruling (always exit 0 — it ESTABLISHES NOTHING); re-offer the exit-1 form before anyone calls §2 falsified · seam: the composite block of the vintage-consistency probe. · falsifier: none stated (2026-09-13 sweep)
-- **Semis `capex_guides` veto: expire, or yield to price?** It is T1's last open gate since the HY easing OR (2026-11-13) · seam: `VETO_ROWS` (`scripts/probe-semis-tranches.ts`).

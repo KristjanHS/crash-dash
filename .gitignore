@@ -58,13 +58,11 @@ __pycache__/
 # scripts/backtest/data/ vintage set; regenerate on demand, never commit.
 scripts/backtest/data-g4/
 
-# Ladder leg mds: rendered locally from public/<leg>.json (renderLadderMd), never tracked.
-# Literal lines, not a glob — scripts/check-rule-cites.test.ts resolves a cite of a literal ignored path.
-/docs/eufin.md
-/docs/value.md
-/docs/semis.md
-/docs/spit.md
-/docs/sp500.md
+/public/eufin.json
+/public/value.json
+/public/semis.json
+/public/spit.json
+/public/sp500.json
 
 # Stryker (npm run mutate): sandbox + reports/incremental state, local only
 .stryker-tmp/

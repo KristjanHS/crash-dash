@@ -46,7 +46,7 @@ Assertion-level vacuity cues → `docs/claim-verification.md` §4.1 Vacuity cues
 
 ## A consumer test on a hand-set fixture never verifies the writer → consumer seam
 
-Build at least one fixture from the real writer's output (e.g. `applyRun`'s state), never only a hand-typed shape.
+Build at least one fixture from the real writer's output (e.g. `assembleRun`'s output), never only a hand-typed shape.
 
 ## `isolate: false` silently no-ops a `vi.mock`
 

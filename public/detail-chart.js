@@ -311,7 +311,7 @@ export const VETO_PANEL = { vetoSd: 3, vetoWindow: 5, sigmaWindow: 60 };
 
 /** A realized-vol `fit` line — an annualised FRACTION, sharing one fitted scale with its siblings. */
 const isRvHook = (s) => s.compute === "rv10" || s.compute === "rv20";
-/** Annualised sample sd (n−1) of the `n` log returns ending at i — `realizedVol` (scripts/probe-eufin-tranches.ts). */
+/** Annualised sample sd (n−1) of the `n` log returns ending at i. */
 const realizedVolAt = (vals, i, n) => ((sd) => (sd == null ? null : sd * Math.sqrt(252)))(logRetSdAt(vals, i, n));
 /** Sample sd (n−1) of the `n` log returns ending at i, newest first (= the probe's `sd` order);
  *  null short of n+1 closes or across a null/non-positive close (a log of it would paint NaN). */
@@ -444,7 +444,7 @@ export const SERIES_HOOKS = {
     });
   },
   // `median` = the median of `value` over the inclusive `s.window` closes ending at i (even ⇒ mean of the two
-  // middles, = `median` in scripts/ladder-shock.ts). Null before warm / across a gap; absent window ⇒ all-gap.
+  // middles). Null before warm / across a gap; absent window ⇒ all-gap.
   median: (pts, s) => {
     const w = s?.window;
     if (!(typeof w === "number" && w >= 1)) return pts.map(() => null);

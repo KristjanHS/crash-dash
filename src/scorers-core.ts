@@ -647,8 +647,8 @@ export function minOf(values: number[], start: number, end: number): number {
  *  - "highDist": v[i] / max(window ending at i) - 1
  *  - "lowRise":  v[i] - min(window ending at i) — LEVEL units, no base guard (a difference
  *                is meaningful for any finite pair, unlike the ratio kinds)
- *  - "worstDrop": min over k in the window ending at i of v[k] / max(v[start..k]) - 1 — the probe's
- *                `worstDrop` (`scripts/probe-value-tranches.ts`), NOT highDist (equal only when the trough is v[i])
+ *  - "worstDrop": min over k in the window ending at i of v[k] / max(v[start..k]) - 1 —
+ *                NOT highDist (equal only when the trough is v[i])
  *  - "change":   v[i] - v[i-window] — LEVEL units, no base guard (ESTR sat negative 2019–22)
  * The ratio kinds ("return"/"maSpread"/"highDist") return null on a zero/non-positive/non-finite
  * base; "change" returns null only on a non-finite difference — the caller maps null →

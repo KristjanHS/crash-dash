@@ -78,8 +78,7 @@ npm run check
 ```
 
 CI (`.github/workflows/ci.yml`) runs on code pushes to main, every pull request and once a week. It gates
-on `tsc --noEmit`, type-aware ESLint, two repo lints (`lint:ladder-reads --strict`,
-`lint:backfill-years`), the vitest suite under the per-file coverage thresholds in `vitest.config.ts`,
+on `tsc --noEmit`, type-aware ESLint, a repo lint (`lint:backfill-years`), the vitest suite under the per-file coverage thresholds in `vitest.config.ts`,
 and the notify-band oracle (`npm run sim:notify -- all`, a dry run that never pushes). The database-backed
 integration suite runs separately (`.github/workflows/integration.yml`, manual dispatch).
 

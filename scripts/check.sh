@@ -38,7 +38,6 @@ if [ -n "$STAMP" ] && [ -z "${CHECK_FULL:-}" ] && [ -e "$STAMP" ]; then
 fi
 
 npm run -s lint:ruling-ids
-npm run -s lint:ladder-reads -- --strict
 npm run -s lint:backfill-years
 
 # Per-worktree buildinfo: siblings never thrash one file, and ship keeps its own ship.tsbuildinfo.

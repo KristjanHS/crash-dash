@@ -301,7 +301,7 @@ function chainLegCloseRows(
 
 /**
  * A proxied leg's € close path: d ≥ `until` → the held € close; d < `until` → proxy €(d) × held(J) / proxy€(≤J),
- * J = the held fund's first close ≥ `until`. No join (held or proxy absent) ⇒ the held € path alone. Pure.
+ * J = the held fund's first close ≥ `until`. No join (held or proxy absent) ⇒ the held € path alone. Pure. @internal
  */
 export function spliceProxyCloses(held: Observation[], proxy: Observation[], fx: Observation[], leg: LegQuote): Observation[] {
   const heldEur = eurPoints(held, fx, leg.currency);

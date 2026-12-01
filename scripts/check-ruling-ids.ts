@@ -6,8 +6,9 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { TRANCHE_IDS } from "../src/ladder-live.js";
 import { ALL_INDICATORS } from "../src/registry.js";
+
+const TRANCHE_IDS = ["T1", "T2", "T3"] as const;
 
 /** Registry indicator ids, the dial name and the re-entry tranche names are not plan-local rulings. */
 const EXEMPT_IDS = new Set(["T1", ...TRANCHE_IDS, ...ALL_INDICATORS.map((i) => i.id).filter((id) => /^[A-Z][0-9]{1,2}$/.test(id))]);

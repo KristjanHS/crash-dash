@@ -48,7 +48,7 @@ If you hold your own data licences, the code is built around ports you can bind:
 - `retainable()` in `src/retention.ts` decides which ids the store may write to `readings`. Every id passes
   by default. Narrow it if a licence forbids storing a series. The `alert_log` writers ignore it, though,
   and their `run_inputs` blob still carries per-id values. The leg probes and backtests that read stored
-  `LEGP_*` price rows (e.g. `scripts/probe-semis-tranches.ts`) find none here: no daily-closes source is bound.
+  `LEGP_*` price rows (e.g. `scripts/backtest/export-leg-fixtures.ts`) find none here: no daily-closes source is bound.
 - Deploys are explicit. `scripts/deploy-prod-local.sh` ships the local tree using the config in
   `$PROD_CONFIG_DIR` (`.env.prod` plus the Vercel link; defaults to the checkout's main worktree root), and
   `vercel.json` sets `git.deploymentEnabled: false` so a push never deploys. DR snapshots of `readings` and
@@ -60,7 +60,7 @@ If you hold your own data licences, the code is built around ports you can bind:
   refuses, writing nothing, on a missing or malformed value, an anon key that is not this project's, or a
   placeholder left over.
 
-## Scheduled jobs and leg runs
+## Scheduled jobs
 
 This repo's workflows are `ci.yml` (the check gate on push and pull request, a weekly scheduled run, plus a
 deploy job that runs only with `CI_DEPLOY=true`) and `integration.yml` (dispatch only). The DR backup
@@ -69,18 +69,6 @@ break-glass migrate job is an optional operator-side manual dispatch.
 `probe:prod-full`'s c9 check reads the latest `backup-prod-data` and `dead-man-ping` runs with `gh run list`
 in the repo `gh` resolves (`GH_REPO`, else the checkout's git remote), and fails where they do not run.
 It expects each to complete at least every 3 days (e.g. weekdays) and fails a run older than 4.
-
-A *leg run* refreshes one re-entry ladder leg (`eufin`, `value`, `semis`, `spit`, `sp500`). An agent CLI
-(`claude -p`) follows the leg's skill file, `.claude/skills/<leg>/SKILL.md`: `npm run <leg>:state` prints
-the run's plan (`planRun`, `src/ladder-run.ts`), and `npm run <leg>:apply` (`applyRun`) writes every
-per-run field of `public/<leg>.json`; the leg's `probe:<leg>-tranches -- --into=` writes only its `verdict`.
-`scripts/eufin-run-local.sh` runs the legs headless, one after another. It calls two make targets through
-`LADDER_RELEASE_MAKE` (default `make`): `prodcron` before the first leg and `ship` for any commit. The operator
-sets it to a make invocation whose Makefile defines both; this repo's Makefile defines `ship` only, so with the
-default the run stops at `prodcron`, before any leg.
-Its API key comes from the operator's environment (the unit's `EnvironmentFile=`), never from the repo.
-Scheduling is optional: `scripts/systemd/crash-dash-eufin.timer` is a user-level systemd timer (weekdays
-07:40) that the operator links in by hand.
 
 ## Agent tooling
 

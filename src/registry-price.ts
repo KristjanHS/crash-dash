@@ -675,10 +675,10 @@ export const SLOW_INDICATORS: Indicator[] = ([
  */
 export const SLOW_INDICATOR_IDS: ReadonlySet<string> = new Set(SLOW_INDICATORS.map((i) => i.id));
 
-/** Value re-entry `t2-kbe`: KBE worst peak-to-trough inside `window` closes stays above −`drop` — read by `probe-value-tranches.ts`. */
-export const KBE_WORST_DROP = { window: 21, drop: 0.2 } as const;
-/** Value escalation-box near-miss share — `VALUE_RULES.ESC_NEAR`; KBE's amber line sits at −drop·(1 − it). */
-export const VALUE_ESC_NEAR = 0.25;
+/** KBE worst peak-to-trough inside `window` closes stays above −`drop`. */
+const KBE_WORST_DROP = { window: 21, drop: 0.2 } as const;
+/** Near-miss share: KBE's amber line sits at −drop·(1 − it). */
+const VALUE_ESC_NEAR = 0.25;
 
 // Pension drawdown track (store-backed-history plan) — the three RAW legs the EUR
 // blended-drawdown is computed from, persisted so /api/series can chart them. Like the
@@ -847,9 +847,9 @@ export const BREADTH_LOOKBACK_DAYS = Math.ceil((BREADTH_MIN_CLOSES * 1.5 * 365) 
  * path / card / census (§0.7). SPY is NOT here — it reuses its own `SPY` id READ-ONLY (§6.2). The
  * `series` label is the fetch symbol; `id` is what run-cycle persists + reads. Never `withMultipliedThresholds`d.
  */
-export const BR_QQQ: Indicator = { id: "BR_QQQ", label: "QQQ close", longLabel: "Breadth input - Nasdaq-100 QQQ (USD adj close)", series: "QQQ", channel: "BREADTH", thresholds: {}, unit: "" };
-export const BR_QQQE: Indicator = { id: "BR_QQQE", label: "QQQE close", longLabel: "Breadth input - Nasdaq-100 equal-weight QQQE (USD adj close)", series: "QQQE", channel: "BREADTH", thresholds: {}, unit: "" };
-export const BR_RSP: Indicator = { id: "BR_RSP", label: "RSP close", longLabel: "Breadth input - S&P 500 equal-weight RSP (USD adj close)", series: "RSP", channel: "BREADTH", thresholds: {}, unit: "" };
+const BR_QQQ: Indicator = { id: "BR_QQQ", label: "QQQ close", longLabel: "Breadth input - Nasdaq-100 QQQ (USD adj close)", series: "QQQ", channel: "BREADTH", thresholds: {}, unit: "" };
+const BR_QQQE: Indicator = { id: "BR_QQQE", label: "QQQE close", longLabel: "Breadth input - Nasdaq-100 equal-weight QQQE (USD adj close)", series: "QQQE", channel: "BREADTH", thresholds: {}, unit: "" };
+const BR_RSP: Indicator = { id: "BR_RSP", label: "RSP close", longLabel: "Breadth input - S&P 500 equal-weight RSP (USD adj close)", series: "RSP", channel: "BREADTH", thresholds: {}, unit: "" };
 
 /** Each DEEP breadth symbol → the `readings` id its closes store under. QQQ/QQQE/RSP get their minted
  *  BR_* id; SPY reuses the `SPY` id it shares with the comparator chart (`BREADTH_READ_ONLY` gates the

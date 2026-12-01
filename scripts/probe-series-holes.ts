@@ -8,7 +8,7 @@
  * serving no row at all in the window, or on an id `/api/series` does not serve (`tailRoster().unserved`, never skipped).
  */
 import type { Indicator } from "../src/domain-types.js";
-import { ANCHOR_ROSTER, unanchoredEstimateDates } from "../src/estimated.js";
+import { ANCHOR_ROSTER, QUOTE_GRAFT_CARDS, unanchoredEstimateDates } from "../src/estimated.js";
 import { provisionalBefore } from "../src/intraday.js";
 import { ALL_INDICATORS } from "../src/registry.js";
 import { CHART_ONLY_INDICATORS } from "../src/registry-composite.js";
@@ -19,11 +19,12 @@ import { META } from "../src/api/http.js";
 import { CHAINED_SERIES_HEAD } from "../src/api-routes/series-chained.js";
 import { prodBaseUrl } from "./lib/prod-base-url.js";
 
-// Dates the upstream feed itself never printed (the sovereign-yield quote feed's own history) — gap-fill cannot fill them.
-export const UPSTREAM_HOLES: Readonly<Record<string, readonly string[]>> = {
-  BUND: ["2026-08-20", "2026-08-24"],
-  BONOS: ["2026-08-20", "2026-08-24"],
-};
+// Dates the upstream feed itself never printed (the sovereign-yield quote feed's own history) — gap-fill cannot fill them
+// on any card quoted off it.
+const SOVEREIGN_QUOTE_HOLES: readonly string[] = ["2026-08-20", "2026-08-24"];
+export const UPSTREAM_HOLES: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  QUOTE_GRAFT_CARDS.map((id) => [id, SOVEREIGN_QUOTE_HOLES]),
+);
 
 // Ids whose prod history may start as late as this date — delete the row once its backfill lands.
 const LATE_START: Readonly<Record<string, string>> = {};

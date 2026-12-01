@@ -45,7 +45,5 @@ drive the whole decision without a feed or a database.
 ## What the diagram leaves out
 
 - Intraday runs: a daytime pass that stores in-progress prices for the charts and pushes nothing (`src/intraday.ts`).
-- The re-entry ladder legs (`eufin`, `value`, `semis`, `spit`, `sp500`), refreshed by an agent run per leg
-  (`src/ladder-run.ts`, `public/<leg>.json`).
 - Degraded inputs: a series with no free source falls back and logs the miss to the run's degrade trace
   (`src/no-free-source.ts`, [data-licensing.md](data-licensing.md)).

@@ -82,6 +82,9 @@ interface Mod {
   users: Map<string, string[][]>;
 }
 const TEST_FILE = /\.test\.[mc]?[jt]s$|\.test-helpers\.ts$|^src\/test-helpers\.ts$/;
+const PROBE_FILE = /^scripts\/probe-[^/]+\.[mc]?ts$/;
+const KNIP_PROD_ENTRIES = (JSON.parse(readFileSync("knip.json", "utf8")) as { entry: string[] }).entry.filter((e) => e.endsWith("!")).map((e) => e.slice(0, -1));
+const devProbe = (file: string): boolean => PROBE_FILE.test(file) && !KNIP_PROD_ENTRIES.some((g) => posix.matchesGlob(file, g));
 const BANNED_TAGS = ["public", "beta", "alias"] as const;
 
 /** A reference, not a declaration's name, a member name, or an import/export binding. */
@@ -189,7 +192,8 @@ function analyse(ts: typeof TS, f: SrcFile, resolve: (spec: string) => string | 
 /** The seam checks over a whole tree (pure: `files` carries every text):
  *  (a) CLASS — a baseline row with live in-module use and only test importers is a test seam: tag it;
  *      a re-export row with only test importers: import the defining module.
- *  (b) TAG SCOPE — an `@internal` export needs live in-module use, ≥1 importer, only test importers.
+ *  (b) TAG SCOPE — an `@internal` export needs live in-module use, ≥1 importer, only test importers
+ *      — a tag also tolerates a `scripts/probe-*` importer that is not a knip.json `!` production entry; a row is never forced to a tag by one.
  *  (c) BAN — `@public`/`@beta`/`@alias` on a src/api export; `@internal` in `src/api/types.ts` or on an `export { … }`.
  *  Live in-module use is a fixed point: a reference counts when its top-level owner runs, is a prod-imported
  *  export (neither a row nor tagged), or is itself live — so a row used only by another dead row stays dead.
@@ -287,7 +291,8 @@ function seamReport(ts: typeof TS, files: readonly SrcFile[], baseline: readonly
       if (file === "src/api/types.ts") out.push(`${file} [ban] ${name} - \`@internal\` on a read-API contract type (src/api/contract.test.ts reads this file)`);
       else if (e.specifierStmt) out.push(`${file} [ban] ${name} - \`@internal\` on an \`export { … }\` statement: tag the declaration`);
       else {
-        const { by, nonTest } = importedBy(file, name);
+        const { by, nonTest: nonTestAll } = importedBy(file, name);
+        const nonTest = nonTestAll.filter((f) => !devProbe(f));
         const why = [
           e.local && liveLocals(file, m).has(e.local) ? "" : "no live in-module use (test-only code: test through the public seam and drop `export`, or restore the row)",
           by.length ? "" : "no importer (drop `export`)",
@@ -350,25 +355,28 @@ const SEAM_FIXTURE: readonly SrcFile[] = [
     file: "src/m.ts",
     text: [
       "export const ROW = 1;",
+      "export const PROBEROW = 11;",
       "/** @internal */ export const GOOD = 2;",
       "/** @internal */ export const NOUSE = 3;",
       "/** @internal */ export const NOIMP = 4;",
       "/** Read by a script. @internal */ export const SCRIPTED = 5;",
       "/** @internal */ export const VIAFAKE = 6;",
+      "/** Read by a probe. @internal */ export const PROBED = 10;",
       "export const DEADROW = 7;",
       "export const DEADUSER = (): number => DEADROW;",
       "/** @public */ export const PUB = 8;",
       "const local = 9;",
       "/** @internal */ export { local };",
-      "export const go = (): number => ROW + GOOD + NOIMP + SCRIPTED + VIAFAKE + local;",
+      "export const go = (): number => ROW + PROBEROW + GOOD + NOIMP + SCRIPTED + PROBED + VIAFAKE + local;",
     ].join("\n"),
   },
   { file: "src/q.ts", text: "export const SEAM2 = 1;\n" },
   { file: "src/p.ts", text: 'export { SEAM2 } from "./q.js";\n' },
   { file: "src/fake.ts", text: 'import { VIAFAKE } from "./m.js";\nexport const fake = VIAFAKE;\n' },
-  { file: "src/m.test.ts", text: 'import { ROW, GOOD, NOUSE, DEADROW, DEADUSER } from "./m.js";\nimport { SEAM2 } from "./p.js";\nimport { fake } from "./fake.js";\n' },
+  { file: "src/m.test.ts", text: 'import { ROW, PROBEROW, GOOD, NOUSE, DEADROW, DEADUSER } from "./m.js";\nimport { SEAM2 } from "./p.js";\nimport { fake } from "./fake.js";\n' },
   { file: "src/api/types.ts", text: "/** @internal */ export interface Contract { a: number }\nexport interface Wire { b: number }\nexport type Pair = [Wire, Wire];\n" },
   { file: "scripts/s.ts", text: 'import { SCRIPTED } from "../src/m.js";\n' },
+  { file: "scripts/probe-x.ts", text: 'import { PROBED, PROBEROW } from "../src/m.js";\n' },
   {
     file: "src/d.ts",
     text: "/** @internal */ export const DYN = 1;\n/** @internal */ export const ARR = 2;\n/** @internal */ export const DYNSAFE = 3;\nexport const sum = (): number => DYN + ARR + DYNSAFE;\n",
@@ -393,6 +401,7 @@ const SEAM_FIXTURE: readonly SrcFile[] = [
 ];
 const SEAM_FIXTURE_ROWS = [
   "src/m.ts [exports] ROW",
+  "src/m.ts [exports] PROBEROW",
   "src/m.ts [exports] DEADROW",
   "src/m.ts [exports] DEADUSER",
   "src/p.ts [exports] SEAM2",
@@ -476,6 +485,7 @@ describe("unused exports (knip)", () => {
 
   test("seams: the real-tree walk is not vacuous — it analyses ≥1 tagged export, and a script's import of src/ resolves", () => {
     expect(seams.tagged).toBeGreaterThan(0);
+    expect([devProbe("scripts/probe-restate.ts"), devProbe("scripts/probe-outcomes.ts"), devProbe("scripts/probe-x.ts")]).toEqual([false, false, true]);
     expect(seams.importedBy("src/alert-band.ts", "computeAlertBand").nonTest).toContain("scripts/simulate-notify.ts");
   });
 });

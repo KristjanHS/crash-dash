@@ -22,10 +22,15 @@ import { releaseDelayFor, slotLag } from "../src/release-delay.js";
 import { getStore } from "../src/store.js";
 import { argOf } from "./lib/cli.js";
 import { readEnv } from "../src/config.js";
+import { QUOTE_GRAFT_CARDS } from "../src/estimated.js";
 
 const env = readEnv();
 
-const TARGETS = (argOf("ids") ?? "F1,F2,R2,R3,R5,F10,VEA,DEXUSEU,SMH,VGK,VWO,XDEV,SP500IT,BUND,BONOS").split(",");
+// Default tail: every sovereign quote-head card the lag census ages.
+const TARGETS = argOf("ids")?.split(",") ?? [
+  ..."F1,F2,R2,R3,R5,F10,VEA,DEXUSEU,SMH,VGK,VWO,XDEV,SP500IT".split(","),
+  ...QUOTE_GRAFT_CARDS.filter((id) => CADENCE_OF.has(id)),
+];
 
 const store = getStore("ro", env);
 const now = new Date();

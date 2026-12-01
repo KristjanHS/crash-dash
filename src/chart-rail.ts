@@ -972,8 +972,8 @@ function downsideChart(i: Indicator): ChartSpec {
   };
 }
 
-/** The EU-Fin re-entry ladder's slow realized-vol window (`rv20` hook) — mirrors the probe's `RV_SLOW_N`
- *  (scripts/probe-eufin-tranches.ts) and client `RV_PANEL.rvSlowWindow`, both parity-pinned in `rv-panel.test.js`. @internal */
+/** The EU-Fin re-entry ladder's slow realized-vol window (`rv20` hook) — mirrors client
+ *  `RV_PANEL.rvSlowWindow`, parity-pinned in `rv-panel.test.js`. @internal */
 export const RV20_WINDOW = 20;
 /** Trailing window per overlay hook (MAs = mean; `high60` = inclusive max) — scorer constants, never bare; mirrored by
  *  `public/detail-chart.js` `MA_WINDOWS` + `HIGH_WINDOWS`, parity-pinned in its test. @internal */
@@ -1023,9 +1023,8 @@ const MA200_TOGGLE: { series: readonly ChartSeries[]; lead: number } = {
   series: [{ axis: "primary", compute: "ma200", style: "trend", tone: "alt", toggle: true, readout: true }],
   lead: MA_OVERLAY_WINDOW.ma200,
 };
-/** spit's real-yield escalation member (`SPIT_RULES.ESC_REAL_DELTA_N` / `ESC_REAL_DELTA`, scripts/probe-spit-tranches.ts)
- *  — restated because `src/` never imports `scripts/`; `scripts/probe-spit-tranches.test.ts` pins both fields to the source. @internal */
-export const R4_ESC = { window: 120, value: 0.75 } as const;
+/** The R4 Δ overlay's escalation cut: Δ`window`d ≥ `value`. */
+const R4_ESC = { window: 120, value: 0.75 } as const;
 /** semis' move / vxsmh escalation members, off the semis source (`ladder-jobs.ts`) — never restate a literal here.
  *  sp500's `c4` (`SP500_RULES.C4_N` × `C4_K`) stays its own literal, pinned to MOVE_MEDIAN by its probe test. @internal */
 export const MOVE_MEDIAN = SEMIS_MOVE_MEDIAN;

@@ -25,7 +25,7 @@ import * as vixTerm from "./vix_term.js";
 /** Whole daily-close history of a volatility index (the vol-index-only ids of `fred.fetchSeries`). */
 const fetchVolIndexCloses: fred.VolIndexFetch = async () => noFreeSource("vol-index closes");
 /** End-of-day closes of an index instrument. */
-export const fetchIndexEod = async (_q: { instrumentId: string; label: string; range?: "M1" | "Y1" | "Y5"; startDate: string }): Promise<Observation[]> =>
+const fetchIndexEod = async (_q: { instrumentId: string; label: string; range?: "M1" | "Y1" | "Y5"; startDate: string }): Promise<Observation[]> =>
   noFreeSource("index EOD");
 
 export interface FeedPorts {

@@ -110,5 +110,5 @@ and any one of them pushes:
   own resolved cut: a per-feed `lagAfterDays` where the registry declares one, else the cadence tier
   (`LAG_THRESHOLDS` in `src/ladder.ts` is the one source for both; the tiers track the publishers'
   calendars, so don't restate their values here). An optional dead-man ping (an operator-side schedule,
-  [running.md](running.md#scheduled-jobs-and-leg-runs)) catches the opposite failure: a run that stops
+  [running.md](running.md#scheduled-jobs)) catches the opposite failure: a run that stops
   firing entirely.

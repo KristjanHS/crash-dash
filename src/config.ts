@@ -22,7 +22,6 @@ export const ENV_KEYS = [
   "EMAIL_FROM",
   "FRED_API_KEY",
   "CRON_SECRET",
-  "LADDER_TZ",
   "VERCEL",
   "VERCEL_DEPLOYMENT_ID",
   // Vercel system var: the project's production domain (bare host) — `dashboardUrl`'s fallback.
@@ -177,11 +176,3 @@ export function dashboardUrl(env: Env): string | undefined {
   return httpsOrigin(env.VERCEL_PROJECT_PRODUCTION_URL);
 }
 
-/** The ladder md's `run HH:MM EEST` wall-clock zone — `renderLadderMd`'s default, so a UTC shell's render/apply
- *  commits the same md. */
-export const DEFAULT_LADDER_TZ = "Europe/Tallinn";
-
-/** `LADDER_TZ` overrides `DEFAULT_LADDER_TZ`; blank/unset ⇒ the default. */
-export function ladderTz(env: Env): string {
-  return env.LADDER_TZ || DEFAULT_LADDER_TZ;
-}

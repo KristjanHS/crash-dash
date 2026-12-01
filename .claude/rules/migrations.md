@@ -13,7 +13,7 @@ migration state; a pushed-but-not-shipped migration sits unapplied until shipped
 On touching a migration:
 - **Apply it to the local dev stack + run the DB-backed suite in the SAME session that authors it** — never commit the DDL and leave a "pending ship" line for the user's `make ship` to first surface — the failure then lands loudly and late (the `dial_state` migration `20260721120000` shipped code writing a column whose DDL sat unapplied → prod cron failed `column alert_log.dial_state does not exist`; the local stack silently lacked it too). For an idempotent additive migration apply directly — `docker exec supabase_db_crash-dash psql -U postgres -d postgres -c "<the ALTER>"`, **never `supabase db reset`** (wipes irreplaceable dev data). Then `make ship` CONFIRMS what you verified locally instead of discovering it.
 - Mark `project_state`'s migration line **"pending ship"** (falsifier form — name its check).
-- Apply it with `make ship` (or, break-glass, dispatch the optional operator-side migrate job, docs/running.md §Scheduled jobs and leg runs).
+- Apply it with `make ship` (or, break-glass, dispatch the optional operator-side migrate job, docs/running.md §Scheduled jobs).
 - Reconcile with `./scripts/verify-migration-state.sh` — but **only from a supabase-LINKED checkout**. From
   a **linked** worktree (wherever it lives) there is no `supabase/.temp/project-ref`, so it prints
   `RECONCILE-SKIPPED` and exits 0: that output is **no evidence of anything**, and reading it as "pending

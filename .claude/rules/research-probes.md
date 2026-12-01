@@ -56,11 +56,6 @@ before fixing the bar.
 **D3 base-rate lesson** — F9/F11's level arms fire on 54.7%/34.1% of ALL days under `cuts: undefined`; any
 panel over these masks must print base rates + anchor counts.
 
-## The leg probes share code by import
-
-A function another `scripts/probe-*-tranches.ts` defines is imported or extracted (`ladder-tranche.ts`, `ladder-replay.ts`), never copied; its generic
-tests live once there, and a per-leg branch names its output-quality reason in the commit. Guard: `scripts/probe-tranches-shared.test.ts`.
-
 ## Three smaller traps
 
 - **Never quote a probe fire-count as a prod count.** The probe walks a contiguous series; prod truncates at

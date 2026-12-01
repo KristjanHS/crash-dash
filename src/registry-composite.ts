@@ -37,6 +37,29 @@ import {
   ECISS_BACKFILL_YEARS,
   EURGBP_BACKFILL_YEARS,
   EUFIN_BACKFILL_YEARS, BONOS_BACKFILL_YEARS, SEMIS_BACKFILL_YEARS } from "./backfill-depth.js";
+import { type RosterEntry, seatRoster } from "./roster-seat.js";
+import { COMPOSITE_MEMBERSHIPS } from "./registry-roster.js";
+
+/** A composite's declared inputs (`COMPOSITE_INPUTS` row). */
+interface CompositeInputs {
+  readonly id: string;
+  readonly inputs: readonly string[];
+}
+
+/** The composite rows a family module declares for the composites it defines; merged here per list. */
+export interface CompositeMembership {
+  readonly chartOnly?: readonly RosterEntry<Indicator>[];
+  readonly inputs?: readonly RosterEntry<CompositeInputs>[];
+  readonly components?: readonly RosterEntry<ComponentSpec>[];
+}
+
+/** `own` rows then every family's `pick` rows, in list order unless seated (roster-seat.ts). */
+function withMembers<T extends { readonly id: string }>(
+  own: readonly RosterEntry<T>[],
+  pick: (m: CompositeMembership) => readonly RosterEntry<T>[] | undefined,
+): T[] {
+  return seatRoster([...own, ...COMPOSITE_MEMBERSHIPS.flatMap((m) => pick(m) ?? [])]);
+}
 
 // --- R7 bull-steepener composite confirmer (T2.1, 2026-07-01) ---------------
 //
@@ -502,7 +525,10 @@ export const VXSMH: Indicator = {
   unit: "",
 };
 
-export const CHART_ONLY_INDICATORS: readonly Indicator[] = [VTP, HCX, FDX, VXNCLS, VXNT, T10Y3M_RAW, VXSMH];
+export const CHART_ONLY_INDICATORS: readonly Indicator[] = withMembers(
+  [VTP, HCX, FDX, VXNCLS, VXNT, T10Y3M_RAW, VXSMH],
+  (m) => m.chartOnly,
+);
 /** The `CHART_ONLY_INDICATORS` ids — the id-keyed half of the same invariant (seed coverage in
  *  `scripts/backfill.ts specs()`, the notify-body + lagging-leg exclusion in `notify_format.ts`, the
  *  `chartOnly` flag on the served `/api/indicators` union). */
@@ -666,17 +692,22 @@ export const DISP: Indicator = withMultipliedThresholds({
 /** Declared inputs of every multi-input composite outside `RATIO_DESCRIPTOR_OF` (whose descriptors carry
  *  their own `inputs`) and PRICE_SCORERS / RS_LEGS (likewise) — the series its scorer combines into the
  *  served value, keyed by reading id. `src/licensed.ts` derives the licensed verdict from them; a gate
- *  that only moves the state (ECY's GT trend) is not an input. ECY's row lives in registry-fred.ts. */
-export const COMPOSITE_INPUTS: Readonly<Record<string, readonly string[]>> = {
-  VTP: ["VIXCLS", "VXVCLS"], // VT's shared legs (scoreVixTermPersistence)
-  HCX: [...HCX_SYMBOLS, "SPY"], // capex basket ÷ SPY
-  FDX: ["TSM", "SMH"],
-  CQS: ["BAA10Y", "AAA10Y", "ebp"], // scoreCreditBridge
-  BONOS: ["ES10Y", "DE10Y"],
-  GB: [...GB_SYMBOLS],
-  DISP: ["SPY", "FEZ", "EEM"],
-  ECY: ["F7", "DFII10"], // scoreEcy: CAPE earnings yield − real 10y
-};
+ *  that only moves the state (ECY's GT trend) is not an input. A composite defined in another family
+ *  module declares its row there (`COMPOSITE_MEMBERSHIPS`, registry-roster.ts). */
+export const COMPOSITE_INPUTS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  withMembers<CompositeInputs>(
+    [
+      { id: "VTP", inputs: ["VIXCLS", "VXVCLS"] }, // VT's shared legs (scoreVixTermPersistence)
+      { id: "HCX", inputs: [...HCX_SYMBOLS, "SPY"] }, // capex basket ÷ SPY
+      { id: "FDX", inputs: ["TSM", "SMH"] },
+      { id: "CQS", inputs: ["BAA10Y", "AAA10Y", "ebp"] }, // scoreCreditBridge
+      { id: "BONOS", inputs: ["ES10Y", "DE10Y"] },
+      { id: "GB", inputs: [...GB_SYMBOLS] },
+      { id: "DISP", inputs: ["SPY", "FEZ", "EEM"] },
+    ],
+    (m) => m.inputs,
+  ).map((row) => [row.id, row.inputs]),
+);
 
 // --- Composite-component vintage rows (audit rank 11) -----------------------
 //
@@ -739,7 +770,7 @@ interface ComponentSpec {
   // Absent ⇒ the cadence tier's cut. Set to match the composite's own per-source override.
   lagAfterDays?: number;
 }
-const COMPONENT_SPECS: ComponentSpec[] = [
+const COMPONENT_SPECS: readonly RosterEntry<ComponentSpec>[] = [
   { parent: EURC, symbol: "SR_10Y", id: "CMP_EURC_SR10Y" },
   { parent: EURC, symbol: "SR_3M", id: "CMP_EURC_SR3M" },
   // BUND's two sovereign-quote legs; CMP_BUND_DE10Y is the sovereign-quote German vintage BONOS shares, stored ONCE, here.
@@ -776,7 +807,7 @@ interface CompositeComponent {
  * (`bySymbol`) to display-only vintage rows via `componentBackfillSeries`.
  */
 export const COMPOSITE_COMPONENTS: Record<string, CompositeComponent[]> = {};
-for (const s of COMPONENT_SPECS) {
+for (const s of withMembers(COMPONENT_SPECS, (m) => m.components)) {
   (COMPOSITE_COMPONENTS[s.parent.id] ??= []).push({
     id: s.id,
     symbol: s.symbol,

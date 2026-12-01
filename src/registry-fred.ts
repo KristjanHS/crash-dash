@@ -20,6 +20,7 @@ import { HICP_SERIES } from "./hicp.js";
 import { resolveMultiplier, earlierCut, type ThresholdConfig } from "./threshold-config.js";
 import { BACKFILL_YEARS, DFII10_ORIGIN, EXPANDING_PERCENTILE_PREFIX_YEARS, SEMIS_BACKFILL_YEARS } from "./backfill-depth.js";
 import type { TreasuryCurve } from "./treasury.js";
+import type { CompositeMembership } from "./registry-composite.js";
 
 /**
  * The engine-wide threshold-multiplier transform for convention `Thresholds` (Stage 2.3):
@@ -836,8 +837,7 @@ export const F7: Indicator = {
   cadence: "monthly",
 };
 
-/** BBB OAS — value-only CONTEXT card, never scored (outside `INDICATORS`); seeded by `INPUT_SERIES` (input-series.ts).
- *  Read by the semis drawdown-watch `bbb` confirmer (scripts/semis-watch.ts). */
+/** BBB OAS — value-only CONTEXT card, never scored (outside `INDICATORS`); seeded by `INPUT_SERIES` (input-series.ts). */
 export const BBB: Indicator = {
   id: "BBB",
   label: "BBB OAS",
@@ -866,6 +866,10 @@ export const ECY: Indicator = {
   thresholds: {}, // bespoke scoreEcy (ECY_DESCRIPTOR cuts + GT gate), not classify()
   unit: "%",
   cadence: "monthly",
+};
+
+export const FRED_COMPOSITE_MEMBERSHIP: CompositeMembership = {
+  inputs: [{ id: ECY.id, inputs: ["F7", "DFII10"] }], // scoreEcy: CAPE earnings yield − real 10y
 };
 
 // --- EBP credit confirmer (Phase-2 C3, 2026-06-28) -------------------------

@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 // The release lock (scripts/lib/release-lock.sh): `ship.sh` (ship AND verify — both run the DB-armed suite on the one
 // shared crash-dash-ci stack), `smoke-cron.sh` and `run-integration-tests.sh` hold one flock file for their run and
 // refuse when another process holds it; a child of a holder (ship.sh §7's smoke-cron.sh, any holder's
-// run-integration-tests.sh) inherits the parent's lock instead; eufin-run-local.sh's busy probe reads it without
+// run-integration-tests.sh) inherits the parent's lock instead; the `release_lock_busy` probe reads it without
 // keeping it. Every case points CRASH_DASH_RELEASE_LOCK at a temp
 // file — never the real path — and PROD_CONFIG_DIR at a throwaway prod config dir, and runs verbatim copies of the scripts in a throwaway checkout whose CLIs are stubs
 // that log their argv and exit 1 (as in scripts/prod-writes-wiring.test.ts).
@@ -180,7 +180,7 @@ describe("run-integration-tests.sh", () => {
   });
 });
 
-describe("release_lock_busy (eufin-run-local.sh's probe)", () => {
+describe("release_lock_busy", () => {
   const probe = (c: ReturnType<typeof checkout>) =>
     c.exec(["bash", "-c", `. "${HELPER}"; if release_lock_busy; then echo busy; else echo free; fi`]).out.trim();
 

@@ -19,7 +19,6 @@ const STANDING_PROBES = [
   "drawdown-bite",
   "drawdown-clamp-2022",
   "email-send",
-  "eufin-tranches",
   "fx-weekend-labels",
   "leg-span",
   "leg-span:dev",
@@ -31,7 +30,6 @@ const STANDING_PROBES = [
   "provisional-rows",
   "series-holes",
   "test-churn",
-  "turn-timing",
 ];
 
 const scripts: Record<string, string> = JSON.parse(readFileSync(`${ROOT}package.json`, "utf8")).scripts;

@@ -27,7 +27,6 @@ import {
   c7,
   c8,
   c9,
-  c10,
   c11,
   CRON_GRACE_MS,
   cronSchedules,
@@ -35,7 +34,6 @@ import {
   INPUT_TWIN,
   INPUT_TWIN_SIBLING,
   inputSeriesFreshness,
-  LADDER_MAX_RUN_AGE_MS,
   REDACTED_SERIES_ID,
   REDACTED_URLS,
   OPENAPI_PATH,
@@ -421,29 +419,6 @@ describe("c9 backup + dead-man runs", () => {
     expect(await c9(deps({ run: gh({ "--workflow=backup-prod-data.yml": runs("success", ago(BACKUP_MAX_RUN_AGE_MS + 1)), "--workflow=dead-man-ping.yml": runs("success") }) }))).toEqual({ ok: false, reason: "backup-prod-data=stale-run" });
     expect(await c9(deps({ run: gh({ "--workflow=backup-prod-data.yml": { code: 0, stdout: "[]" }, "--workflow=dead-man-ping.yml": runs("failure") }) }))).toEqual({ ok: false, reason: "backup-prod-data=no-run,dead-man-ping=not-success" });
     expect(await c9(deps({ run: gh({ "--workflow=dead-man-ping.yml": runs("success") }) }))).toEqual({ ok: false, reason: "backup-prod-data=gh-failed" });
-  });
-});
-
-describe("c10 ladder unit", () => {
-  const start = (ms: number) => new Date(Date.parse("2026-11-16T12:00:00Z") - ms).toISOString().replace(/^(.{10})T(.{8}).*$/, "Mon $1 $2 UTC");
-  const svc = (over: Record<string, string> = {}) =>
-    Object.entries({ LoadState: "loaded", Result: "success", ExecMainStatus: "0", ExecMainStartTimestamp: start(LADDER_MAX_RUN_AGE_MS - 1000), ...over }).map(([k, v]) => `${k}=${v}`).join("\n");
-  const show = (service: string, timer = "ActiveState=active") =>
-    deps({ run: (_cmd, args) => Promise.resolve({ code: 0, stdout: args.some((a) => a.endsWith(".timer")) ? timer : service }) });
-  it("PASS when loaded, recently run, exit 0 and the timer is active", async () => {
-    expect(await c10(show(svc()))).toEqual({ ok: true });
-  });
-  it("FAIL not-loaded / never-ran / stale-run / result-not-success / exit-nonzero / timer-inactive / show-failed", async () => {
-    const cases: [Record<string, string>, string][] = [
-      [{ LoadState: "not-found" }, "not-loaded"],
-      [{ ExecMainStartTimestamp: "n/a" }, "never-ran"],
-      [{ ExecMainStartTimestamp: start(LADDER_MAX_RUN_AGE_MS + 1000) }, "stale-run"],
-      [{ Result: "exit-code" }, "result-not-success"],
-      [{ ExecMainStatus: "1" }, "exit-nonzero"],
-    ];
-    for (const [over, reason] of cases) expect(await c10(show(svc(over)))).toEqual({ ok: false, reason });
-    expect(await c10(show(svc(), "ActiveState=inactive"))).toEqual({ ok: false, reason: "timer-inactive" });
-    expect(await c10(deps({ ran: { env: { code: 1, stdout: "" } } }))).toEqual({ ok: false, reason: "show-failed" });
   });
 });
 

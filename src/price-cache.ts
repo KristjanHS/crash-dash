@@ -28,7 +28,6 @@ export interface PriceDeps {
 export type Bar = { at: string; date: string; value: number };
 
 /** One daily bar on the closes provider's UNADJUSTED quote basis (`open`/`close` from the same arrays — never mix with `adjclose`). */
-export type OcBar = { date: string; open: number; close: number };
 
 // ── Per-run symbol memo (audit rank 15 / Cost-B1) ──────────────────────────────
 // DISP and the scoreboard deliberately re-fetch SPY/ACWI within one run (the run loop, `run-cycle.ts`),

@@ -40,7 +40,6 @@ import { groupMetasByFamily } from "./picker-groups.js";
 import { INDICATOR_DESC } from "./indicator-desc.js";
 import { buildBandPanel, buildDangerField, buildQuadrant, buildScoreboard, buildStructureMap, cacheLast, cacheLastD, dangerModel, dfFootDefault, dangerFieldSkeletonHtml, breakerFootHtml, feedLagFoot, feedLagPanel, loadDangerModel, renderDangerField, renderQuadrant, renderScoreboard, renderStructureMap, resetScnMomentum, resolveField } from "./lab-board.js";
 import { LAB_LOOKBACK } from "./lab-lookback.js";
-import { DEFAULT_REENTRY_LEG, REENTRY_TOGGLES, loadReentry, readOpenState, renderReentry, writeOpen } from "./lab-reentry.js";
 import { feedLagReduce, FEED_LAG_INIT } from "./feed-lag-panel.js";
 import { renderReader } from "./lab-reader.js";
 import { buildFamiliesBoard, renderFamiliesBoard } from "./families-board.js";
@@ -115,8 +114,8 @@ let built = false;
 // #lab.collapsed (full-width board, reader out of flow).
 const VIS_KEY = "lab.visible";
 const VIS_DEFAULTS = {
-  live: { familiesBoard: true, cards: false, dangerField: true, structureMap: false, rrgQuadrant: false, scoreboard: false, reentry: false },
-  scenario: { familiesBoard: true, cards: false, dangerField: true, structureMap: false, rrgQuadrant: false, scoreboard: false, reentry: false },
+  live: { familiesBoard: true, cards: false, dangerField: true, structureMap: false, rrgQuadrant: false, scoreboard: false },
+  scenario: { familiesBoard: true, cards: false, dangerField: true, structureMap: false, rrgQuadrant: false, scoreboard: false },
 };
 // The non-cards sections whose wrapper id === the map key (cards is special: #lab.collapsed;
 // familiesBoard ALSO mirrors to #lab.board-hidden so the bench drops the empty board column).
@@ -124,7 +123,7 @@ const VIS_DEFAULTS = {
 // renderScoreboard sets the wrapper's `hidden` attr independently of this per-mode toggle.
 // familiesBoard = the topmost regime/danger-score board; stored maps that
 // predate a key inherit its default via the loadVisible spread — no migration needed.
-const VIS_HIDEABLE = ["familiesBoard", "dangerField", "structureMap", "rrgQuadrant", "scoreboard", "reentry"];
+const VIS_HIDEABLE = ["familiesBoard", "dangerField", "structureMap", "rrgQuadrant", "scoreboard"];
 function loadVisible() {
   let raw = {};
   try {
@@ -207,7 +206,6 @@ function buildBench(d) {
     <section class="scoreboard" id="scoreboard" aria-label="Live scoreboard - D9 gates" hidden>
       <div id="sbBody"></div>
     </section>
-    <section class="reentry" id="reentry" aria-label="Leg re-entry"></section>
     <section class="replay-card is-hidden" id="replayCard" aria-label="Historical replay"></section>`;
   // Board skeleton + tiles: the families-board.js seam (MOVE-ONLY extraction, P11) — the
   // read-only /overview page builds the SAME board from this one implementation.
@@ -950,40 +948,11 @@ function applyVisibility(d) {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("is-hidden", !map[id]);
   }
-  // Re-entry block: the default leg fetched only on the first toggle-on (off by default), painted once.
-  const reentry = document.getElementById("reentry");
-  if (map.reentry && reentry && !reentry.dataset.leg) paintReentry(reentry, DEFAULT_REENTRY_LEG);
   for (const btn of document.querySelectorAll("#visbar button")) {
     const on = !!map[btn.dataset.section];
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", String(on));
   }
-}
-
-// Re-entry leg: fetch (cached per leg) and paint; a stale fetch never overwrites a newer pick.
-function paintReentry(el, leg) {
-  el.dataset.leg = leg;
-  loadReentry(leg).then((live) => {
-    if (el.dataset.leg === leg) setHTML(el, renderReentry(live, leg, readOpenState(safeStorage())));
-  });
-}
-// Each remembered <details> (REENTRY_TOGGLES) survives leg switches and reloads. `toggle` does not bubble — bound in the capture phase on document.
-function onReentryToggle(e) {
-  const t = REENTRY_TOGGLES.find((t) => e.target.matches?.(`#reentry .${t.cls}`));
-  if (t) writeOpen(safeStorage(), t.key, e.target.open);
-}
-function safeStorage() {
-  try {
-    return localStorage;
-  } catch {
-    return null;
-  }
-}
-// Delegated from document: #reentry is (re)built inside the shell's innerHTML, after listeners bind.
-function onReentryClick(e) {
-  const btn = e.target.closest("#reentry [data-leg]");
-  const el = btn?.closest("#reentry");
-  if (el && btn.dataset.leg !== el.dataset.leg) paintReentry(el, btn.dataset.leg);
 }
 
 // A visibility-chip click: flip the CURRENT mode's section flag, persist, re-apply (per mode).
@@ -1328,8 +1297,6 @@ lab.addEventListener("click", onClick);
 lab.addEventListener("keydown", onKey);
 document.getElementById("modebar").addEventListener("click", onModebarClick);
 document.getElementById("visbar").addEventListener("click", onVisbarClick);
-document.addEventListener("click", onReentryClick);
-document.addEventListener("toggle", onReentryToggle, true);
 document.getElementById("sectionStrip").addEventListener("click", onSectionStripClick);
 document.getElementById("episodeReplay").addEventListener("click", onEpisodeReplayClick);
 document.getElementById("episodeReplay").addEventListener("change", onEpisodeReplayChange);

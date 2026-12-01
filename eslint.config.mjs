@@ -46,9 +46,4 @@ export default tseslint.config(
       "@typescript-eslint/restrict-template-expressions": "error",
     },
   },
-  {
-    // Patch + live-leg JSON is only cast, never type-vetted: its `!!` / `String()` normalise real runtime values.
-    files: ["src/ladder-run.ts"],
-    rules: { "@typescript-eslint/no-unnecessary-type-conversion": "off" },
-  },
 );
