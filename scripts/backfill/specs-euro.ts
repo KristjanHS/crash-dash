@@ -1,15 +1,23 @@
 /** Euro-area specs: the ECB rate/stress/FX series (`euroRateSpecs`) and the yield curves and spreads (`euroCurveSpecs`). */
 
 import type { Reading } from "../../src/domain-types.js";
+import { fetchEcbSeries } from "../../src/ecb.js";
 import { BUND_DESCRIPTOR, EPATH_DESCRIPTOR, EURC_DESCRIPTOR } from "../../src/family-descriptor-rows.js";
+import { realFeeds } from "../../src/feed-ports.js";
 import { BONOS, BUND, ECISS, EPATH, ESTR, EURC, EURGBP } from "../../src/registry-composite.js";
 import { bonosSpreadReadingSeries, curveReadingSeries, ratioSpreadReadingSeries } from "../../src/scorers-composite.js";
 import { derivedReadingSeries, indicatorReadingSeries } from "../../src/scorers-core.js";
 import { returnOrMaSpreadReadingSeries } from "../../src/scorers-price.js";
 import { backfillCutoffFor, backfillSinceDate, curveFeedSince, specCutoff } from "../restate-policy.js";
-import { standardSpecs, trim, type Spec, type SpecContext } from "./spec-context.js";
+import { standardSpecs, trim, type BackfillDeps, type Spec, type SpecContext } from "./spec-context.js";
 
 // Explicit-start feeds resolve through `backfillSinceDate` — never a locally re-derived window.
+/** Production feeds: the ECB data portal and the keyless sovereign-quote daily bars. */
+export const euroFeeds: Pick<BackfillDeps, "fetchEcb" | "fetchSovereignDaily"> = {
+  fetchEcb: (series, opts) => fetchEcbSeries(series, opts),
+  fetchSovereignDaily: (symbol, from, to) => realFeeds.fetchSovereignBars(symbol, from, to),
+};
+
 export function euroRateSpecs({ deps, cutoff, now, cutsFor }: SpecContext): Spec[] {
   const estrSince = backfillSinceDate(ESTR.id, now);
   const ecissSince = backfillSinceDate(ECISS.id, now);

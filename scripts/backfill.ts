@@ -2,13 +2,11 @@
  * Pure orchestration (`backfillAll`/`liveDeps`) for the `indicators` job; the CLI is `scripts/backfill/run.ts`.
  * Dev: `npm run backfill`. Prod: `npm run backfill:raw -- <job> --env=prod` — never plain `backfill` (boots a dev stack).
  */
-import { fetchEbp } from "../src/ebp.js";
 import { fetchNtfsSeries } from "../src/gsw.js";
 import { BOTTOM_INDICATORS, DOWNSIDE_DETECTORS, RS_LEGS, PENSION_INDICATORS } from "../src/registry-price.js";
 import { COMPOSITE_COMPONENTS, componentBackfillSeries } from "../src/registry-composite.js";
 import { downsideBreakReadingSeries, relStrengthBreakReadingSeries } from "../src/scorers-price.js";
 import type { Observation, Reading } from "../src/domain-types.js";
-import { fetchEcbSeries } from "../src/ecb.js";
 import { realFeeds } from "../src/feed-ports.js";
 import { fetchDailyCloses } from "../src/prices.js";
 import { LOOKBACK_DAYS } from "../src/price-cache.js";
@@ -59,7 +57,7 @@ import {
 import type { FetchPlan } from "./restate-policy.js";
 import { SCORED_WARMUP_DAYS, createSpecContext, fredOpts, priceOpts, trim } from "./backfill/spec-context.js";
 import type { BackfillDeps, CutsFor, Spec, SpecJob } from "./backfill/spec-context.js";
-import { SPEC_FAMILIES } from "./backfill/spec-roster.js";
+import { LIVE_FEEDS, SPEC_FAMILIES } from "./backfill/spec-roster.js";
 import { isoDay } from "../src/dates.js";
 import { readEnv } from "../src/config.js";
 import { isNoFreeSource } from "../src/no-free-source.js";
@@ -70,16 +68,8 @@ export { VXNT_WARMUP_DAYS } from "./backfill/specs-vol.js";
 /** Raw-leg warmup (pension/bottom/legs). */
 export const RAW_WARMUP_DAYS = 7;
 
-/** Production feeds: keyless FRED + the EBP confirmer + the ECB euro curve + the F4/F5 price feed. */
-export const liveDeps: BackfillDeps = {
-  fetchFred: (series, opts) => realFeeds.fetchSeries(series, { ...opts, now: new Date(), env: readEnv() }),
-  fetchEbp,
-  fetchEcb: (series, opts) => fetchEcbSeries(series, opts),
-  fetchPrices: (symbol, opts) => fetchDailyCloses(symbol, { ...opts, now: Date.now, env: readEnv() }),
-  fetchSovereignDaily: (symbol, from, to) => realFeeds.fetchSovereignBars(symbol, from, to),
-  fetchCape: () => realFeeds.fetchCape(),
-  fetchNtfs: () => fetchNtfsSeries(new Date(), readEnv()),
-};
+/** Production feeds: every spec family's live feeds (`LIVE_FEEDS`, spec-roster.ts). */
+export const liveDeps: BackfillDeps = LIVE_FEEDS;
 
 export interface BackfillResult {
   /** Rows seeded per indicator id (0 = already complete). */
@@ -684,15 +674,7 @@ export function specRoster(): { id: string; warmupDays?: number }[] {
   const boom = (name: string) => (): never => {
     throw new Error(`specRoster: specs() invoked ${name} at construction time — the id roster is no longer IO-free`);
   };
-  const deps: BackfillDeps = {
-    fetchFred: boom("fetchFred"),
-    fetchEbp: boom("fetchEbp"),
-    fetchEcb: boom("fetchEcb"),
-    fetchPrices: boom("fetchPrices"),
-    fetchSovereignDaily: boom("fetchSovereignDaily"),
-    fetchCape: boom("fetchCape"),
-    fetchNtfs: boom("fetchNtfs"),
-  };
+  const deps = Object.fromEntries(Object.keys(liveDeps).map((name) => [name, boom(name)])) as unknown as BackfillDeps;
   return specs(deps, "1970-01-01", new Date(0), boom("cutsFor"), []).map(({ id, warmupDays }) =>
     warmupDays === undefined ? { id } : { id, warmupDays },
   );
@@ -736,10 +718,9 @@ export async function backfillAll(
   // Every leg a spec's build fetched, reset per spec — its `estimateDatesOf` is the cron's `markEstimateSourced`.
   let fetched: Observation[][] = [];
   const tap = <A extends unknown[]>(f: (...a: A) => Promise<Observation[]>) => (...a: A) => f(...a).then((o) => (fetched.push(o), o));
-  const seen: BackfillDeps = {
-    fetchFred: tap(memo.fetchFred), fetchEbp: tap(memo.fetchEbp), fetchEcb: tap(memo.fetchEcb), fetchPrices: tap(memo.fetchPrices),
-    fetchSovereignDaily: tap(memo.fetchSovereignDaily), fetchCape: tap(memo.fetchCape), fetchNtfs: tap(memo.fetchNtfs),
-  };
+  const seen = Object.fromEntries(
+    Object.entries(memo).map(([name, f]) => [name, tap(f as (...a: unknown[]) => Promise<Observation[]>)]),
+  ) as unknown as BackfillDeps;
 
   // LIVE-PARITY CUTS: `resolveCuts` over `synthesizedCalib`, exactly as `scoreWithCuts`; a store
   // failure degrades to an empty vintage rather than aborting.

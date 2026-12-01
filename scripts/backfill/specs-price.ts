@@ -1,7 +1,9 @@
 /** Price-fed equity and credit specs (F4 … F13), MOVE (R6) and copper/gold (CG). */
 
+import { readEnv } from "../../src/config.js";
 import type { Reading } from "../../src/domain-types.js";
 import { CG } from "../../src/registry-composite.js";
+import { fetchDailyCloses } from "../../src/prices.js";
 import { R6 } from "../../src/registry-fred.js";
 import { AT1, BREADTH_LOOKBACK_DAYS, EXSH_GATE, F13, F4, F5, F6, F8, INS_RS, JPT, KBE_RS, MU_RS, NVDA, SPCONC } from "../../src/registry-price.js";
 import { CG_LEVEL_ANCHOR, cgLookbackDays, cgPoints, cgRows, moveReadingSeries } from "../../src/scorers-composite.js";
@@ -15,7 +17,12 @@ import {
   relStrengthBreakReadingSeries,
   semisReadingSeries,
 } from "../../src/scorers-price.js";
-import { standardSpecs, type Spec, type SpecContext } from "./spec-context.js";
+import { standardSpecs, type BackfillDeps, type Spec, type SpecContext } from "./spec-context.js";
+
+/** Production feed: the daily-close price feed. */
+export const priceFeeds: Pick<BackfillDeps, "fetchPrices"> = {
+  fetchPrices: (symbol, opts) => fetchDailyCloses(symbol, { ...opts, now: Date.now, env: readEnv() }),
+};
 
 export function priceSpecs({ deps, now, price }: SpecContext): Spec[] {
   return standardSpecs([
