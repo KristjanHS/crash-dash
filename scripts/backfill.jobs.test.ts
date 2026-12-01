@@ -664,6 +664,24 @@ describe("backfillInputSeries (hermetic, stub feeds)", () => {
     const second = await backfillInputSeries(store, inputStub, opts);
     expect(second.inserted).toBe(0);
   });
+
+  it("a snapshot spec seeds its archive rows dated before the run day; reshadow-all re-writes all", async () => {
+    const store = new InMemoryStore();
+    const dates = ["2024-05-28", "2024-05-29", "2024-05-30"];
+    const fixture = {
+      series: [{ id: "SNAP", feed: "snapshot" as const }],
+      archive: { SNAP: dates.map((date, i) => ({ date, value: 10 + i })) },
+    };
+    const run = (now: Date, reshadowAll?: readonly string[]) => backfillInputSeries(store, inputStub, { now, reshadowAll, ...fixture });
+    const stored = async () => (await store.getSeries("SNAP", DEEP_PROBE)).map((p) => p.date).sort();
+
+    expect((await run(new Date("2024-05-29T23:00:00Z"))).perLeg).toEqual({ SNAP: 1 });
+    expect(await stored()).toEqual(dates.slice(0, 1));
+    expect((await run(opts.now)).perLeg).toEqual({ SNAP: 2 });
+    expect(await stored()).toEqual(dates);
+    expect((await run(opts.now)).inserted).toBe(0);
+    expect((await run(opts.now, ["SNAP"])).inserted).toBe(3);
+  });
 });
 
 describe("backfillBottom (hermetic, stub feeds)", () => {

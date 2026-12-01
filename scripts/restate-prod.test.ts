@@ -46,13 +46,13 @@ describe("restate-prod.sh", () => {
     const r = run(`F9,${db},F11,${rs}`);
     expect(r.code).toBe(0);
     expect(r.calls).toEqual([
-      "run backfill:raw -- indicators --restate=F9,F11 --env=prod --confirm-destructive",
-      `run backfill:raw -- dbreak --restate=${db},${rs} --env=prod --confirm-destructive`,
+      "run backfill:raw -- indicators --restate=F9,F11 --env=prod --strict-sources --confirm-destructive",
+      `run backfill:raw -- dbreak --restate=${db},${rs} --env=prod --strict-sources --confirm-destructive`,
     ]);
   });
 
   it("dry → --dry-run instead; a single-seam list runs only that job", () => {
-    expect(run("F9,F11", "dry").calls).toEqual(["run backfill:raw -- indicators --restate=F9,F11 --env=prod --dry-run"]);
-    expect(run("DB_SMH", "dry").calls).toEqual(["run backfill:raw -- dbreak --restate=DB_SMH --env=prod --dry-run"]);
+    expect(run("F9,F11", "dry").calls).toEqual(["run backfill:raw -- indicators --restate=F9,F11 --env=prod --strict-sources --dry-run"]);
+    expect(run("DB_SMH", "dry").calls).toEqual(["run backfill:raw -- dbreak --restate=DB_SMH --env=prod --strict-sources --dry-run"]);
   });
 });

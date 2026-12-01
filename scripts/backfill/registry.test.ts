@@ -13,6 +13,8 @@ const indicatorsPass = {
   result: { total: 0, seeded: { F1: 0, F2: 0, F3: 0 } as Record<string, number>, failures: [] as { id: string; error: string }[] },
   lastOpts: undefined as { only?: readonly string[]; strictSources?: boolean } | undefined,
   dbreakLastOpts: undefined as { only?: readonly string[] } | undefined,
+  bottomLastOpts: undefined as { strictSources?: boolean } | undefined,
+  inputsLastOpts: undefined as { strictSources?: boolean } | undefined,
 };
 
 // Only the passes the tests below drive; an undriven job's pass is absent and throws if run.
@@ -29,7 +31,10 @@ const fakePasses = {
   },
   backfillPension: async () => ({ inserted: 4, perLeg: { SPY: 4, VEA: 0, DEXUSEU: 0, SP500IT: 0 } }),
   // The bottom job's perLeg keys are STORED ids (VIX/VIX3M), never the feed's series ids.
-  backfillBottom: async () => ({ inserted: 0, perLeg: { VIX: 0, VIX3M: 0 } }),
+  backfillBottom: async (_s: unknown, _d: unknown, o: { strictSources?: boolean }) => {
+    indicatorsPass.bottomLastOpts = o;
+    return { inserted: 0, perLeg: { VIX: 0, VIX3M: 0 } };
+  },
   // A PARTIAL downside-break pass: DB_SMH seeded, DB_XLK already complete (0) — so the
   // `seededIds` prune scope must drop DB_XLK, not report both detectors.
   backfillDownsideBreaks: async (_s: unknown, _d: unknown, o: { only?: readonly string[] }) => {
@@ -40,7 +45,10 @@ const fakePasses = {
   backfillFxhCmp: async () => ({ inserted: 2, perLeg: { CMP_FXH_DEXUSEU: 2, CMP_FXH_DEXSZUS: 0, CMP_FXH_DEXJPUS: 0 } }),
   liveInputSeriesDeps: {},
   // A PARTIAL inputs pass: one id already complete (0) => out of the prune scope.
-  backfillInputSeries: async () => ({ inserted: 2, perLeg: { VIXCLS: 2, T10Y2Y: 0 } }),
+  backfillInputSeries: async (_s: unknown, _d: unknown, o: { strictSources?: boolean }) => {
+    indicatorsPass.inputsLastOpts = o;
+    return { inserted: 2, perLeg: { VIXCLS: 2, T10Y2Y: 0 } };
+  },
   liveSlowDeps: {},
   // A REAL backfill-slow id. This fixture has now been retargeted twice by feed retirements
   // ("F14" → "F12" on 2026-07-17 Stage 1.1, "F12" → here hours later at Stage 1.2) because it
@@ -109,6 +117,13 @@ describe("prune scope", () => {
   it("`--strict-sources` reaches the `indicators` pass", async () => {
     await findJob("indicators")!.run(new InMemoryStore(), { strictSources: true });
     expect(indicatorsPass.lastOpts?.strictSources).toBe(true);
+  });
+
+  it("`--strict-sources` reaches the `bottom` and `inputs` passes", async () => {
+    await findJob("bottom")!.run(new InMemoryStore(), { strictSources: true });
+    expect(indicatorsPass.bottomLastOpts?.strictSources).toBe(true);
+    await findJob("inputs")!.run(new InMemoryStore(), { strictSources: true });
+    expect(indicatorsPass.inputsLastOpts?.strictSources).toBe(true);
   });
 
   it("`--restate=<ids>` alone narrows the `indicators` pass to those ids; a plain pass stays full", async () => {

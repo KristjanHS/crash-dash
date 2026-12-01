@@ -95,7 +95,7 @@ describe("restate promotes what it wrote BEFORE it reports failures", () => {
       }),
     );
     expect(seen).toHaveLength(1);
-    expect(seen[0]).toMatchObject({ restate: ["F1"], only: ["F1"] });
+    expect(seen[0]).toMatchObject({ restate: ["F1"], only: ["F1"], strictSources: true });
   });
 });
 
