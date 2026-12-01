@@ -68,7 +68,6 @@ export interface SpecContext {
   cutoff: string;
   now: Date;
   cutsFor: CutsFor;
-  isoToday: string;
   /** The deepest sovereign-quote consumer bound (`sovereignFeedSince`) — the one pull's start. */
   sovereignSince: string;
   /** FRED feed trimmed at `cutoff − warmupDays`; only a `full` plan lays archived closes (fred-archive.ts) beneath it. */
@@ -149,5 +148,5 @@ export function createSpecContext(
     if (!sovereignP.has(symbol)) sovereignP.set(symbol, deps.fetchSovereignDaily(symbol, sovereignSince, isoToday).then(dropTargetHolidays));
     return trim(await sovereignP.get(symbol)!, since);
   };
-  return { deps, cutoff, now, cutsFor, isoToday, sovereignSince, fredObs, indObs, shortLegFor, fred, price, sovereign };
+  return { deps, cutoff, now, cutsFor, sovereignSince, fredObs, indObs, shortLegFor, fred, price, sovereign };
 }

@@ -6,8 +6,8 @@
  * ⛔ EVERY site that resolves `indicator.series` into a fetch must go through `indicatorFetchPlan` /
  * `fetchIndicatorObservations`: a site left on a bare `fetchSeries` scores that id off a different feed
  * than the rest of the system. Known parallel resolvers (their own inline feed dispatch, NOT this one):
- * `scoreFredBatch`'s INDICATORS loop (DOES call `fetchIndicatorObservations`), `scripts/backfill.ts`
- * `specs()`, and the σ probes (`scripts/probe-sigma-response.ts`, `scripts/probe-sigma-cusum-candidacy.ts`).
+ * `scoreFredBatch`'s INDICATORS loop (DOES call `fetchIndicatorObservations`), `indObs` in
+ * `scripts/backfill/spec-context.ts`, and the σ probes (`scripts/probe-sigma-response.ts`, `scripts/probe-sigma-cusum-candidacy.ts`).
  *
  * Treasury same-day HEAD (A2) — the graft is the shared
  * `graftTreasuryHeadFor` helper below, wired at FOUR runtime doors so R2/R3/R4, R7's legs, and ECY's
