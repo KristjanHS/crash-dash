@@ -5,7 +5,7 @@
  *   bash scripts/with-prod-config.sh tsx scripts/probe-band-split.ts --env=prod --family=rates --closes=1500 --out=/tmp/band-split.json
  *
  * Both roster flips ship on `main`: `computeT1Dial` reads each restricted family's BAND role
- * (`bandOf(f)`), so a lone per-leg-only member (any member off its family's `BAND_DRIVING` roster)
+ * (`bandOf(f)`), so a lone off-band member (any member off its family's `BAND_DRIVING` roster)
  * firing no longer arms the dial. This replay is therefore a FALSIFIER, not a tuning aid: a split can
  * only ever LOWER a band, so ANY raise it finds is a SHIPPED DEFECT that owes a fix commit.
  *
@@ -35,7 +35,7 @@
  * ⚠ **IDENTICAL-ARMS THROW-GUARD (`selfCheck`, runs FIRST — store or no store).** If the two arms
  * are identical BY CONSTRUCTION — `stripBandRole` a no-op, or the treatment imported for both — the
  * probe THROWS rather than reporting a vacuous agreement. `selfCheck(family)` proves non-identity on a
- * SYNTHETIC divergence panel (that family's band roster GREEN, a per-leg-only member firing ⇒
+ * SYNTHETIC divergence panel (that family's band roster GREEN, an off-band member firing ⇒
  * treatment `leadingFiring` 0, control 1) and proves the control is a faithful pre-split IDENTITY on a
  * band-unrestricted panel (the two agree). Either property failing aborts the run.
  */
@@ -72,22 +72,23 @@ import type { SeriesPoint } from "../src/store.js";
 /** The two band-restricted LEADING families this probe can measure. */
 export type BandFamily = "credit" | "rates";
 
-/** The family's first dial member off its band roster, its bridge and `PER_LEG_ONLY_MEMBERS`. */
-function perLegOnlyMember(family: BandFamily, band: readonly string[], bridge: { bridge: string }): string {
+/** The family's first OFF-BAND dial member: off its band roster, not its bridge, and not in `PER_LEG_ONLY_MEMBERS`
+ *  (those never reach the dial, so firing one would prove nothing about the band role). */
+function offBandDialMember(family: BandFamily, band: readonly string[], bridge: { bridge: string }): string {
   const ids = DIAL_FAMILIES.find((f) => f.key === family)?.ids ?? [];
   const id = ids.find((m) => !band.includes(m) && m !== bridge.bridge && !PER_LEG_ONLY_MEMBERS.includes(m));
-  if (id === undefined) throw new Error(`probe-band-split: the ${family} family has no per-leg-only dial member`);
+  if (id === undefined) throw new Error(`probe-band-split: the ${family} family has no off-band dial member`);
   return id;
 }
 
-/** Per-family fixtures for `selfCheck`: the band roster, its stale-bridge, a PER-LEG-ONLY member
+/** Per-family fixtures for `selfCheck`: the band roster, its stale-bridge, an OFF-BAND dial member
  *  (never in the band roster — its fire must NOT arm the treatment) and a band-roster IDENTITY member. */
 export const FAMILY_CFG: Record<
   BandFamily,
-  { members: readonly string[]; bridge: { bridge: string; bridged: string }; perLeg: string; identity: string }
+  { members: readonly string[]; bridge: { bridge: string; bridged: string }; offBand: string; identity: string }
 > = {
-  credit: { members: BAND_DRIVING_CREDIT_MEMBERS, bridge: CREDIT_BRIDGE, perLeg: perLegOnlyMember("credit", BAND_DRIVING_CREDIT_MEMBERS, CREDIT_BRIDGE), identity: "F1" },
-  rates: { members: BAND_DRIVING_RATES_MEMBERS, bridge: RATES_BRIDGE, perLeg: perLegOnlyMember("rates", BAND_DRIVING_RATES_MEMBERS, RATES_BRIDGE), identity: "R1" },
+  credit: { members: BAND_DRIVING_CREDIT_MEMBERS, bridge: CREDIT_BRIDGE, offBand: offBandDialMember("credit", BAND_DRIVING_CREDIT_MEMBERS, CREDIT_BRIDGE), identity: "F1" },
+  rates: { members: BAND_DRIVING_RATES_MEMBERS, bridge: RATES_BRIDGE, offBand: offBandDialMember("rates", BAND_DRIVING_RATES_MEMBERS, RATES_BRIDGE), identity: "R1" },
 };
 
 /**
@@ -173,12 +174,12 @@ export function selfCheck(family: BandFamily): string | null {
     .filter((k) => k !== family)
     .map(greenFamily);
 
-  // (A) DIVERGENCE panel: the measured family's band roster all GREEN, a per-leg-only member
+  // (A) DIVERGENCE panel: the measured family's band roster all GREEN, an off-band member
   //     AMBER-firing. Treatment reads band.firing=false ⇒ the family does NOT arm; control (its band
   //     stripped) reads the full-roster f.firing=true ⇒ it arms. leadingFiring MUST differ.
   const divMembers = [
     ...cfg.members.map((id) => ({ id, state: "GREEN" as State })),
-    { id: cfg.perLeg, state: "AMBER" as State },
+    { id: cfg.offBand, state: "AMBER" as State },
   ];
   const famDiv = synthFamily(family, "AMBER", divMembers, bandRole(cfg.members, divMembers));
   const divPanel = [famDiv, ...others];
@@ -187,7 +188,7 @@ export function selfCheck(family: BandFamily): string | null {
   // The identical-arms guard FIRST — on UN-narrowed counts, so it fires when stripBandRole is a
   // no-op or the treatment is imported for both arms (the A/A trap).
   if (tDiv.leadingFiring === cDiv.leadingFiring)
-    return `arms are A/A BY CONSTRUCTION — control did not diverge from treatment on a per-leg-only ${family} fire (${cfg.perLeg}) (stripBandRole a no-op, or treatment imported for both). Refusing to report.`;
+    return `arms are A/A BY CONSTRUCTION — control did not diverge from treatment on an off-band ${family} fire (${cfg.offBand}) (stripBandRole a no-op, or treatment imported for both). Refusing to report.`;
   if (tDiv.leadingFiring !== 0) return `divergence: treatment leadingFiring must be 0 (band roster GREEN), got ${tDiv.leadingFiring}`;
   if (cDiv.leadingFiring !== 1) return `divergence: control leadingFiring must be 1 (full roster fires), got ${cDiv.leadingFiring}`;
 
@@ -234,7 +235,7 @@ async function main(): Promise<void> {
   const selfErr = selfCheck(FAMILY);
   if (selfErr) throw new Error(`SELF-CHECK FAILED (probe would be vacuous): ${selfErr}`);
   console.log(
-    `SELF-CHECK OK (${FAMILY}): on a per-leg-only ${FAMILY} fire (${CFG.perLeg}) the arms diverge (treatment 0 vs control 1 ` +
+    `SELF-CHECK OK (${FAMILY}): on an off-band ${FAMILY} fire (${CFG.offBand}) the arms diverge (treatment 0 vs control 1 ` +
       "leading), and on a band-roster fire the control is a faithful pre-flip identity.\n",
   );
 
