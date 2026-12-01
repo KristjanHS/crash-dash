@@ -1,5 +1,5 @@
 /**
- * Archived FRED closes beneath a CLAMPED feed's rolling window, keyed by FRED series id.
+ * Archived closes beneath a CLAMPED feed's rolling window, keyed by FRED series id — or beneath a snapshot feed, by store id.
  *
  * Keyless FRED serves the ICE BofA OAS series over a rolling ~3y window, so a `full` backfill of an id
  * declaring a deeper `backfill.years` cannot reach it from the feed alone; an archive laid beneath the

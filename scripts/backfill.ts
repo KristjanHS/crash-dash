@@ -57,6 +57,7 @@ import {
 import type { FetchPlan } from "./restate-policy.js";
 import { SCORED_WARMUP_DAYS, createSpecContext, fredOpts, priceOpts, trim } from "./backfill/spec-context.js";
 import type { BackfillDeps, CutsFor, Spec, SpecJob } from "./backfill/spec-context.js";
+import { FRED_ARCHIVE } from "./backfill/fred-archive.js";
 import { LIVE_FEEDS, SPEC_FAMILIES } from "./backfill/spec-roster.js";
 import { isoDay } from "../src/dates.js";
 import { readEnv } from "../src/config.js";
@@ -328,9 +329,16 @@ export async function backfillInputSeries(
   const perLeg: Record<string, number> = {};
   let inserted = 0;
   for (const spec of INPUT_SERIES) {
-    // A snapshot-only feed serves no history: the cron seed writes it forward, so there is nothing to backfill.
+    // A snapshot-only feed serves no history: the cron seed writes it forward and its archive (fred-archive.ts), if any, is
+    // the rest — insert-missing, cut at the run clock (a later-dated row would store provisional and re-insert every run).
     if (spec.feed === "snapshot") {
-      perLeg[spec.id] = 0;
+      const today = isoDay(now);
+      const rows = priceLegReadingSeries(spec.id, (FRED_ARCHIVE[spec.id] ?? []).filter((o) => o.date < today));
+      const existing = finalDates(await store.getSeries(spec.id, probe), spec.id);
+      const missing = writeSet(rows, existing, now, undefined, reshadowAll.has(spec.id));
+      if (missing.length > 0) await store.recordReadings(missing, runAt);
+      perLeg[spec.id] = missing.length;
+      inserted += missing.length;
       continue;
     }
     const full = reshadowAll.has(spec.id);
