@@ -1,9 +1,13 @@
 /** FRED-fed specs: the core registry rows, the oil/gas shocks and R7 (`fredCoreSpecs`); the credit/valuation confirmers (`fredConfirmerSpecs`). */
 
+import { readEnv } from "../../src/config.js";
 import { r7LegLoopDeep } from "../../src/confirmers.js";
 import type { R7_LEG_IDS } from "../../src/confirmers.js";
 import type { Reading } from "../../src/domain-types.js";
+import { fetchEbp } from "../../src/ebp.js";
 import { GEO_HYBRID_DESCRIPTOR_OF, OIL_LEVEL_LOOKBACK_DAYS, SMOOTHED_LEVEL_OF } from "../../src/family-descriptor-rows.js";
+import { realFeeds } from "../../src/feed-ports.js";
+import { fetchNtfsSeries } from "../../src/gsw.js";
 import { HICP_SERIES, hicpDelta6m } from "../../src/hicp.js";
 import { CQS, R7, T10Y3M_RAW, VXNCLS, VXSMH } from "../../src/registry-composite.js";
 import { CCC, EBP, ECY, HICP, INDICATORS } from "../../src/registry-fred.js";
@@ -11,7 +15,15 @@ import { BRENT, G1, NG } from "../../src/registry-geo.js";
 import { bullSteepenerReadingSeries, creditBridgeReadingSeries, ecyRows } from "../../src/scorers-composite.js";
 import { indicatorReadingSeries, oilReadingSeries, smoothedLevelReadingSeries } from "../../src/scorers-core.js";
 import { deepArmSince } from "../../src/series-db-first.js";
-import { sigmaWarmupDays, standardSpecs, type Spec, type SpecContext, type Win } from "./spec-context.js";
+import { sigmaWarmupDays, standardSpecs, type BackfillDeps, type Spec, type SpecContext, type Win } from "./spec-context.js";
+
+/** Production feeds: keyless FRED, the EBP confirmer, the CAPE history and the GSW NTFS composite. */
+export const fredFeeds: Pick<BackfillDeps, "fetchFred" | "fetchEbp" | "fetchCape" | "fetchNtfs"> = {
+  fetchFred: (series, opts) => realFeeds.fetchSeries(series, { ...opts, now: new Date(), env: readEnv() }),
+  fetchEbp,
+  fetchCape: () => realFeeds.fetchCape(),
+  fetchNtfs: () => fetchNtfsSeries(new Date(), readEnv()),
+};
 
 export function fredCoreSpecs({ deps, now, cutsFor, fred, fredObs, indObs, shortLegFor }: SpecContext): Spec[] {
   return standardSpecs([
