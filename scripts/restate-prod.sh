@@ -40,7 +40,7 @@ done
 run_job() {
   # shellcheck disable=SC2016 # "$@" expands in the child bash, not here
   bash -c '. scripts/lib/prod-config.sh && load_prod_config --optional --only FRED_API_KEY && exec "$@"' restate-keys \
-    npm run backfill:raw -- "$1" --restate="$2" --env=prod "$flag"
+    npm run backfill:raw -- "$1" --restate="$2" --env=prod --strict-sources "$flag"
 }
 
 join_ids() { local IFS=,; printf '%s' "$*"; }

@@ -109,7 +109,7 @@ export async function main(argv: string[], injected: RestateDeps = LIVE_DEPS): P
   if (isDetector) {
     perId = (await injected.backfillDownsideBreaks(store, livePensionDeps, { restate: [id], years, only: [id] })).perLeg;
   } else {
-    const res = await injected.backfillAll(store, liveDeps, { restate: [id], years, only: [id] });
+    const res = await injected.backfillAll(store, liveDeps, { restate: [id], years, only: [id], strictSources: true });
     perId = res.seeded;
     failures = res.failures;
   }

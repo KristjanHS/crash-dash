@@ -13,7 +13,7 @@ import { LOOKBACK_DAYS } from "../src/price-cache.js";
 import { DEEP_LOOKBACK_DAYS } from "../src/lookback.js";
 import { priceLegReadingSeries } from "../src/pension.js";
 import { finalDates } from "../src/intraday.js";
-import { INPUT_SERIES, inputDeepLookbackDays } from "../src/input-series.js";
+import { INPUT_SERIES, inputDeepLookbackDays, type InputSeriesSpec } from "../src/input-series.js";
 import { LADDER } from "../src/families.js";
 import {
   LEG_TICKER,
@@ -320,20 +320,29 @@ export const INPUT_SERIES_DEEP_PROBE = 20_000;
 export async function backfillInputSeries(
   store: Store,
   deps: InputSeriesBackfillDeps,
-  opts: { probe?: number; now?: Date; reshadowAll?: readonly string[]; strictSources?: boolean } = {},
+  opts: {
+    probe?: number;
+    now?: Date;
+    reshadowAll?: readonly string[];
+    strictSources?: boolean;
+    series?: readonly InputSeriesSpec[];
+    archive?: Readonly<Record<string, readonly Observation[]>>;
+  } = {},
 ): Promise<PensionBackfillResult> {
   const now = opts.now ?? new Date();
   const probe = opts.probe ?? INPUT_SERIES_DEEP_PROBE;
   const runAt = now.toISOString();
-  const reshadowAll = reshadowAllSet(opts.reshadowAll, INPUT_SERIES.map((s) => s.id), "input series");
+  const series = opts.series ?? INPUT_SERIES;
+  const archive = opts.archive ?? FRED_ARCHIVE;
+  const reshadowAll = reshadowAllSet(opts.reshadowAll, series.map((s) => s.id), "input series");
   const perLeg: Record<string, number> = {};
   let inserted = 0;
-  for (const spec of INPUT_SERIES) {
+  for (const spec of series) {
     // A snapshot-only feed serves no history: the cron seed writes it forward and its archive (fred-archive.ts), if any, is
     // the rest — insert-missing, cut at the run clock (a later-dated row would store provisional and re-insert every run).
     if (spec.feed === "snapshot") {
       const today = isoDay(now);
-      const rows = priceLegReadingSeries(spec.id, (FRED_ARCHIVE[spec.id] ?? []).filter((o) => o.date < today));
+      const rows = priceLegReadingSeries(spec.id, (archive[spec.id] ?? []).filter((o) => o.date < today));
       const existing = finalDates(await store.getSeries(spec.id, probe), spec.id);
       const missing = writeSet(rows, existing, now, undefined, reshadowAll.has(spec.id));
       if (missing.length > 0) await store.recordReadings(missing, runAt);
