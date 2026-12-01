@@ -104,4 +104,14 @@ describe("a refused FRED id is skipped by every backfill pass, never a failure",
     expect(bottom.perLeg[VIX.id]).toBe(0);
     expect(bottom.perLeg[BOTTOM_INDICATORS[1]!.id]).toBeGreaterThan(0);
   });
+
+  it("strictSources: indicators report the refused id as a failure; inputs + bottom reject", async () => {
+    const deps: BackfillDeps = { ...stub, fetchFred: refusing((s) => stub.fetchFred(s, {})) };
+    const res = await backfillAll(new InMemoryStore(), deps, { ...stubOpts, only: [F1.id, "F4"], deepen: [F1.id], strictSources: true });
+    expect(res.failures.map((f) => f.id)).toEqual([F1.id]);
+    expect(res.seeded.F4).toBeGreaterThan(0);
+    const strict = { now: NOW, strictSources: true };
+    await expect(backfillInputSeries(new InMemoryStore(), { fetchFred: refusing(feed), fetchPrices: feed, fetchNtfs: feed }, strict)).rejects.toThrow(/no free source/);
+    await expect(backfillBottom(new InMemoryStore(), { fetchFred: refusing(feed) }, { ...strict, years: 100 })).rejects.toThrow(/no free source/);
+  });
 });

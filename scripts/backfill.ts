@@ -238,12 +238,12 @@ export const liveBottomDeps: BottomBackfillDeps = {
 };
 
 /** `fetch()`, or null (logged) when it has no free source (a refused FRED id, an unfed port): a raw-series pass skips
- *  that id and continues, never aborting on it. Any other error propagates. */
-async function skipNoFreeSource(id: string, fetch: () => Promise<Observation[]>): Promise<Observation[] | null> {
+ *  that id and continues. Any other error propagates — and under `strict` (`--strict-sources`) so does this one. */
+async function skipNoFreeSource(id: string, fetch: () => Promise<Observation[]>, strict = false): Promise<Observation[] | null> {
   try {
     return await fetch();
   } catch (err) {
-    if (!isNoFreeSource(err)) throw err;
+    if (strict || !isNoFreeSource(err)) throw err;
     console.log(`[backfill] ${id}: skipped (no free source) - ${err instanceof Error ? err.message : String(err)}`);
     return null;
   }
@@ -260,7 +260,7 @@ const BOTTOM_LEGS: { id: string; fetch: (deps: BottomBackfillDeps, opts: FredFet
 export async function backfillBottom(
   store: Store,
   deps: BottomBackfillDeps,
-  opts: { years?: number; probe?: number; now?: Date; reshadowAll?: readonly string[] } = {},
+  opts: { years?: number; probe?: number; now?: Date; reshadowAll?: readonly string[]; strictSources?: boolean } = {},
 ): Promise<PensionBackfillResult> {
   const now = opts.now ?? new Date();
   const probe = opts.probe ?? DEEP_PROBE;
@@ -278,7 +278,7 @@ export async function backfillBottom(
       perLeg[leg.id] = 0;
       continue;
     }
-    const fetched = await skipNoFreeSource(leg.id, () => leg.fetch(deps, fredOpts(plan)));
+    const fetched = await skipNoFreeSource(leg.id, () => leg.fetch(deps, fredOpts(plan)), opts.strictSources);
     if (fetched === null) {
       perLeg[leg.id] = 0;
       continue;
@@ -319,7 +319,7 @@ export const INPUT_SERIES_DEEP_PROBE = 20_000;
 export async function backfillInputSeries(
   store: Store,
   deps: InputSeriesBackfillDeps,
-  opts: { probe?: number; now?: Date; reshadowAll?: readonly string[] } = {},
+  opts: { probe?: number; now?: Date; reshadowAll?: readonly string[]; strictSources?: boolean } = {},
 ): Promise<PensionBackfillResult> {
   const now = opts.now ?? new Date();
   const probe = opts.probe ?? INPUT_SERIES_DEEP_PROBE;
@@ -353,6 +353,7 @@ export async function backfillInputSeries(
               ? { deep: true, lookbackDays: deepDays }
               : priceOpts(plan),
           ),
+      opts.strictSources,
     );
     if (obs === null) {
       perLeg[spec.id] = 0;
@@ -692,6 +693,8 @@ export async function backfillAll(
     only?: readonly string[];
     // `--deepen`: force `full` for these ids (or "all") — insert-missing only; the sole re-deepen path.
     deepen?: readonly string[] | "all";
+    // `--strict-sources`: an id with no free source is a failure, not a skip.
+    strictSources?: boolean;
     // `backfillHistory`'s run_at seam (default: wall clock). Within one estimated/FINAL class a re-shadow beats the stored row
     // only at run_at ≥ its own (`pickRecent`), so a test
     // re-running over one store injects a strictly-increasing clock — a wall clock stepping back under load reds it.
@@ -788,8 +791,8 @@ export async function backfillAll(
       console.log(`[backfill] ${spec.id}: ${n > 0 ? `seeded ${n} row(s)` : "already complete (0)"}`);
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);
-      // No free source (a refused FRED id, an unfed port): skipped and logged, never a failure that aborts the run.
-      if (isNoFreeSource(err)) {
+      // No free source (a refused FRED id, an unfed port): skipped and logged — a failure only under `strictSources`.
+      if (!opts.strictSources && isNoFreeSource(err)) {
         seeded[spec.id] = 0;
         console.log(`[backfill] ${spec.id}: skipped (no free source) - ${error}`);
         continue;
