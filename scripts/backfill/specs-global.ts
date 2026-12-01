@@ -5,12 +5,12 @@ import { GB_SYMBOLS, HCX_SYMBOLS } from "../../src/family-descriptor-rows.js";
 import { DISP, FDX, FXH, GB, GT, HCX, HCX_FETCH_OPTS } from "../../src/registry-composite.js";
 import { dispersionReadingSeries, fxHavenReadingSeries, globalBreadthReadingSeries } from "../../src/scorers-composite.js";
 import { breadthReadingSeries, globalTrendReadingSeries, hcxBasketSeries, ratioVsMaReadingSeries } from "../../src/scorers-price.js";
-import type { Spec, SpecContext } from "./spec-context.js";
+import { standardSpecs, type Spec, type SpecContext } from "./spec-context.js";
 
 export function globalSpecs({ deps, price }: SpecContext): Spec[] {
   // HCX ONLY: plan-independent closes (`HCX_FETCH_OPTS`) — its basket index anchors at the feed's left edge on every plan.
   const hcxPrice = (symbol: string): Promise<Observation[]> => deps.fetchPrices(symbol, HCX_FETCH_OPTS);
-  return [
+  return standardSpecs([
     // FXH — worst-of-3 FX haven via `fxHavenReadingSeries`, same pairs as the live scoreFxHaven.
     {
       id: FXH.id,
@@ -54,5 +54,5 @@ export function globalSpecs({ deps, price }: SpecContext): Spec[] {
       build: async (win): Promise<Reading[]> =>
         ratioVsMaReadingSeries(FDX, await price("TSM", win), await price("SMH", win)),
     },
-  ];
+  ]);
 }

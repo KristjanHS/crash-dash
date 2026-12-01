@@ -11,10 +11,10 @@ import { BRENT, G1, NG } from "../../src/registry-geo.js";
 import { bullSteepenerReadingSeries, creditBridgeReadingSeries, ecyRows } from "../../src/scorers-composite.js";
 import { indicatorReadingSeries, oilReadingSeries, smoothedLevelReadingSeries } from "../../src/scorers-core.js";
 import { deepArmSince } from "../../src/series-db-first.js";
-import { sigmaWarmupDays, type Spec, type SpecContext, type Win } from "./spec-context.js";
+import { sigmaWarmupDays, standardSpecs, type Spec, type SpecContext, type Win } from "./spec-context.js";
 
 export function fredCoreSpecs({ deps, now, cutsFor, fred, fredObs, indObs, shortLegFor }: SpecContext): Spec[] {
-  return [
+  return standardSpecs([
     // FRED core (F1,F2,R1–R5) — geo-hybrid and smoothed-level ids excluded, re-added below with their own builders.
     ...INDICATORS.filter((ind) => !GEO_HYBRID_DESCRIPTOR_OF[ind.id] && !SMOOTHED_LEVEL_OF[ind.id]).map((ind) => ({
       id: ind.id,
@@ -71,11 +71,11 @@ export function fredCoreSpecs({ deps, now, cutsFor, fred, fredObs, indObs, short
         return bullSteepenerReadingSeries(R7, await leg("R1", "T10Y3M"), await leg("R3", "DGS2"), await leg("R2", "DGS10"));
       },
     },
-  ];
+  ]);
 }
 
 export function fredConfirmerSpecs({ deps, fred, fredObs }: SpecContext): Spec[] {
-  return [
+  return standardSpecs([
     // CQS Baa−Aaa bridge — `creditBridgeReadingSeries` over BAA10Y + AAA10Y + EBP (unwindowed).
     {
       id: CQS.id,
@@ -97,5 +97,5 @@ export function fredConfirmerSpecs({ deps, fred, fredObs }: SpecContext): Spec[]
     { id: VXNCLS.id, build: fred(VXNCLS) },
     { id: T10Y3M_RAW.id, build: fred(T10Y3M_RAW) },
     { id: VXSMH.id, build: fred(VXSMH) },
-  ];
+  ]);
 }

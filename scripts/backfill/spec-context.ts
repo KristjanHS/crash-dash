@@ -8,10 +8,12 @@ import { isoDay } from "../../src/dates.js";
 import type { EcbSeriesKey } from "../../src/ecb.js";
 import { velocitySigmaLookbackDays } from "../../src/fred.js";
 import { dropTargetHolidays } from "../../src/market-closures.js";
+import { estimateDatesOf } from "../../src/estimated.js";
 import { FEED_OF } from "../../src/registry-fred.js";
 import type { RosterEntry } from "../../src/roster-seat.js";
 import { indicatorReadingSeries } from "../../src/scorers-core.js";
-import type { CalibrationParam } from "../../src/store.js";
+import { backfillHistory, type Clock } from "../../src/run-seeds.js";
+import type { CalibrationParam, Store } from "../../src/store.js";
 import { backfillCutoffFor, isoDaysBefore, sovereignFeedSince } from "../restate-policy.js";
 import type { FetchPlan } from "../restate-policy.js";
 import { withFredArchive } from "./fred-archive.js";
@@ -60,7 +62,43 @@ export interface Spec {
   warmupDays?: number;
   // The cron's scoring-base start when deeper than the policy floors (CG: `CG_LEVEL_ANCHOR`): trim, re-shadow and prune floor.
   baseFloor?: string;
+  /** Build and write this spec's rows for one job; resolves to the rows written. */
+  run: (job: SpecJob) => Promise<number>;
 }
+
+/** One spec's write job, resolved by `backfillAll`: the fetch plan, the floors and the store seams. */
+export interface SpecJob {
+  store: Store;
+  plan: Win;
+  now: Date;
+  clock: Clock;
+  probe: number;
+  restate: boolean;
+  idCutoff: string;
+  trimFloor: string;
+  // Undefined ⇒ insert-missing only.
+  reshadowFloor: string | undefined;
+  /** Every leg the spec has fetched in this job — read after the build. */
+  fetched: () => Observation[][];
+}
+
+type SpecBuild = Omit<Spec, "run">;
+
+/** The standard run: build, trim at `trimFloor` (THE one reading-trim), write through `backfillHistory`. */
+async function runBuild(spec: SpecBuild, job: SpecJob): Promise<number> {
+  const { store, restate, trimFloor } = job;
+  const built = await spec.build(job.plan);
+  const { series, estimateDates: ownEstimates } = Array.isArray(built) ? { series: built, estimateDates: [] } : built;
+  const readings = trim(series, trimFloor);
+  // Restate: a non-alert-run FINAL row on a spec's own estimate date is dropped, then rewritten `estimated`; estimates and alert-run
+  // rows (`getReadingsForRun`'s snapshots) are kept, and a kept FINAL one HOLDS its date (`estHeld`; `backfillHistory` logs it).
+  if (restate && ownEstimates.length > 0) await store.deleteNonEstimatesOnDates(spec.id, ownEstimates, true);
+  const estimates = new Set([...estimateDatesOf(...job.fetched()), ...ownEstimates]);
+  return backfillHistory(store, spec.id, readings, job.probe, job.clock, job.reshadowFloor, restate, job.idCutoff, isoDay(job.now), trimFloor, estimates);
+}
+
+/** `rows` as specs on the standard run. */
+export const standardSpecs = (rows: readonly SpecBuild[]): Spec[] => rows.map((row) => ({ ...row, run: (job) => runBuild(row, job) }));
 
 /** One run's kit: memoized feeds live here, so every family shares one pull per symbol/series. */
 export interface SpecContext {

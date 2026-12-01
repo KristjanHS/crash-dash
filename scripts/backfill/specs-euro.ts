@@ -7,14 +7,14 @@ import { bonosSpreadReadingSeries, curveReadingSeries, ratioSpreadReadingSeries 
 import { derivedReadingSeries, indicatorReadingSeries } from "../../src/scorers-core.js";
 import { returnOrMaSpreadReadingSeries } from "../../src/scorers-price.js";
 import { backfillCutoffFor, backfillSinceDate, curveFeedSince, specCutoff } from "../restate-policy.js";
-import { trim, type Spec, type SpecContext } from "./spec-context.js";
+import { standardSpecs, trim, type Spec, type SpecContext } from "./spec-context.js";
 
 // Explicit-start feeds resolve through `backfillSinceDate` — never a locally re-derived window.
 export function euroRateSpecs({ deps, cutoff, now, cutsFor }: SpecContext): Spec[] {
   const estrSince = backfillSinceDate(ESTR.id, now);
   const ecissSince = backfillSinceDate(ECISS.id, now);
   const eurgbpSince = backfillSinceDate(EURGBP.id, now);
-  return [
+  return standardSpecs([
     // ESTR (ECB overnight rate) — the SAME `derivedReadingSeries` the cron's `scoreDerived` folds; ⛔ never
     // `indicatorReadingSeries` (`thresholds: {}` ⇒ GREEN forever). Untrimmed: the central trim caps it.
     {
@@ -41,7 +41,7 @@ export function euroRateSpecs({ deps, cutoff, now, cutsFor }: SpecContext): Spec
           trim(await deps.fetchEcb("EURGBP", { startPeriod: eurgbpSince }), backfillCutoffFor(EURGBP.id, cutoff, now)),
         ),
     },
-  ];
+  ]);
 }
 
 export function euroCurveSpecs({ deps, now, sovereign }: SpecContext): Spec[] {
@@ -49,7 +49,7 @@ export function euroCurveSpecs({ deps, now, sovereign }: SpecContext): Spec[] {
   const epathSince = backfillSinceDate(EPATH.id, now);
   const bundFeedFloor = curveFeedSince("BUND", now); // led in by `bundLegHead`, so leg (c) scores the first stored row
   const bonosFeedSince = specCutoff(BONOS.id, backfillSinceDate(BONOS.id, now), now);
-  return [
+  return standardSpecs([
     {
       id: EURC.id,
       build: async (): Promise<Reading[]> =>
@@ -89,5 +89,5 @@ export function euroCurveSpecs({ deps, now, sovereign }: SpecContext): Spec[] {
       build: async (): Promise<Reading[]> =>
         bonosSpreadReadingSeries(BONOS, await sovereign("ES10Y-ES", bonosFeedSince), await sovereign("DE10Y-DE", bonosFeedSince)),
     },
-  ];
+  ]);
 }

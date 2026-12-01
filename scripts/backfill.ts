@@ -58,7 +58,7 @@ import {
 } from "./restate-policy.js";
 import type { FetchPlan } from "./restate-policy.js";
 import { SCORED_WARMUP_DAYS, createSpecContext, fredOpts, priceOpts, trim } from "./backfill/spec-context.js";
-import type { BackfillDeps, CutsFor, Spec } from "./backfill/spec-context.js";
+import type { BackfillDeps, CutsFor, Spec, SpecJob } from "./backfill/spec-context.js";
 import { SPEC_FAMILIES } from "./backfill/spec-roster.js";
 import { isoDay } from "../src/dates.js";
 import { readEnv } from "../src/config.js";
@@ -801,14 +801,8 @@ export async function backfillAll(
       // Restate floors the re-shadow at the trim cutoff.
       const reshadowFloor = restate.has(spec.id) ? idCutoff : rtd === undefined ? undefined : isoDaysBefore(now, rtd);
       fetched = [];
-      const built = await spec.build(plan);
-      const { series: builtSeries, estimateDates: ownEstimates } = Array.isArray(built) ? { series: built, estimateDates: [] } : built;
-      const readings = trim(builtSeries, trimFloor);
-      const asOf = isoDay(now);
-      // Restate: a non-alert-run FINAL row on a spec's own estimate date is dropped, then rewritten `estimated`; estimates and alert-run
-      // rows (`getReadingsForRun`'s snapshots) are kept, and a kept FINAL one HOLDS its date (`estHeld`; `backfillHistory` logs it).
-      if (restate.has(spec.id) && ownEstimates.length > 0) await store.deleteNonEstimatesOnDates(spec.id, ownEstimates, true);
-      const n = await backfillHistory(store, spec.id, readings, idProbe, opts.clock ?? wallClock, reshadowFloor, restate.has(spec.id), idCutoff, asOf, trimFloor, new Set([...estimateDatesOf(...fetched), ...ownEstimates]));
+      const job: SpecJob = { store, plan, now, clock: opts.clock ?? wallClock, probe: idProbe, restate: restate.has(spec.id), idCutoff, trimFloor, reshadowFloor, fetched: () => fetched };
+      const n = await spec.run(job);
       seeded[spec.id] = n;
       console.log(`[backfill] ${spec.id}: ${n > 0 ? `seeded ${n} row(s)` : "already complete (0)"}`);
     } catch (err) {

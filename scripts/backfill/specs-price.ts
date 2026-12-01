@@ -15,10 +15,10 @@ import {
   relStrengthBreakReadingSeries,
   semisReadingSeries,
 } from "../../src/scorers-price.js";
-import type { Spec, SpecContext } from "./spec-context.js";
+import { standardSpecs, type Spec, type SpecContext } from "./spec-context.js";
 
 export function priceSpecs({ deps, now, price }: SpecContext): Spec[] {
-  return [
+  return standardSpecs([
     // Price indicators — SMH+NVDA (semis), QQQ+QQQE (breadth), NVDA gate (CONTEXT).
     { id: F4.id, build: async (win): Promise<Reading[]> => semisReadingSeries(F4, await price("SMH", win), await price("NVDA", win)) },
     // `warmupDays` = the live deep depth: the shared 420 sits below `BREADTH_MIN_CLOSES`, so an incremental plan emits no ranked day.
@@ -62,5 +62,5 @@ export function priceSpecs({ deps, now, price }: SpecContext): Spec[] {
           ),
         ),
     },
-  ];
+  ]);
 }
