@@ -1,6 +1,6 @@
 /** Run-cycle estimate rows: the level-estimate helpers + the EOD estimate rows, one generic runner keyed off `estimator.kind`. */
 
-import { type Estimator, type Observation, type Reading } from "./domain-types.js";
+import { type Estimator, type Indicator, type Observation, type Reading } from "./domain-types.js";
 import { VT, VXNCLS, VXNT } from "./registry-composite.js";
 import type { StoredReading } from "./store.js";
 import { degrade, recordDegrade } from "./tracks.js";
@@ -50,6 +50,7 @@ export function estimatesOf(e: RowEstimator, prints: Observation[], legs: Observ
   }
 }
 /** `id`'s EOD estimate rows off its registry estimator `e` — the ONE call every non-oil estimate row goes through. */
+/** @internal */
 export async function pushEstimatorRows(
   ctx: RunBase,
   id: string,
@@ -59,6 +60,17 @@ export async function pushEstimatorRows(
   score: (obs: Observation[]) => Reading | undefined | Promise<Reading | undefined>,
 ): Promise<void> {
   await pushEstimate(ctx, id, prints, estimatesOf(e, prints, legs), score);
+}
+/** `ind`'s rows off its registry estimator, legs resolved by `ctx.graft.estimatorLegs` — nothing without a row estimator or prints. */
+export async function pushRegistryEstimates(
+  ctx: RunCtx,
+  ind: Indicator,
+  prints: Observation[],
+  score: (obs: Observation[]) => Reading | undefined | Promise<Reading | undefined>,
+): Promise<void> {
+  const e = ind.estimator;
+  if (e === undefined || e.kind === "carry-log" || e.kind === "leg-ratio" || prints.length === 0) return;
+  await pushEstimatorRows(ctx, ind.id, e, prints, await ctx.graft.estimatorLegs(ind.id), score);
 }
 export interface EstimateInputs {
   nowcastPts: ReadonlyMap<NowcastScoredId, Observation[]>;
@@ -130,11 +142,8 @@ export async function buildEstimateRows(
     [...estimatePrints].map(([id, prints]) =>
       degrade<void>(`[nowcast] ${id} estimate row not written this run`, "notify", undefined, async () => {
         const ind = INDICATOR_BY_ID.get(id)!;
-        const e = ind.estimator;
-        if (e === undefined || e.kind === "carry-log" || e.kind === "leg-ratio" || prints.length === 0) return;
         // A provisional non-estimate head would shadow the estimate row: the EOD cleaner (`sweepEodRows`) deletes it.
-        const score = async (ext: Observation[]) => (await scoreFred(ind, ext)).at(-1);
-        await pushEstimatorRows(ctx, id, e, prints, await ctx.graft.estimatorLegs(id), score);
+        await pushRegistryEstimates(ctx, ind, prints, async (ext) => (await scoreFred(ind, ext)).at(-1));
       }),
     ),
   );
