@@ -141,7 +141,7 @@ export async function runScoringCycle(clock: Clock, opts: RunCycleOptions): Prom
   const { nowcastPts, vixPts, nowcastCloses, oilPrints, scoringPts, price, confirmerCtx, scoredConfirmersP, resolveGtState, scored } =
     await startConfirmersAndTracks(ctx, calib, seriesScorerFor);
   markPhase("confirmers");
-  const { feed } = await scoreGlobalFeeds(ctx, calib, ecb);
+  const { feed, spread } = await scoreGlobalFeeds(ctx, calib, ecb);
   markPhase("globals");
   // Resolve ECY's deferred gate input: GT's scored state (first reading of the GT feed), or null
   // when GT degraded this run — `scoreEcy` then omits rather than fabricating a gate verdict.
@@ -157,7 +157,7 @@ export async function runScoringCycle(clock: Clock, opts: RunCycleOptions): Prom
   const cqsSeries = await scoreCqs(ctx, baa10yTail, aaa10yTail, ebpTail);
   markPhase("cqs");
   const { readings, stampedReadings, globalReadings, downside, rs, dial, display, globalPanel, cissHistory, notifyPanelState } =
-    await assembleReadingsAndDial(ctx, { fredScored, price, feed, cqsSeries, scoredConfirmers, scored, estimateRows });
+    await assembleReadingsAndDial(ctx, { fredScored, price, spread, cqsSeries, scoredConfirmers, scored, estimateRows });
   markPhase("assemble");
 
   // Read prior-run context BEFORE writing this one, SPLIT notify-vs-scoring (record_run keeps one alert

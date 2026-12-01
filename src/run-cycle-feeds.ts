@@ -1,4 +1,4 @@
-/** Run-cycle global feeds: the GLOBAL/CONTEXT feed table and the CQS EBP-bridge card. */
+/** Run-cycle global feeds: the GLOBAL/CONTEXT feed table (inline rows + the feed-roster.ts families) and the CQS EBP-bridge card. */
 
 import {
   CQS,
@@ -7,11 +7,9 @@ import {
   EPATH,
   ECISS,
   EURGBP,
-  BUND,
   VXNCLS,
   T10Y3M_RAW,
   VXSMH,
-  BONOS,
   FXH,
   GT,
   GB,
@@ -19,6 +17,7 @@ import {
   HCX,
   HCX_FETCH_OPTS,
   FDX,
+  CHART_ONLY_IDS,
   componentBackfillSeries,
   COMPOSITE_COMPONENTS,
 } from "./registry-composite.js";
@@ -29,18 +28,14 @@ import {
 import { markPhase } from "./fetch-budget.js";
 import {
   scoreRatioSpread,
-  scoreCurve,
   scoreFxHaven,
   fxHavenReadingSeries,
   scoreGlobalBreadth,
   scoreDispersion,
   scoreCreditBridge,
-  scoreBonosSpread,
   ratioSpreadReadingSeries,
   globalBreadthReadingSeries,
   dispersionReadingSeries,
-  curveReadingSeries,
-  bonosSpreadReadingSeries,
   creditBridgeReadingSeries,
 } from "./scorers-composite.js";
 import {
@@ -58,7 +53,6 @@ import {
 import {
   scoreDerived,
   alignByDate,
-  alignByDates,
   withNewest,
   derivedReadingSeries,
   scoreIndicator,
@@ -66,22 +60,23 @@ import {
 } from "./scorers-core.js";
 import { GB_SYMBOLS, HCX_SYMBOLS } from "./family-descriptor-rows.js";
 import { resolveCuts } from "./domain-cuts.js";
-import { type Observation, type Reading } from "./domain-types.js";
+import { type Indicator, type Observation, type Reading } from "./domain-types.js";
 import { estimateDatesOf } from "./estimated.js";
-import { BUND_DESCRIPTOR, EPATH_DESCRIPTOR, EURC_DESCRIPTOR } from "./family-descriptor-rows.js";
+import { EPATH_DESCRIPTOR, EURC_DESCRIPTOR } from "./family-descriptor-rows.js";
 import { readFxhLegs, FXH_SCORER_LEG_LIMIT } from "./fxh-legs.js";
 import { HICP_SERIES, hicpDelta6m } from "./hicp.js";
-import { degrade, recordDegrade } from "./tracks.js";
+import { degrade } from "./tracks.js";
 import { seamRunAt } from "./series-db-first.js";
-import { estimatorOf } from "./nowcast-score.js";
 import type { ConfirmerCtx } from "./confirmers.js";
 import {
   backfillHistory,
   BACKFILL_PROBE_LIMIT,
 } from "./run-seeds.js";
-import { pushEstimatorRows } from "./run-cycle-estimates.js";
+import { pushRegistryEstimates } from "./run-cycle-estimates.js";
 import type { RunCtx, RunBase } from "./run-cycle-ctx.js";
-import { errMsg } from "./err-msg.js";
+import type { FeedKit, GlobalFeed } from "./global-feed.js";
+import { FEED_FAMILIES } from "./feed-roster.js";
+import { seatRoster } from "./roster-seat.js";
 
 const CRON_ECB_IDS = ["SR_10Y", "SR_3M", "SR_1Y", "ESTR", "ECISS", "EURGBP"] as const;
 export type EcbPrefetch = (id: (typeof CRON_ECB_IDS)[number]) => Promise<Observation[]>;
@@ -106,28 +101,13 @@ export async function scoreGlobalFeeds(
   // GLOBAL-channel feeds: scored + PERSISTED (so /lab's T1 dial can reduce them via GLOBAL_FAMILIES) but
   // kept OUT of the notify-facing `readings` (persist-but-don't-notify, like the off-ladder tracks). Each
   // degrades INDEPENDENTLY. Mutually independent, so parallelize the WAITS (a sequential batch could exhaust
-  // `RUN_FETCH_BUDGET_MS` before recordRun); apply results in the ordering-sensitive spread order (`assembleReadingsAndDial`, run-cycle-dial.ts).
+  // `RUN_FETCH_BUDGET_MS` before recordRun); apply results in the ordering-sensitive spread order (`GLOBAL_SPREAD` below).
   const runAtMs = Date.parse(ctx.runAt);
   const runNow = new Date(runAtMs);
   const priceClock = (): number => runAtMs;
-  // GLOBAL/CONTEXT feeds folded into ONE declarative table + an order-preserving Promise.all; each entry's
-  // fetch body runs INSIDE `degrade(msg, new Map(), …)`.
-  type GlobalFeed = {
-    id: string;
-    /** which readings array this feed's result spreads into (order fixed by the spreads in run-cycle-dial.ts). */
-    target: "global" | "main";
-    degradeMsg: string;
-    /** fetch + score body, run inside `degrade(degradeMsg, new Map(), …)` — throws here degrade to an empty map. */
-    fetch: () => Promise<Map<string, Reading[]>>;
-  };
-  // Per-id series: parent `withNewest(twin, scalar)` (scalar evaluated first), then its CMP_ ids in COMPOSITE_COMPONENTS
-  // order. `bySymbol` = EVERY fetched leg: a leg's `estimated` obs marks the parent and its CMP_ row estimate-sourced.
-  const feedSeries = (
-    id: string,
-    newest: Reading | null,
-    twin: () => readonly Reading[],
-    bySymbol: Record<string, Observation[]> = {},
-  ): Map<string, Reading[]> => {
+  // GLOBAL/CONTEXT feeds folded into ONE declarative table (the inline rows + the feed-roster.ts families, each off the
+  // shared `FeedKit`) + an order-preserving Promise.all; each entry's fetch body runs INSIDE `degrade(msg, new Map(), …)`.
+  const feedSeries: FeedKit["feedSeries"] = (id, newest, twin, bySymbol = {}) => {
     const out = new Map<string, Reading[]>();
     if (newest !== null) out.set(id, withNewest(twin(), newest));
     for (const b of componentBackfillSeries(id, bySymbol)) out.set(b.id, b.series);
@@ -136,12 +116,15 @@ export async function scoreGlobalFeeds(
     for (const sym of Object.keys(bySymbol)) ctx.markFallbackSourced(id, sym);
     return out;
   };
-  // Quote-grafted sovereign-quote legs: EOD, a card's head is stored `estimated`.
-  const de10yP = ctx.graft.sovereignLeg("DE10Y-DE");
-  const de2yP = ctx.graft.sovereignLeg("DE2Y-DE");
-  const es10yP = ctx.graft.sovereignLeg("ES10Y-ES");
+  const kit: FeedKit = { ctx, calib, runNow, priceClock, feedSeries };
+  // A print row's EOD estimate rows off its registry estimator (`pushRegistryEstimates`; none without one): a lead outage costs
+  // the rows only, never the print — `trace` for a display-only (`CHART_ONLY_INDICATORS`) row, which owes no push caveat (`newDegradeEvents`).
+  const estimateRows = (ind: Indicator, obs: Observation[], cuts: ReturnType<typeof resolveCuts>): Promise<void> =>
+    degrade<void>(`[nowcast] ${ind.id} estimate row not written this run`, CHART_ONLY_IDS.includes(ind.id) ? "trace" : "notify", undefined, () =>
+      pushRegistryEstimates(ctx, ind, obs, (ext) => scoreIndicator(ind, ext, cuts)),
+    );
   const estrP = (): Promise<Observation[]> => fetchEcbSeries("ESTR"); // ESTR + EPATH share one ECB fetch
-  const GLOBAL_FEEDS: GlobalFeed[] = [
+  const INLINE_FEEDS: GlobalFeed[] = [
     // EURC (ECB euro curve) — Rates family euro leg.
     {
       id: "EURC",
@@ -219,16 +202,7 @@ export async function scoreGlobalFeeds(
         ctx.recordFeedDates("VXNCLS", obs.map((o) => o.date));
         const cuts = resolveCuts(VXNCLS.id, calib, VXNCLS.direction ?? "HIGH");
         const series = feedSeries("VXNCLS", scoreIndicator(VXNCLS, obs, cuts), () => indicatorReadingSeries(VXNCLS, obs, cuts));
-        // A `^VIX` outage costs the estimate row only, never the FRED print — recorded `trace`, never `notify`: this
-        // display-only (`CHART_ONLY_INDICATORS`) row owes no push caveat (`newDegradeEvents`).
-        if (obs.length > 0) {
-          await (async () =>
-            pushEstimatorRows(ctx, VXNCLS.id, estimatorOf(VXNCLS.id, "carry-mult"), obs, await ctx.graft.estimatorLegs(VXNCLS.id), (ext) => scoreIndicator(VXNCLS, ext, cuts))
-          )().catch((err: unknown) => {
-            console.warn(`[nowcast] VXNCLS estimate row not written this run: ${errMsg(err)}`);
-            recordDegrade("[nowcast] VXNCLS estimate row not written this run", errMsg(err), "trace");
-          });
-        }
+        await estimateRows(VXNCLS, obs, cuts); // its `carry-mult` row off `^VIX`
         return series;
       },
     },
@@ -241,7 +215,9 @@ export async function scoreGlobalFeeds(
         const obs = await fetchSeries(T10Y3M_RAW.series, { now: runNow, env: ctx.env });
         ctx.recordFeedDates("T10Y3M_RAW", obs.map((o) => o.date));
         const cuts = resolveCuts(T10Y3M_RAW.id, calib, T10Y3M_RAW.direction ?? "HIGH");
-        return feedSeries("T10Y3M_RAW", scoreIndicator(T10Y3M_RAW, obs, cuts), () => indicatorReadingSeries(T10Y3M_RAW, obs, cuts));
+        const series = feedSeries("T10Y3M_RAW", scoreIndicator(T10Y3M_RAW, obs, cuts), () => indicatorReadingSeries(T10Y3M_RAW, obs, cuts));
+        await estimateRows(T10Y3M_RAW, obs, cuts);
+        return series;
       },
     },
     // VXSMH (index-only semis-ETF vol) — CHART-ONLY: `global` persists it off notify; no CALIB_MAP row.
@@ -253,7 +229,9 @@ export async function scoreGlobalFeeds(
         const obs = await fetchSeries(VXSMH.series, { now: runNow, env: ctx.env });
         ctx.recordFeedDates("VXSMH", obs.map((o) => o.date));
         const cuts = resolveCuts(VXSMH.id, calib, VXSMH.direction ?? "HIGH");
-        return feedSeries("VXSMH", scoreIndicator(VXSMH, obs, cuts), () => indicatorReadingSeries(VXSMH, obs, cuts));
+        const series = feedSeries("VXSMH", scoreIndicator(VXSMH, obs, cuts), () => indicatorReadingSeries(VXSMH, obs, cuts));
+        await estimateRows(VXSMH, obs, cuts);
+        return series;
       },
     },
     // CCC (FRED BAMLH0A3HYC) — Credit family `cr` member, per-leg only (never the dial or push band); no CALIB_MAP row.
@@ -265,7 +243,9 @@ export async function scoreGlobalFeeds(
         const obs = await fetchSeries(CCC.series, { now: runNow, env: ctx.env });
         ctx.recordFeedDates("CCC", obs.map((o) => o.date));
         const cuts = resolveCuts(CCC.id, calib, CCC.direction ?? "HIGH");
-        return feedSeries("CCC", scoreIndicator(CCC, obs, cuts), () => indicatorReadingSeries(CCC, obs, cuts));
+        const series = feedSeries("CCC", scoreIndicator(CCC, obs, cuts), () => indicatorReadingSeries(CCC, obs, cuts));
+        await estimateRows(CCC, obs, cuts);
+        return series;
       },
     },
     // EURGBP (ECB EUR/GBP ref rate) — CONTEXT display-only, unseated: `global` keeps it off notify.
@@ -401,37 +381,13 @@ export async function scoreGlobalFeeds(
         return feedSeries("FDX", scoreRatioVsMa(FDX, tsm, smh), () => ratioVsMaReadingSeries(FDX, tsm, smh), { TSM: tsm, SMH: smh });
       },
     },
-    // Rung 3: BUND (sovereign-quote Bund curve 10y−2y) — Rates family Bund leg, the policy-PATH sibling of EURC's
-    // policy-LEVEL 10y−3m, off the shared `de10yP` + `de2yP`. Bespoke `scoreCurve`, knobs on BUND_DESCRIPTOR.
-    {
-      id: "BUND",
-      target: "global",
-      degradeMsg: "[BUND] Bund 10Y/2Y yields unavailable - Rates family Bund leg non-live this run",
-      fetch: async () => {
-        const [de10y, de2y] = await Promise.all([de10yP(), de2yP()]);
-        const dates = alignByDates([de10y, de2y]).dates;
-        ctx.recordFeedDates("BUND", dates);
-        ctx.markEstimateSourced("BUND", estimateDatesOf(de10y, de2y));
-        // BUND persists both sovereign-quote legs; CMP_BUND_DE10Y is the sovereign-quote German vintage (BONOS's leg).
-        return feedSeries("BUND", scoreCurve(BUND, BUND_DESCRIPTOR, de10y, de2y), () => curveReadingSeries(BUND, BUND_DESCRIPTOR, de10y, de2y), { DE10Y: de10y, DE2Y: de2y });
-      },
-    },
-    // BONOS (Spanish−German 10y sovereign spread, bp) — off `es10yP` + the shared `de10yP`.
-    {
-      id: "BONOS",
-      target: "global",
-      degradeMsg: "[BONOS] Bonos/Bund 10Y yields unavailable - Bonos−Bund sovereign-spread card non-live this run",
-      fetch: async () => {
-        const [es10y, de10y] = await Promise.all([es10yP(), de10yP()]);
-        const dates = alignByDates([es10y, de10y]).dates;
-        ctx.recordFeedDates("BONOS", dates);
-        ctx.markEstimateSourced("BONOS", estimateDatesOf(es10y, de10y));
-        return feedSeries("BONOS", scoreBonosSpread(BONOS, es10y, de10y), () => bonosSpreadReadingSeries(BONOS, es10y, de10y), {
-          ES10Y: es10y,
-        });
-      },
-    },
   ];
+  // The inline rows' persisted global spread — ordering-sensitive persisted output: a new inline row goes LAST, a family
+  // row takes its seat. The family rows join the fetch table after the inline rows, in roster order.
+  const GLOBAL_SPREAD = ["EURC", "FXH", "GT", "GB", "DISP", "HCX", "FDX", "ESTR", "ECISS", "EURGBP", "EPATH", "HICP", "CCC", "VXNCLS", "T10Y3M_RAW", "VXSMH"] as const;
+  const familyRows = FEED_FAMILIES.flatMap((family) => family(kit));
+  const spreadOrder = seatRoster<{ id: string }>([...GLOBAL_SPREAD.map((id) => ({ id })), ...familyRows]);
+  const GLOBAL_FEEDS: GlobalFeed[] = [...INLINE_FEEDS, ...familyRows.map((r) => ("row" in r ? r.row : r))];
   // Component legs claimed up front, so a feed that throws after a hop still claims its symbols (`feedSeries` claims the rest).
   for (const f of GLOBAL_FEEDS) for (const c of COMPOSITE_COMPONENTS[f.id] ?? []) [c.id, f.id].forEach((id) => ctx.markFallbackSourced(id, c.symbol));
   // One order-preserving parallel batch of the table's degrade-wrapped feeds.
@@ -439,7 +395,13 @@ export async function scoreGlobalFeeds(
   const feedById = new Map(GLOBAL_FEEDS.map((f, i) => [f.id, feedResults[i]!]));
   for (const byId of feedResults) for (const [id, series] of byId) ctx.carry(id, series);
   const feed = (id: string): Reading[] => [...(feedById.get(id)?.values() ?? [])].flatMap((s) => s.slice(-1));
-  return { feed };
+  const targetOf = new Map(GLOBAL_FEEDS.map((f) => [f.id, f.target]));
+  // `main` rows join the notify-facing readings after the price readings (table order); `global` rows the persisted spread.
+  const spread = {
+    main: GLOBAL_FEEDS.filter((f) => f.target === "main").flatMap((f) => feed(f.id)),
+    global: spreadOrder.filter(({ id }) => targetOf.get(id) === "global").flatMap(({ id }) => feed(id)),
+  };
+  return { feed, spread };
 }
 
 export async function scoreCqs(

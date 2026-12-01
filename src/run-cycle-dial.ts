@@ -35,10 +35,11 @@ const CARRY_LAG_CUT_BY_ID: ReadonlyMap<string, number> = new Map(
 
 export async function assembleReadingsAndDial(
   ctx: RunBase,
-  { fredScored, price, feed, cqsSeries, scoredConfirmers, scored, estimateRows }: {
+  { fredScored, price, spread, cqsSeries, scoredConfirmers, scored, estimateRows }: {
     fredScored: Reading[];
     price: { readings: Reading[]; downside: Reading[]; rs: Reading[] };
-    feed: (id: string) => Reading[];
+    /** the feed table's newest readings by target (`scoreGlobalFeeds`): `main` joins the notify-facing readings, `global` is the persisted global spread. */
+    spread: { main: Reading[]; global: Reading[] };
     cqsSeries: Reading[];
     scoredConfirmers: ReadonlyArray<{ series: Reading[] }>;
     scored: ScoredTrack[];
@@ -57,6 +58,7 @@ export async function assembleReadingsAndDial(
   const rawStampedReadings: Reading[] = await gate([
       ...fredScored,
       ...price.readings,
+      ...spread.main,
       ...cqsSeries.slice(-1),
       // The confirmers in FAST_CONFIRMERS order (G1, EBP, R6, R7, CG, VT, BRENT, VTP, ECY, NG, VXNT).
       ...scoredConfirmers.flatMap((s) => s.series.slice(-1)),
@@ -104,27 +106,7 @@ export async function assembleReadingsAndDial(
   // feed a slot younger than the status page at the 22:00 UTC cron hour (pinned in
   // `run-path-freshness-callers.test.ts`).
   const freshnessToday = feedCalendarTodayResolver(new Date(clock()));
-  const rawGlobalReadings: Reading[] = await gate([
-    ...feed("EURC"),
-    ...feed("FXH"),
-    ...feed("GT"),
-    ...feed("GB"),
-    ...feed("DISP"),
-    // Appended at the END: this spread is ordering-sensitive persisted output, so new legs go last.
-    ...feed("BUND"),
-    ...feed("HCX"),
-    ...feed("FDX"),
-    ...feed("ESTR"),
-    ...feed("ECISS"),
-    ...feed("BONOS"),
-    ...feed("EURGBP"),
-    ...feed("EPATH"),
-    ...feed("HICP"),
-    ...feed("CCC"),
-    ...feed("VXNCLS"),
-    ...feed("T10Y3M_RAW"),
-    ...feed("VXSMH"),
-  ]);
+  const rawGlobalReadings: Reading[] = await gate(spread.global); // ordering-sensitive persisted output (`GLOBAL_SPREAD`, run-cycle-feeds.ts)
   // PASS 1 freshness stamp: ONE publication-calendar pool
   // over EVERY reading this run
   // produced. MUST be built over the union, not per group — `price.downside`/`price.rs` are

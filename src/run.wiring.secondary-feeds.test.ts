@@ -97,9 +97,21 @@ const closesRejecting = (symbol: string, msg: string): FeedPorts["fetchDailyClos
 async function globalFeeds(feeds: FakeFeeds) {
   const base = createRunCtx(() => new Date().toISOString(), { env: readEnv(), feeds, store });
   const { calib } = await loadScoringInputs(base);
-  const { feed } = await scoreGlobalFeeds(Object.assign(base, { graft: createGraft(base) }), calib);
-  return { collected: base.feedDates, newestOf: (id: string) => feed(id).find((r) => r.indicator.id === id)?.date };
+  const { feed, spread } = await scoreGlobalFeeds(Object.assign(base, { graft: createGraft(base) }), calib);
+  return { collected: base.feedDates, newestOf: (id: string) => feed(id).find((r) => r.indicator.id === id)?.date, spreadIds: spread.global.map((r) => r.indicator.id) };
 }
+
+describe("scoreGlobalFeeds - the persisted global spread (`spread.global`)", () => {
+  test("inline rows keep table order; a seated family row sits between its anchor and the anchor's inline successor", async () => {
+    const ids = (await globalFeeds(fakeFeeds())).spreadIds;
+    const INLINE = ["EURC", "FXH", "GT", "GB", "DISP", "HCX", "FDX", "ESTR", "ECISS", "EURGBP", "EPATH", "HICP", "CCC", "VXNCLS", "T10Y3M_RAW", "VXSMH"];
+    expect(ids.filter((id) => INLINE.includes(id))).toEqual(INLINE.filter((id) => ids.includes(id)));
+    const nextInline = (anchor: string): string => INLINE.slice(INLINE.indexOf(anchor) + 1).find((id) => ids.includes(id))!;
+    const seated = (id: string, anchor: string): boolean => ids.indexOf(anchor) < ids.indexOf(id) && ids.indexOf(id) < ids.indexOf(nextInline(anchor));
+    expect(seated("BUND", "DISP")).toBe(true); // feeds-sovereign.ts seats BUND after DISP
+    expect(seated("BONOS", "ECISS")).toBe(true); // … and BONOS after ECISS
+  });
+});
 
 describe("runScoringCycle - wiring (fetch → score → persist → push)", () => {
   test("E7 GT-degraded: an expensive ECY tail with GT non-live persists NO row (deferred-resolve null)", async () => {
