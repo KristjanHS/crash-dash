@@ -48,8 +48,6 @@ import {
   vtpDates,
 } from "../src/api-series.test-helpers.js";
 import { ALL_INDICATORS } from "../src/registry.js";
-import { KBE_WORST_DROP } from "../src/registry-price.js";
-import { worstDrop } from "../scripts/probe-value-tranches.js";
 import { seriesBody, type SeriesSeams } from "./series.js";
 
 // One shared seeded InMemoryStore. `withStore` swaps the store the handler's thunk hands back for
@@ -394,22 +392,6 @@ describe("GET /api/series - PENSION serves the stored values (window-invariant)"
   test("delta20 is the stored delta, unscaled", async () => {
     const body = await servePension(await seedPension("XDEV", RAW22), "id=XDEV");
     expect(body.points.at(-1)!.delta20).toBeCloseTo(80, 10);
-  });
-
-  test("KBE's worstDrop decision is stamped on read and equals the probe's worstDrop — not highDist", async () => {
-    // Peak 140 at index 10, trough 98 at index 15 (−30%), then a bounce to 126: highDist would read 126/140 − 1 = −10%.
-    const vals = [...Array.from({ length: 11 }, (_, i) => 100 + 4 * i), 130, 120, 110, 100, 98, 105, 112, 118, 122, 124, 126];
-    const obs = RAW22.map((o, i) => ({ ...o, value: vals[i]! }));
-    const body = await servePension(await seedPension("KBE", obs), "id=KBE");
-    expect(body.valueOnly, "KBE's stored GREEN is a placeholder — the ribbon must neutralize").toBe(true);
-    const decisions = body.points.map((p) => p.decision);
-    expect(decisions.slice(0, KBE_WORST_DROP.window - 1).every((d) => d === null), "gap until a full window").toBe(true);
-    const probe = worstDrop(obs.map(({ date, value }) => ({ date, value })), KBE_WORST_DROP.window)!.dd;
-    expect(decisions.at(-1)).toBeCloseTo(probe, 12);
-    expect(probe).toBeCloseTo(98 / 140 - 1, 12);
-    expect(decisions.at(-1)).not.toBeCloseTo(126 / 140 - 1, 6);
-    const vwo = await servePension(await seedPension("VWO", obs), "id=VWO");
-    expect(vwo.points.every((p) => p.decision == null), "a PENSION row with no `derived` stays decision-less").toBe(true);
   });
 
   test("CCC (FRED, %) and VGK (vendor, unitless) both serve stored values in their own unit", async () => {

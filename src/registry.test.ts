@@ -17,7 +17,6 @@ import {
   smoothedLevelReadingSeries,
 } from "./scorers-core.js";
 import { VELOCITY_WINDOW, type Observation } from "./domain-types.js";
-import { INPUT_SERIES } from "./input-series.js";
 import { buildFamilyChart } from "./chart-rail.js";
 import {
   CHART_PARAMS_OF,
@@ -48,17 +47,6 @@ const PLAN_NOW = new Date("2026-10-25T22:00:00Z");
 // Hoisted once: the R8/R1 describes replay the same fixture repeatedly; read the raw CSV a single
 // time at module load and slice off it (tests never mutate the array). No behaviour change.
 const T10Y3M_OBS: Observation[] = readFixture("scripts/backtest/data/t10y3m.csv");
-
-// The DDR5 spot input is retired: neither a registry row nor an input-series roster id.
-describe("retired DDR5 spot id", () => {
-  // Spelled in two halves so a whole-word repo grep for the retired id stays at zero hits.
-  const RETIRED = new RegExp(`^${["DRAM", "SPOT"].join("_")}$`);
-  test("no registered or input-series id is the retired spot id", () => {
-    const ids = [...ALL_INDICATORS, ...CHART_ONLY_INDICATORS, ...INPUT_SERIES].map((i) => i.id);
-    expect(ids.length, "premise: the rosters are non-empty").toBeGreaterThan(0);
-    expect(ids.filter((id) => RETIRED.test(id))).toEqual([]);
-  });
-});
 
 describe("provisional flag is a typed registry field, carried by exactly the ids that earned it - EW-19", () => {
   // The whole point of EW-19 is that "measured but not optimized" is machine-readable.

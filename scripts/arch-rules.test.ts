@@ -61,7 +61,7 @@ const shellPaths = (entry: string): string[] => {
 
 describe("the pure core never reaches an IO-shell module at runtime (`import type` is erased)", () => {
   test("the population spans every core prefix", () => {
-    for (const f of ["src/domain-fold.ts", "src/scorers-core.ts", "src/danger-engine.ts", "src/alert-band.ts", "src/ladder.ts", "src/ladder-run.ts", "src/t1dial.ts", "src/families.ts"]) expect(SCORING_CORE).toContain(f);
+    for (const f of ["src/domain-fold.ts", "src/scorers-core.ts", "src/danger-engine.ts", "src/alert-band.ts", "src/ladder.ts", "src/t1dial.ts", "src/families.ts"]) expect(SCORING_CORE).toContain(f);
   });
 
   test("can fail: the cycle reaches the notifier, the store and a fetcher", () => {

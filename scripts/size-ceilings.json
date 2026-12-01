@@ -14,8 +14,6 @@
     "src/danger-engine.ts": 750,
     "src/domain-fold.ts": 750,
     "src/families.ts": 750,
-    "src/ladder-live.ts": 750,
-    "src/ladder-run.ts": 1250,
     "src/prices.ts": 750,
     "src/run-core.ts": 750,
     "src/run-cycle-feeds.ts": 750,
@@ -27,7 +25,5 @@
     "src/store-memory.ts": 750,
     "src/store.ts": 1250
   },
-  "reasons": {
-    "src/ladder-run.ts": "applyRun wiring for the event-retirement change; the logic goes to new ladder-*.ts modules"
-  }
+  "reasons": {}
 }

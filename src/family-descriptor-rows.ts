@@ -556,8 +556,8 @@ export const EXSH_GATE_DESCRIPTOR = {
   },
 } as const satisfies PriceDerivedDescriptor;
 
-/** The `/value` XDEV ladder's windows/cuts, read by `VALUE_RULES`
- *  (`scripts/probe-value-tranches.ts`) and `TOGGLE_OVERLAYS.XDEV`/`RV10_WINDOW` (chart-rail.ts).
+/** The `/value` XDEV ladder's windows/cuts, read by
+ *  `TOGGLE_OVERLAYS.XDEV`/`RV10_WINDOW` (chart-rail.ts).
  *  A retune moves the `/value` verdict too — re-run `npm run probe:value-tranches` after editing a constant. */
 export const XDEV_GATE_DESCRIPTOR = {
   scorer: {

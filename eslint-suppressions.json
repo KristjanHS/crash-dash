@@ -64,11 +64,6 @@
       "count": 1
     }
   },
-  "src/ladder-live.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 5
-    }
-  },
   "src/last-print.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1

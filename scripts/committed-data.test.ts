@@ -12,7 +12,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { beforeAll, describe, expect, it } from "vitest";
-import { SYNTH_FIXTURES, SYNTH_MARKER, SYNTH_SEED, parseWatchEvents, renderSynthFixtures } from "./backtest/synth-fixtures.js";
+import { SYNTH_FIXTURES, SYNTH_MARKER, SYNTH_SEED, renderSynthFixtures } from "./backtest/synth-fixtures.js";
 
 const git = (...args: string[]): string => execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
@@ -101,11 +101,9 @@ describe.runIf(inGitRepo)("committed tabular + backtest-data JSON + synthetic fi
   });
 
   describe("every generated fixture's committed bytes equal the generator's output", () => {
-    // The watch `events` are carried over, not generated — feed in the committed ones.
     let rendered = new Map<string, string>();
     beforeAll(() => {
-      const watch = SYNTH_FIXTURES.find((p) => p.endsWith(".watch.json")) ?? "";
-      rendered = renderSynthFixtures(SYNTH_SEED, parseWatchEvents(blob(watch)));
+      rendered = renderSynthFixtures(SYNTH_SEED);
     });
 
     it("HEAD blob === renderSynthFixtures(SYNTH_SEED) for every path (`npm run synth:fixtures` + commit to fix)", () => {

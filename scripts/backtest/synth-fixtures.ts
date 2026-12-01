@@ -26,7 +26,7 @@
  * and the (now second) header line are both skipped. JSON fixtures carry the marker as a top-level
  * `"synthetic"` key instead.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isoDay } from "../../src/dates.js";
 import { lcg, seriesRand } from "../lib/seeded-lcg.js";
@@ -115,32 +115,11 @@ const LEVEL_SPECS: readonly LevelSpec[] = [
 /** The HY OAS live-feed slice over the vintage overlap (`f1-percentile-cuts.ts` `OVERLAP_FIXTURE_URL`). */
 const OVERLAP = { file: `${SYNTH_DATA_DIR}/hyoas_live_overlap.json`, series: "BAMLH0A0HYM2", from: "2023-07-21", to: "2025-04-10", captured: "2026-07-20" } as const;
 
-/**
- * The semis drawdown-watch harness fixture: per-id series over the window; its `events` are kept verbatim.
- * Its ids load on their OWN regime chain (`WATCH_SWITCH`: shorter, more frequent stress spells than the
- * shared factor), so the two-year window holds several correction episodes — and none so long and deep
- * that the watch's per-session latch walk-back dominates the harness test's runtime.
- */
-const WATCH = { file: "scripts/probe-semis-tranches.watch.json", from: "2024-10-01", to: "2026-10-30" } as const;
-type WatchSeries = { id: string; start?: string; end?: string } & ({ kind: "price"; spec: Omit<FixtureSpec, "name" | "start" | "end"> } | { kind: "level"; spec: Omit<LevelSpec, "name" | "start" | "end"> });
-const WATCH_SERIES: readonly WatchSeries[] = [
-  { id: "LEGP_SEMIS", kind: "price", spec: { base: 6.7, beta: 1.5, idioVol: 0.2, alpha: 0.2, digits: 4 } },
-  { id: "F1", end: "2026-10-29", kind: "level", spec: { calm: 3.2, peak: 7, floor: 2.5, cap: 12, revert: 0.01, stressRevert: 0.06, vol: 0.015, gamma: -1.2, log: true, digits: 2 } },
-  { id: "HCX", kind: "level", spec: { calm: -0.08, peak: -0.16, floor: -0.25, cap: 0.05, revert: 0.02, stressRevert: 0.06, vol: 0.004, gamma: 0.5, log: false, digits: 6 } },
-  { id: "F8", kind: "price", spec: { base: 100, beta: 2, idioVol: 0.4, alpha: 0.8, digits: 4 } },
-  { id: "MU_RS", kind: "price", spec: { base: 0.42, beta: 0.6, idioVol: 0.35, alpha: 0.4, digits: 6 } },
-  { id: "VXSMH", start: "2025-10-14", kind: "level", spec: { calm: 42, peak: 65, floor: 25, cap: 90, revert: 0.03, stressRevert: 0.12, vol: 0.04, gamma: -2, log: true, digits: 2 } },
-  { id: "RS_SMH", kind: "price", spec: { base: 0.43, beta: 0.4, idioVol: 0.2, alpha: 0.15, digits: 6 } },
-  { id: "R4", kind: "level", spec: { calm: 2.0, peak: 1.6, floor: 1, cap: 3.5, revert: 0.01, stressRevert: 0.04, vol: 0.02, gamma: 0, log: false, digits: 2 } },
-  { id: "BBB", end: "2026-10-29", kind: "level", spec: { calm: 1.15, peak: 1.9, floor: 0.8, cap: 3, revert: 0.01, stressRevert: 0.06, vol: 0.012, gamma: -1, log: true, digits: 2 } },
-];
-
 /** Repo-relative path of every generated file — the generator's own output list. */
 export const SYNTH_FIXTURES: readonly string[] = [
   ...FIXTURE_SPECS.map((s) => `${SYNTH_DATA_DIR}/${s.name}.csv`),
   ...LEVEL_SPECS.map((s) => `${SYNTH_DATA_DIR}/${s.name}.csv`),
   OVERLAP.file,
-  WATCH.file,
 ];
 
 const DAYS_PER_YEAR = 252;
@@ -148,7 +127,6 @@ const DAYS_PER_YEAR = 252;
 const CALM = { drift: 0.11, vol: 0.14 };
 const STRESS = { drift: -0.9, vol: 0.42 };
 const MARKET_SWITCH = { enter: 1 / 700, exit: 1 / 40 };
-const WATCH_SWITCH = { enter: 1 / 150, exit: 1 / 12 };
 
 /** Weekday ISO dates from `start` through `end`, inclusive, oldest→newest. */
 function weekdays(start: string, end: string): string[] {
@@ -203,13 +181,6 @@ function marketFactor(seed: number): Map<string, MarketDay> {
   const out = new Map<string, MarketDay>();
   runChain(weekdays(extFirst, first).filter((d) => d < first), seriesRand(seed, "market-pre"), normal(seriesRand(seed, "market-pre-z")), MARKET_SWITCH, out);
   runChain(weekdays(first, last), seriesRand(seed, "market"), normal(lcg((seed * 40503 + 7) >>> 0)), MARKET_SWITCH, out);
-  return out;
-}
-
-/** The watch fixture's own factor over its window (`WATCH_SWITCH`). */
-function watchFactor(seed: number): Map<string, MarketDay> {
-  const out = new Map<string, MarketDay>();
-  runChain(weekdays(WATCH.from, WATCH.to), seriesRand(seed, "watch-market"), normal(seriesRand(seed, "watch-market-z")), WATCH_SWITCH, out);
   return out;
 }
 
@@ -270,41 +241,8 @@ function renderOverlap(hyoas: readonly [string, number][], digits: number): stri
   return `${JSON.stringify({ synthetic: SYNTH_MARKER, series: OVERLAP.series, captured: OVERLAP.captured, source: GENERATED_BY, n: observations.length, observations }, null, 2)}\n`;
 }
 
-/** The watch fixture: synthetic `series`, `events` carried over verbatim from the file being replaced. */
-function renderWatch(seed: number, events: unknown): string {
-  const market = watchFactor(seed);
-  const series = Object.fromEntries(
-    WATCH_SERIES.map((w) => {
-      const [start, end, stream] = [w.start ?? WATCH.from, w.end ?? WATCH.to, `watch:${w.id}`];
-      const rows = w.kind === "price" ? pricePath(stream, start, end, w.spec, market, seed) : levelPath(stream, start, end, w.spec, market, seed);
-      return [w.id, rows.map(([d, v]) => [d, round(v, w.spec.digits)])];
-    }),
-  );
-  const ids = WATCH_SERIES.map((w) => w.id);
-  const head = { synthetic: SYNTH_MARKER, generatedBy: GENERATED_BY, from: WATCH.from, to: WATCH.to, ids };
-  return [
-    `{${Object.entries(head).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",")},`,
-    `"series":{`,
-    ids.map((id) => `${JSON.stringify(id)}:${JSON.stringify(series[id])}`).join(",\n"),
-    `},`,
-    `"events":${JSON.stringify(events)}}`,
-  ].join("\n") + "\n";
-}
-
-/** The watch fixture's `events` as committed in `repoRoot` — carried over verbatim, never generated. */
-export function readWatchEvents(repoRoot: string): unknown[] {
-  return parseWatchEvents(readFileSync(join(repoRoot, WATCH.file), "utf8"));
-}
-
-/** `events` out of a watch-fixture body; throws when it has none to carry over. */
-export function parseWatchEvents(body: string): unknown[] {
-  const { events } = JSON.parse(body) as { events: unknown };
-  if (!Array.isArray(events)) throw new Error(`[synth-fixtures] ${WATCH.file} has no events array to carry over`);
-  return events;
-}
-
-/** Every `SYNTH_FIXTURES` body (repo-relative path → bytes), fully determined by `seed` + the watch `events`. No IO. */
-export function renderSynthFixtures(seed: number, watchEvents: readonly unknown[]): Map<string, string> {
+/** Every `SYNTH_FIXTURES` body (repo-relative path → bytes), fully determined by `seed`. No IO. */
+export function renderSynthFixtures(seed: number): Map<string, string> {
   const market = marketFactor(seed);
   const out = new Map<string, string>();
   for (const spec of FIXTURE_SPECS) out.set(`${SYNTH_DATA_DIR}/${spec.name}.csv`, renderFixture(spec, market, seed));
@@ -313,12 +251,11 @@ export function renderSynthFixtures(seed: number, watchEvents: readonly unknown[
     out.set(`${SYNTH_DATA_DIR}/${spec.name}.csv`, renderCsv(rows, spec.digits));
     if (spec.name === "hyoas") out.set(OVERLAP.file, renderOverlap(rows, spec.digits));
   }
-  out.set(WATCH.file, renderWatch(seed, watchEvents));
   return out;
 }
 
-export function writeSynthFixtures(seed: number, repoRoot: string, watchEvents: readonly unknown[] = readWatchEvents(repoRoot)): string[] {
-  const rendered = renderSynthFixtures(seed, watchEvents);
+export function writeSynthFixtures(seed: number, repoRoot: string): string[] {
+  const rendered = renderSynthFixtures(seed);
   for (const [rel, body] of rendered) writeFileSync(join(repoRoot, rel), body);
   return [...rendered.keys()];
 }

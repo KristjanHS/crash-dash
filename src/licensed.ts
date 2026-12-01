@@ -8,7 +8,7 @@ import { CHART_ONLY_INDICATORS, COMPOSITE_INPUTS } from "./registry-composite.js
 import { PRICE_SCORERS, RS_LEGS } from "./registry-price.js";
 
 /** FRED series the registry reads → its FRED-page notes (fetched 2026-10-10). `restricted` = the notes
- *  forbid reproduction / grant permission only (ICE, the index publisher, Moody's); the rest are public / citation-only. */
+ *  forbid reproduction / grant permission only (ICE, the index publisher, Moody's); the rest are public / citation-only. @internal */
 export const FRED_NOTES: Readonly<Record<string, { publisher: string; restricted: boolean }>> = {
   BAMLH0A0HYM2: { publisher: "ICE Data Indices", restricted: true },
   BAMLC0A0CM: { publisher: "ICE Data Indices", restricted: true },
@@ -72,7 +72,7 @@ const DECLARED_INPUTS = new Map<string, readonly string[]>([
   ...Object.entries(COMPOSITE_INPUTS),
 ]);
 
-/** The single raw source behind the served value, or `null` when it combines ≥2 inputs. */
+/** The single raw source behind the served value, or `null` when it combines ≥2 inputs. @internal */
 export function levelSourceOf(ind: Indicator): string | null {
   if (ind.id in LEVEL_SOURCE_OF) return LEVEL_SOURCE_OF[ind.id]!;
   const inputs = DECLARED_INPUTS.get(ind.id);

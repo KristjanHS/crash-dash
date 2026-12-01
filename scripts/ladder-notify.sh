@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #
-# ladder-notify.sh <title> <priority> <tags> — one ntfy push for the ladder timer, body on stdin. Shared by
-# scripts/ladder-alert.sh (a failed run) and scripts/eufin-run-local.sh (denied tool calls). Topic:
-# NTFY_TOPIC (eufin.env), else the repo's .env.local — the ladder's push topic, same as `<leg>:apply`.
+# ladder-notify.sh <title> <priority> <tags> — one ntfy push, body on stdin (user-manager-{deadman,boot-check}.sh).
+# Topic: NTFY_TOPIC, else the repo's .env.local.
 # Unset topic → a warning and exit 0 (the journal is the record). A failed push → exit 1.
 #
 set -uo pipefail

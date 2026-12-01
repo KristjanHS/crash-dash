@@ -102,7 +102,7 @@ describe("lab landing view", () => {
     const block = src.slice(src.indexOf("const VIS_DEFAULTS"), src.indexOf("const VIS_HIDEABLE"));
     for (const mode of ["live", "scenario"]) {
       expect(block, `${mode} default`).toContain(
-        `${mode}: { familiesBoard: true, cards: false, dangerField: true, structureMap: false, rrgQuadrant: false, scoreboard: false, reentry: false }`,
+        `${mode}: { familiesBoard: true, cards: false, dangerField: true, structureMap: false, rrgQuadrant: false, scoreboard: false }`,
       );
     }
     // The floors strip has no visibility chip at all — it is always in the bench, its own

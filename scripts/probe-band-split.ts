@@ -5,7 +5,7 @@
  *   bash scripts/with-prod-config.sh tsx scripts/probe-band-split.ts --env=prod --family=rates --closes=1500 --out=/tmp/band-split.json
  *
  * Both roster flips ship on `main`: `computeT1Dial` reads each restricted family's BAND role
- * (`bandOf(f)`), so a lone per-leg-only member (credit: F10/F13; rates: R6/R7/EURC/BUND)
+ * (`bandOf(f)`), so a lone per-leg-only member (any member off its family's `BAND_DRIVING` roster)
  * firing no longer arms the dial. This replay is therefore a FALSIFIER, not a tuning aid: a split can
  * only ever LOWER a band, so ANY raise it finds is a SHIPPED DEFECT that owes a fix commit.
  *
@@ -47,6 +47,7 @@ import {
   BAND_DRIVING_CREDIT_MEMBERS,
   RATES_BRIDGE,
   BAND_DRIVING_RATES_MEMBERS,
+  PER_LEG_ONLY_MEMBERS,
   type FamilyPanel,
   type FamilyKey,
 } from "../src/families.js";
@@ -71,14 +72,22 @@ import type { SeriesPoint } from "../src/store.js";
 /** The two band-restricted LEADING families this probe can measure. */
 export type BandFamily = "credit" | "rates";
 
+/** The family's first dial member off its band roster, its bridge and `PER_LEG_ONLY_MEMBERS`. */
+function perLegOnlyMember(family: BandFamily, band: readonly string[], bridge: { bridge: string }): string {
+  const ids = DIAL_FAMILIES.find((f) => f.key === family)?.ids ?? [];
+  const id = ids.find((m) => !band.includes(m) && m !== bridge.bridge && !PER_LEG_ONLY_MEMBERS.includes(m));
+  if (id === undefined) throw new Error(`probe-band-split: the ${family} family has no per-leg-only dial member`);
+  return id;
+}
+
 /** Per-family fixtures for `selfCheck`: the band roster, its stale-bridge, a PER-LEG-ONLY member
  *  (never in the band roster — its fire must NOT arm the treatment) and a band-roster IDENTITY member. */
 export const FAMILY_CFG: Record<
   BandFamily,
   { members: readonly string[]; bridge: { bridge: string; bridged: string }; perLeg: string; identity: string }
 > = {
-  credit: { members: BAND_DRIVING_CREDIT_MEMBERS, bridge: CREDIT_BRIDGE, perLeg: "F10", identity: "F1" },
-  rates: { members: BAND_DRIVING_RATES_MEMBERS, bridge: RATES_BRIDGE, perLeg: "R7", identity: "R1" },
+  credit: { members: BAND_DRIVING_CREDIT_MEMBERS, bridge: CREDIT_BRIDGE, perLeg: perLegOnlyMember("credit", BAND_DRIVING_CREDIT_MEMBERS, CREDIT_BRIDGE), identity: "F1" },
+  rates: { members: BAND_DRIVING_RATES_MEMBERS, bridge: RATES_BRIDGE, perLeg: perLegOnlyMember("rates", BAND_DRIVING_RATES_MEMBERS, RATES_BRIDGE), identity: "R1" },
 };
 
 /**

@@ -461,10 +461,10 @@ export async function c8(deps: Deps): Promise<Result> {
 
 const DAY_MS = 86_400_000;
 
-/** Optional operator-side schedules, not in `.github/workflows/` (docs/running.md §Scheduled jobs and leg runs); `gh run list` runs at the
+/** Optional operator-side schedules, not in `.github/workflows/` (docs/running.md §Scheduled jobs); `gh run list` runs at the
  *  checkout root, so it queries `GH_REPO`, else the repo of the checkout's git remote — one without them FAILs c9. */
 export const BACKUP_WORKFLOWS = ["backup-prod-data", "dead-man-ping"] as const;
-/** docs/running.md §Scheduled jobs and leg runs: each job completes at least every 3 days (a weekday schedule's Fri→Mon gap); +1 day slack. */
+/** docs/running.md §Scheduled jobs: each job completes at least every 3 days (a weekday schedule's Fri→Mon gap); +1 day slack. */
 export const BACKUP_MAX_RUN_AGE_MS = 4 * DAY_MS;
 
 export async function c9(deps: Deps): Promise<Result> {
@@ -491,32 +491,6 @@ export async function c9(deps: Deps): Promise<Result> {
   return bad.length === 0 ? PASS : fail(bad.join(","));
 }
 
-const LADDER_UNIT = "crash-dash-eufin";
-/** `OnCalendar=Mon..Fri 07:40:00` (scripts/systemd/crash-dash-eufin.timer): widest gap Fri→Mon = 3 days; +1 day slack. */
-export const LADDER_MAX_RUN_AGE_MS = 4 * DAY_MS;
-
-/** `systemctl show` props; `TZ=UTC` renders timestamps as `Day YYYY-MM-DD HH:MM:SS UTC` (systemd 249 has no `--timestamp=unix`). */
-async function unitProps(deps: Deps, unit: string, props: readonly string[]): Promise<Map<string, string> | undefined> {
-  const r = await deps.run("env", ["TZ=UTC", "systemctl", "--user", "show", unit, ...props.flatMap((p) => ["-p", p])]);
-  if (r.code !== 0) return undefined;
-  return new Map(r.stdout.split("\n").map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]));
-}
-
-/** `scripts/ladder-check.sh` `status`'s "last run ok" test, plus load, recency and timer liveness. */
-export async function c10(deps: Deps): Promise<Result> {
-  const svc = await unitProps(deps, `${LADDER_UNIT}.service`, ["LoadState", "Result", "ExecMainStatus", "ExecMainStartTimestamp"]);
-  if (!svc) return fail("show-failed");
-  if (svc.get("LoadState") !== "loaded") return fail("not-loaded");
-  const start = /^\w{3} (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) UTC$/.exec(svc.get("ExecMainStartTimestamp") ?? "");
-  if (!start) return fail("never-ran");
-  if (!(deps.now().getTime() - Date.parse(`${start[1]}T${start[2]}Z`) <= LADDER_MAX_RUN_AGE_MS)) return fail("stale-run");
-  if (svc.get("Result") !== "success") return fail("result-not-success");
-  if (svc.get("ExecMainStatus") !== "0") return fail("exit-nonzero");
-  const timer = await unitProps(deps, `${LADDER_UNIT}.timer`, ["ActiveState"]);
-  if (!timer) return fail("show-failed");
-  return timer.get("ActiveState") === "active" ? PASS : fail("timer-inactive");
-}
-
 /** The deploy resolves the push/mail link host: `/api/status` `alertLinks` (derived; catches a set-but-not-redeployed alias). */
 export async function c11(deps: Deps): Promise<Result> {
   const s = await getJson(deps, `${baseUrl(deps.env)}/api/status`);
@@ -537,7 +511,6 @@ export const CHECKS: readonly Check[] = [
   { id: "c7", run: c7 },
   { id: "c8", run: c8 },
   { id: "c9", run: c9 },
-  { id: "c10", run: c10 },
   { id: "c11", run: c11 },
 ];
 

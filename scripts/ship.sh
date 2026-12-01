@@ -637,9 +637,6 @@ bg_wait oracle || die "notify-band oracle mismatch"
 git diff -U0 -M --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ "origin/main...$SHIP_SHA" -- src api scripts public \
   | (cd "$REPO" && "$BIN/tsx" scripts/check-ruling-ids.ts) || die "net-new plan-local ruling IDs in code prose (see above)"
 
-# Same strict clone-group gate `npm run check` runs — `ACCEPTED` in scripts/lint-ladder-reads.ts is its single owner.
-(cd "$REPO" && "$BIN/tsx" scripts/lint-ladder-reads.ts --strict >/dev/null) || die "ladder-reads clone groups changed — share the form or update ACCEPTED in scripts/lint-ladder-reads.ts"
-
 # Same stale-literal gate `npm run check` runs — a line naming a backfill-depth constant beside a year-numeral.
 (cd "$REPO" && "$BIN/tsx" scripts/lint-backfill-years.ts) || die "a line restates a backfill-depth constant's value (see above) — cite the constant"
 

@@ -1,5 +1,5 @@
 // Parity of the shared ladder-jobs forms — the speed, relative, recovery and regime oracles — against test-local VERBATIM copies of the
-// retired probe code. Speed's: `giltZ` + `sd`/`mean` (probe-eufin), `v`/`Pt` (ladder-replay), `run` (probe-{value,semis,spit}); the rest per section.
+// retired probe code.
 // The copies stay frozen here: the leaf may never import `scripts/`.
 import { describe, expect, it } from "vitest";
 import { delta, extremeOf, lowSince, ma, maPair, newExtreme, noLowRun, offHigh, postShockLow, quietRun, retraced, retraceLine, speedQuiet, speedZ, type Peaked, type SpeedParams } from "./ladder-jobs.js";
@@ -87,10 +87,10 @@ describe("speedZ / speedQuiet — verbatim parity with the retired probe copies"
 // ── `relative` forms — verbatim parity with the probe copies the migration deletes.
 type RPt = { date: string; value: number | null; provisional?: boolean | null; estimated?: boolean | null };
 const vals = (c: RPt[]): number[] => c.map((p) => p.value!);
-// EU-Fin (scripts/probe-eufin-tranches.ts): guarded.
+// EU-Fin: guarded.
 const eufinNewHigh = (c: RPt[], i: number, n: number): boolean => i >= n && v(c, i) > Math.max(...c.slice(i - n, i).map((p) => p.value!));
 const eufinNewLow = (c: RPt[], i: number, n: number): boolean => i >= n && v(c, i) < Math.min(...c.slice(i - n, i).map((p) => p.value!));
-// Value (scripts/probe-value-tranches.ts; S&P IT + Semis `newHigh` are the same line): unguarded.
+// Value (S&P IT + Semis `newHigh` are the same line): unguarded.
 const valueNewHigh = (c: RPt[], i: number, n: number): boolean => c[i]!.value! > Math.max(...vals(c.slice(i - n, i)));
 const valueNewLow = (c: RPt[], i: number, n: number): boolean => c[i]!.value! < Math.min(...vals(c.slice(i - n, i)));
 function valueOffHigh(c: RPt[], n: number): { dd: number; high: number; highDate: string } | null {
@@ -99,7 +99,7 @@ function valueOffHigh(c: RPt[], n: number): { dd: number; high: number; highDate
   const top = w.reduce((a, b) => (b.value! > a.value! ? b : a));
   return { dd: w.at(-1)!.value! / top.value! - 1, high: top.value!, highDate: top.date };
 }
-// EU-Fin `streak` + its `isFinal`/`byDate` (scripts/ladder-replay.ts).
+// EU-Fin `streak` + its `isFinal`/`byDate`.
 const isFinal = (p: RPt): boolean => !p.provisional && !p.estimated && p.value !== null;
 const byDate = (pts: RPt[]): RPt[] => [...pts].sort((a, b) => a.date.localeCompare(b.date));
 function streak(pts: RPt[], need: number, ok: (c: RPt[], i: number) => boolean): number {
@@ -179,7 +179,7 @@ describe("newExtreme / offHigh — verbatim parity with the probe copies", () =>
   });
 });
 
-// Recovery oracles, frozen verbatim: `retraceLine` / `postShockLow` (scripts/ladder-shock.ts), S&P IT `noLow`, EU-Fin `priorLow`,
+// Recovery oracles, frozen verbatim: `retraceLine` / `postShockLow`, S&P IT `noLow`, EU-Fin `priorLow`,
 // the Value / EU-Fin `<= line` and Semis / S&P IT `<= line + EPS` predicates.
 const EPS = 1e-9;
 const oRetraceLine = (sh: Peaked, frac: number): number => sh.peak - frac * (sh.peak - sh.base);

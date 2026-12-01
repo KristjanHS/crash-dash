@@ -85,9 +85,6 @@ jobs:
       - name: Lint (type-aware ESLint — plain `eslint`, a stale suppression fails)
         run: npm run lint:ts
 
-      - name: Ladder-reads clone groups (strict — a group not in ACCEPTED, a stale entry, or an untagged read fails)
-        run: npm run -s lint:ladder-reads -- --strict
-
       - name: Backfill-depth stale literals (a line naming BACKFILL_YEARS / EXPANDING_PERCENTILE_PREFIX_YEARS beside a year-numeral fails)
         run: npm run -s lint:backfill-years
 

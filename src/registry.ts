@@ -8,6 +8,7 @@
  *  - ./registry-composite.ts — multi-input composites (R7/CG/VT/VTP/EURC/BUND/CQS/BONOS/
  *    FXH/GT/GB/DISP) + the composite-component vintage machinery.
  *  - ./registry-geo.ts — G1/BRENT oil siblings + STAGE1_TRIGGER_IDS.
+ *  - ./registry-roster.ts — the family rosters ALL_INDICATORS joins after the board rows.
  * The cross-family assembly (ALL_INDICATORS, FACTOR_OF, ID_SETS/indicatorIds) stays HERE —
  * it composes every family, so no leaf can host it without a cycle.
  * (Top of the DAG unchanged: registry → scorers → domain.)
@@ -40,9 +41,6 @@ import {
   JPT,
   AT1,
   DOWNSIDE_DETECTOR_IDS,
-  SLOW_INDICATORS,
-  PENSION_INDICATORS,
-  BOTTOM_INDICATORS,
   PRICE_SCORERS,
 } from "./registry-price.js";
 import {
@@ -65,15 +63,16 @@ import {
   CHART_ONLY_INDICATORS,
 } from "./registry-composite.js";
 import { G1, BRENT, NG } from "./registry-geo.js";
+import { ROSTER_FAMILIES } from "./registry-roster.js";
+import { seatRoster } from "./roster-seat.js";
 
-/** Every indicator (FRED + price + geo + EBP + slow + pension) — backs /indicators metadata + /status labels. */
 // Adding an id here (+ into the `readings` array) fans out to 3 mechanical sites or
 // the suite reds: the `FRED_COUNT + N` reading-count asserts in run.wiring.test.ts and
 // run.wiring.secondary-feeds.test.ts, and a
 // public/indicator-desc.js `INDICATOR_DESC` entry (indicator-desc.test.js asserts
 // every ALL_INDICATORS id has {tip,means,drives,derivation}). Once in both, a CONTEXT
 // indicator auto-surfaces in /api + the notify BODY with no extra UI wiring.
-export const ALL_INDICATORS: Indicator[] = [
+const BOARD_ROWS: Indicator[] = [
   ...INDICATORS,
   // F4 and NVDA are listed adjacently on purpose: NVDA's close-vs-MA200 is F4's
   // Red gate, so the UI surfaces them side by side in the CONTEXT group. NVDA is
@@ -158,10 +157,10 @@ export const ALL_INDICATORS: Indicator[] = [
   F7, // Shiller CAPE — VALUE-ONLY context card (never in INDICATORS, so never scored); value bridged read-time in api/status.ts. Overlay: cardGroupOf("F7")="valuation" (display card under Valuation; US_FAMILIES.valuation.ids stays []).
   BBB, // BBB OAS — value-only CONTEXT card (never in INDICATORS); INPUT_SERIES seeds it, cardGroupOf("BBB")="credit".
   ECY, // excess CAPE yield × GT trend gate — CONTEXT, scored by the FAST_CONFIRMERS tail off live CAPE (stored F7 on a failed fetch) + DFII10; level = trailing ECY z (2026-08-11)
-  ...SLOW_INDICATORS,
-  ...PENSION_INDICATORS,
-  ...BOTTOM_INDICATORS,
 ];
+
+/** Every indicator (FRED + price + geo + EBP + slow + pension) — backs /indicators metadata + /status labels. */
+export const ALL_INDICATORS: Indicator[] = seatRoster([...BOARD_ROWS, ...ROSTER_FAMILIES.flat()]);
 
 /**
  * id → the registry's `geoFactor` tag — the ONE registry-derived factor map (R2, 2026-08-06).

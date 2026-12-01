@@ -1,11 +1,29 @@
-// The `/value` hooks off the Value XDEV ladder: `rv10` and `vetoBreach`, pinned
-// to the probe's `realizedVol`/`noDrop` on each day's PREFIX, so a hook that peeks past day t reds. TS imports carry `.ts` (frontend.md).
+// The `/value` hooks off the XDEV gate descriptor: `rv10` and `vetoBreach`, pinned
+// to frozen `realizedVol`/`noDrop` oracles on each day's PREFIX, so a hook that peeks past day t reds. TS imports carry `.ts` (frontend.md).
 import { describe, it, expect } from "vitest";
 import { SERIES_HOOKS, RV_PANEL, VETO_PANEL } from "./detail-chart.js";
 import { XDEV_GATE_DESCRIPTOR } from "../src/family-descriptor-rows.ts";
 import { RV10_WINDOW, RV20_WINDOW } from "../src/chart-rail.ts";
-import { realizedVol, TRANCHE_RULES } from "../scripts/probe-eufin-tranches.ts";
-import { noDrop, VALUE_RULES } from "../scripts/probe-value-tranches.ts";
+import { quietRun } from "../src/ladder-jobs.ts";
+
+const X = XDEV_GATE_DESCRIPTOR.scorer.constants;
+const sd = (a) => {
+  const m = a.reduce((x, y) => x + y, 0) / a.length;
+  return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1));
+};
+const ret = (c, i) => Math.log(c[i].value / c[i - 1].value);
+/** Oracle, frozen verbatim: annualised (√252) sample sd of the n daily log returns ending at close i; null short of n + 1 closes or n < 2. */
+function realizedVol(c, i, n) {
+  if (i < n || n < 2) return null;
+  return sd(Array.from({ length: n }, (_, k) => ret(c, i - k))) * Math.sqrt(252);
+}
+/** Oracle, frozen verbatim (σ path): the run of the last `vetoWindow` returns clearing −`vetoSd`σ; null short of `sigmaWindow + vetoWindow + 1` closes. */
+function noDrop(c) {
+  if (c.length < X.sigmaWindow + X.vetoWindow + 1) return null;
+  const end = c.length - X.vetoWindow;
+  const cap = X.vetoSd * sd(Array.from({ length: X.sigmaWindow }, (_, k) => ret(c, end - 1 - k)));
+  return { got: quietRun(c, X.vetoWindow, (i) => ret(c, i) >= -cap), ret: ret(c, c.length - 1), cap };
+}
 
 /** ~200 closes: rise · dip · new high · dip · new high; LCG noise, louder in dips. */
 function fixture() {
@@ -22,14 +40,13 @@ function fixture() {
 const near = (a, b) => (a === null || b === null ? a === b : Math.abs(a - b) <= 1e-12 * Math.max(1, Math.abs(b)));
 
 describe("rv10 hook vs the probe's realizedVol", () => {
-  it("RV_PANEL (client mirror) equals RV10_WINDOW / RV20_WINDOW, and RV20 is the EU-Fin ladder's slow window", () => {
+  it("RV_PANEL (client mirror) equals RV10_WINDOW / RV20_WINDOW", () => {
     expect(RV_PANEL).toEqual({ rvWindow: RV10_WINDOW, rvSlowWindow: RV20_WINDOW });
-    expect(RV20_WINDOW).toBe(TRANCHE_RULES.RV_SLOW_N);
   });
 
   it.each([
-    ["rv10", VALUE_RULES.RV_N],
-    ["rv20", TRANCHE_RULES.RV_SLOW_N],
+    ["rv10", X.rvWindow],
+    ["rv20", X.rvSlowWindow],
   ])("%s: every day t equals realizedVol(closes, t, %i)", (hook, n) => {
     const { pts: c } = fixture();
     const got = SERIES_HOOKS[hook](c);
@@ -51,13 +68,12 @@ describe("vetoBreach hook vs the probe's noDrop", () => {
 
   it("every day t: a dot (at the close) iff noDrop's ret < −cap on closes[0..t]", () => {
     const { pts: c } = fixture();
-    const r = VALUE_RULES;
     const dot = SERIES_HOOKS.vetoBreach(c);
     const bad = [];
     let cold = 0;
     let dots = 0;
     for (let t = 0; t < c.length; t++) {
-      const want = noDrop(c.slice(0, t + 1), r);
+      const want = noDrop(c.slice(0, t + 1));
       if (want === null) {
         if (dot[t] !== null) bad.push(`vetoBreach[${t}] ${dot[t]} before noDrop warms`);
         cold++;
@@ -69,7 +85,7 @@ describe("vetoBreach hook vs the probe's noDrop", () => {
     }
     expect(bad.slice(0, 5)).toEqual([]);
     // The cap warms on exactly noDrop's first day; the fixture's loud dips break −3σ on a few days, not most.
-    expect(cold).toBe(r.SIGMA_N + r.VETO_N);
+    expect(cold).toBe(X.sigmaWindow + X.vetoWindow);
     expect(dots).toBeGreaterThan(0);
     expect(dots).toBeLessThan((c.length - cold) / 2);
   });

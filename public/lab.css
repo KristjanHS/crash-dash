@@ -2937,56 +2937,6 @@
          Section chrome mirrors .danger-field; verdict pills / flag chips reuse the
          existing --calm/--elev/--danger washes — NO new colours. */
       .scoreboard { margin-top: var(--gap); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 14px; }
-      .reentry { margin-top: var(--gap); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 14px; }
-      .reentry .sm-grid td { white-space: normal; text-align: left; }
-      .reentry .sm-grid { margin-top: 8px; font-size: 0.85rem; }
-      .reentry .reentry-para { font-size: 0.95rem; line-height: 1.55; color: var(--ink-soft); margin: 8px 0 0; max-width: 72ch; }
-      .reentry .reentry-para b { color: var(--ink); }
-      .reentry .reentry-detail { border-top: 1px solid var(--line-soft); padding: 6px 0; font-size: 0.85rem; color: var(--ink-soft); }
-      .reentry .reentry-crit h4, .reentry .reentry-blockers h4 { margin: 10px 0 0; font-size: 0.8rem; font-weight: 650; color: var(--ink); }
-      /* Grid: the 6-column table scrolls inside its wrap at phone width (the wrap's own 10px top gap replaces the grid's); tranche cells nowrap + tabular. */
-      .reentry .sm-grid-wrap .sm-grid { margin-top: 0; }
-      .reentry .reentry-grid .sm-grid td:nth-child(n+4) { white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
-      /* Blockers: tranche heads at least as large as their rows; the holding-box line reads as a blocker, not a note; the nested fold indents under the rows
-         with a faint summary so it never reads as a sibling section; both summaries carry a disclosure marker (flex drops the browser's). */
-      .reentry .reentry-blockers h4 { margin: 14px 0 0; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-      .reentry .reentry-blockers > summary + h4 { margin-top: 8px; }
-      .reentry .reentry-blockers ul { margin: 4px 0 0; padding-left: 18px; }
-      .reentry .reentry-blockers > .sm-note { margin: 4px 0 0 18px; font-size: 0.8rem; color: var(--elev); }
-      .reentry .reentry-blockers .reentry-detail { border-top: 0; padding: 2px 0 0 18px; }
-      .reentry .reentry-blockers .reentry-detail summary { color: var(--faint); font-size: 0.78rem; }
-      .reentry .reentry-blockers summary::before, .reentry .reentry-grid > summary::before, .reentry .reentry-watch > summary::before { content: "▸"; color: var(--faint); }
-      .reentry .reentry-blockers [open] > summary::before, .reentry .reentry-blockers[open] > summary::before, .reentry .reentry-grid[open] > summary::before, .reentry .reentry-watch[open] > summary::before { content: "▾"; }
-      .reentry .reentry-detail summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; color: var(--ink); }
-      .reentry .reentry-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 0; }
-      .reentry .reentry-detail dt { color: var(--faint); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
-      .reentry .reentry-detail dd { margin: 0; line-height: 1.5; }
-      .reentry .reentry-detail a { color: var(--accent-ink); }
-      .reentry .reentry-rules { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; line-height: 1.5; color: var(--ink-soft); max-width: 80ch; }
-      /* Signs & deciding events board: glyph · sign · one-line finding · date chips; detail lives in `title` tooltips. */
-      .reentry .reentry-sign summary { display: grid; grid-template-columns: 1.2em minmax(9em, 16em) minmax(0, 1fr) auto; gap: 10px; align-items: baseline; }
-      .reentry .reentry-glyph { font-weight: 700; }
-      .reentry .lean-0 { color: var(--danger); }
-      .reentry .lean-1 { color: var(--elev); }
-      .reentry .lean-2 { color: var(--calm); }
-      .reentry .lean-3 { color: var(--faint); }
-      .reentry .reentry-find { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
-      .reentry .reentry-when { display: flex; gap: 10px; justify-content: flex-end; white-space: nowrap; font-variant-numeric: tabular-nums; }
-      .reentry .reentry-held { color: var(--faint); }
-      /* The board hint: which board indicators the row feeds — dim, truncates before the chips, never a value ([USER] 2026-10-16). */
-      .reentry .reentry-board { color: var(--faint); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-      .reentry .reentry-probe { color: var(--faint); }
-      .reentry .reentry-sign summary [title] { cursor: help; text-decoration: underline dotted var(--line); text-underline-offset: 3px; }
-      .reentry .reentry-sign summary .reentry-glyph[title] { text-decoration: none; }
-      .reentry .reentry-dates { margin: 0; padding-left: 16px; }
-      /* Footnotes (`foot`): the marker's title on hover; the numbered list only where nothing hovers. */
-      .reentry .reentry-foot { vertical-align: baseline; font-size: inherit; color: var(--faint); cursor: help; }
-      .reentry .reentry-feet { display: none; margin: 10px 0 0; padding-left: 20px; font-size: 0.72rem; color: var(--faint); }
-      @media (hover: none) { .reentry .reentry-feet { display: block; } }
-      @media (max-width: 640px) {
-        .reentry .reentry-sign summary { grid-template-columns: 1.2em minmax(0, 1fr); }
-        .reentry .reentry-find, .reentry .reentry-when { grid-column: 2; white-space: normal; justify-content: flex-start; flex-wrap: wrap; }
-      }
       .sb-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
       .sb-title { font-size: 1rem; font-weight: 680; letter-spacing: -0.01em; margin: 0; }
       .sb-note { margin-left: auto; font-size: 0.68rem; color: var(--faint); }

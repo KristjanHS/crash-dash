@@ -150,7 +150,7 @@ keys.
 - **Snapshot update: `vitest run <files> --update`, never `vitest run -u <file>`** — vitest 4.1 parses the path as `-u`'s value and re-snapshots the WHOLE suite.
 - **No jsdom** (`inline-pos.test.js:11`): a `public/*.test.js` proving DOM *behaviour* is impossible —
   pin the selector + its `lab.css` rule instead, or pay for `scripts/e2e/*` (playwright, live DB stack).
-- **CI:** `ci.yml` (main check gate) + `integration.yml` are this repo's only workflows; migration drift, backup and dead-man are optional operator-side schedules, break-glass migrate an optional operator-side manual dispatch (running.md §Scheduled jobs and leg runs).
+- **CI:** `ci.yml` (main check gate) + `integration.yml` are this repo's only workflows; migration drift, backup and dead-man are optional operator-side schedules, break-glass migrate an optional operator-side manual dispatch (running.md §Scheduled jobs).
 - **DB migrations:** `supabase/migrations/*.sql` (e.g. add_calibration, calibration_cell,
   alert_mode_cells).
 - **API contract:** `openapi.yaml` + `src/api/types.ts`.
@@ -180,10 +180,6 @@ keys.
   engine and reads `GLOBAL_FAMILIES` with no channel filter — any family member's confirmed RED can move the
   dial and fire a push; USER accepted this at F13 ship). A gate off a CONTEXT signal
   must read the CONFIRMED `reading.state` (`deriveConfirmedState`, `CONFIRM_CLOSES=2`).
-- **Release a re-entry leg's escalation hold** (an `escalation:` event in `public/<leg>.json` keeps holding its tranches):
-  `npm run -s <leg>:apply -- <patch> --events-only` with `{"events": {"<event>": {"holds": []}}}` (`applyEvents`,
-  `src/ladder-run.ts`); the `block` it set on its sign rows lifts on later evidence (`resolveBlocks`) or a run patch's `block: false`. Moved here from the
-  skill body — a hand recipe, never part of a run.
 
 ---
 
@@ -663,7 +659,7 @@ Schema reaches prod only via `make ship` (mechanism → §[runbook] Deploying to
 says nothing about prod's schema, and the read API stays green over a missing column (`select("*")`).
 Always verify the actual columns, not just the migration ledger.
 
-(a) The drift/apply jobs are optional operator-side (running.md §Scheduled jobs and leg runs) — `./scripts/verify-migration-state.sh` is the local check; or use the column query below.
+(a) The drift/apply jobs are optional operator-side (running.md §Scheduled jobs) — `./scripts/verify-migration-state.sh` is the local check; or use the column query below.
 ```bash
 # (b) authoritative — query the live schema via Management API
 REF=$(. scripts/lib/prod-config.sh && prod_project_ref); TOKEN=$(cat ~/.supabase/access-token)
@@ -867,7 +863,7 @@ re-derive — a scorer/cut change does not move stored state without a `--restat
 
 The Vercel cron is the heartbeat; **a heartbeat can't detect its own non-execution.** The dead-man
 ping (`dead-man-ping`) is an optional operator-side job on an independent scheduler, run after the Vercel
-22:00 UTC run lands (running.md §Scheduled jobs and leg runs); this repo ships no such workflow.
+22:00 UTC run lands (running.md §Scheduled jobs); this repo ships no such workflow.
 
 A watcher, not a redundant trigger: it reads the unauthenticated read-only `/api/status` (no
 `CRON_SECRET`), never runs the scoring cycle, and fails when `verdict.firedAt` (the alert row = the

@@ -420,6 +420,4 @@ never a weight edit.
 
 ## BBB — ICE BofA BBB US Corporate OAS
 
-Never scored (`thresholds: {}`, no registry cut to move). Its semis cuts — the drawdown-watch `bbb` confirmer (`W_BBB_*`) and the
-T2·T3 re-entry gate (`BBB_MIN_WIDEN`, retrace shared with HY's `T2_RETRACE`/`T3_RETRACE`) — live in `SEMIS_RULES`
-(`probe-semis-tranches.ts`) — retune there, never here.
+Never scored (`thresholds: {}`, no registry cut to move).
