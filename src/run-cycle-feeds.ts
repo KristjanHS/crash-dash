@@ -142,123 +142,6 @@ export async function scoreGlobalFeeds(
         );
       },
     },
-    // ESTR (ECB overnight rate) — GLOBAL velocity leg; single raw series ⇒ no CMP_ vintage row.
-    {
-      id: "ESTR",
-      target: "global",
-      degradeMsg: "[ESTR] ECB ESTR feed unavailable - policy-rate leg non-live this run",
-      fetch: async () => {
-        const obs = await estrP();
-        ctx.recordFeedDates("ESTR", obs.map((o) => o.date));
-        return feedSeries("ESTR", scoreDerived(ESTR, obs), () => derivedReadingSeries(ESTR, obs));
-      },
-    },
-    // EPATH (ECB SR_1Y − ESTR, meaned) — GLOBAL context-only policy-path leg, the EURC template.
-    {
-      id: "EPATH",
-      target: "global",
-      degradeMsg: "[EPATH] ECB SR_1Y/ESTR unavailable - policy-path leg non-live this run",
-      fetch: async () => {
-        const [sr1y, estr] = await Promise.all([fetchEcbSeries("SR_1Y"), estrP()]);
-        ctx.recordFeedDates("EPATH", alignByDate(sr1y, estr).dates); // readings carry the SR_1Y ∩ ESTR dates
-        return feedSeries(
-          "EPATH",
-          scoreRatioSpread(EPATH, EPATH_DESCRIPTOR, sr1y, estr),
-          () => ratioSpreadReadingSeries(EPATH, EPATH_DESCRIPTOR, sr1y, estr),
-        );
-      },
-    },
-    // ECISS (ECB composite CISS) — CONTEXT display-only, unseated: `global` keeps it off notify; no CALIB_MAP row.
-    {
-      id: "ECISS",
-      target: "global",
-      degradeMsg: "[ECISS] ECB CISS feed unavailable - euro stress context card non-live this run",
-      fetch: async () => {
-        const obs = await fetchEcbSeries("ECISS");
-        ctx.recordFeedDates("ECISS", obs.map((o) => o.date));
-        const cuts = resolveCuts(ECISS.id, calib, ECISS.direction ?? "HIGH");
-        return feedSeries("ECISS", scoreIndicator(ECISS, obs, cuts), () => indicatorReadingSeries(ECISS, obs, cuts));
-      },
-    },
-    // HICP (FRED euro-area HICP) Δ6m — CONTEXT display-only, unseated: `global` keeps it off notify. Full history
-    // (~6 kB monthly CSV) so the 18-month head + minObs fill; monthly ⇒ no feedDates (the EBP precedent).
-    {
-      id: "HICP",
-      target: "global",
-      degradeMsg: "[HICP] FRED euro-area HICP unavailable - inflation-gate card non-live this run",
-      fetch: async () => {
-        const obs = hicpDelta6m(await fetchSeries(HICP_SERIES, { fullHistory: true, now: runNow, env: ctx.env }));
-        const cuts = resolveCuts(HICP.id, calib, HICP.direction ?? "HIGH");
-        return feedSeries("HICP", scoreIndicator(HICP, obs, cuts), () => indicatorReadingSeries(HICP, obs, cuts));
-      },
-    },
-    // VXNCLS (Nasdaq-100 vol) — CHART-ONLY: `global` persists it off notify; no CALIB_MAP row.
-    {
-      id: "VXNCLS",
-      target: "global",
-      degradeMsg: "[VXNCLS] FRED VXN unavailable - chart-only leg non-live this run",
-      fetch: async () => {
-        const obs = await fetchSeries(VXNCLS.series, { now: runNow, env: ctx.env });
-        ctx.recordFeedDates("VXNCLS", obs.map((o) => o.date));
-        const cuts = resolveCuts(VXNCLS.id, calib, VXNCLS.direction ?? "HIGH");
-        const series = feedSeries("VXNCLS", scoreIndicator(VXNCLS, obs, cuts), () => indicatorReadingSeries(VXNCLS, obs, cuts));
-        await estimateRows(VXNCLS, obs, cuts); // its `carry-mult` row off `^VIX`
-        return series;
-      },
-    },
-    // T10Y3M_RAW (FRED T10Y3M, unsmoothed) — CHART-ONLY: `global` persists it off notify; no CALIB_MAP row.
-    {
-      id: "T10Y3M_RAW",
-      target: "global",
-      degradeMsg: "[T10Y3M_RAW] FRED T10Y3M unavailable - chart-only leg non-live this run",
-      fetch: async () => {
-        const obs = await fetchSeries(T10Y3M_RAW.series, { now: runNow, env: ctx.env });
-        ctx.recordFeedDates("T10Y3M_RAW", obs.map((o) => o.date));
-        const cuts = resolveCuts(T10Y3M_RAW.id, calib, T10Y3M_RAW.direction ?? "HIGH");
-        const series = feedSeries("T10Y3M_RAW", scoreIndicator(T10Y3M_RAW, obs, cuts), () => indicatorReadingSeries(T10Y3M_RAW, obs, cuts));
-        await estimateRows(T10Y3M_RAW, obs, cuts);
-        return series;
-      },
-    },
-    // VXSMH (index-only semis-ETF vol) — CHART-ONLY: `global` persists it off notify; no CALIB_MAP row.
-    {
-      id: "VXSMH",
-      target: "global",
-      degradeMsg: "[VXSMH] VXSMH unavailable - chart-only leg non-live this run",
-      fetch: async () => {
-        const obs = await fetchSeries(VXSMH.series, { now: runNow, env: ctx.env });
-        ctx.recordFeedDates("VXSMH", obs.map((o) => o.date));
-        const cuts = resolveCuts(VXSMH.id, calib, VXSMH.direction ?? "HIGH");
-        const series = feedSeries("VXSMH", scoreIndicator(VXSMH, obs, cuts), () => indicatorReadingSeries(VXSMH, obs, cuts));
-        await estimateRows(VXSMH, obs, cuts);
-        return series;
-      },
-    },
-    // CCC (FRED BAMLH0A3HYC) — Credit family `cr` member, per-leg only (never the dial or push band); no CALIB_MAP row.
-    {
-      id: "CCC",
-      target: "global",
-      degradeMsg: "[CCC] FRED CCC & lower HY OAS unavailable - Credit family CCC leg non-live this run",
-      fetch: async () => {
-        const obs = await fetchSeries(CCC.series, { now: runNow, env: ctx.env });
-        ctx.recordFeedDates("CCC", obs.map((o) => o.date));
-        const cuts = resolveCuts(CCC.id, calib, CCC.direction ?? "HIGH");
-        const series = feedSeries("CCC", scoreIndicator(CCC, obs, cuts), () => indicatorReadingSeries(CCC, obs, cuts));
-        await estimateRows(CCC, obs, cuts);
-        return series;
-      },
-    },
-    // EURGBP (ECB EUR/GBP ref rate) — CONTEXT display-only, unseated: `global` keeps it off notify.
-    {
-      id: "EURGBP",
-      target: "global",
-      degradeMsg: "[EURGBP] ECB EXR feed unavailable - sterling vs euro context card non-live this run",
-      fetch: async () => {
-        const obs = await fetchEcbSeries("EURGBP");
-        ctx.recordFeedDates("EURGBP", obs.map((o) => o.date));
-        return feedSeries("EURGBP", scoreReturnOrMaSpread(EURGBP, obs), () => returnOrMaSpreadReadingSeries(EURGBP, obs));
-      },
-    },
     // FXH (FX-haven composite, EURUSD=X/CHF=X/JPY=X daily closes-feed pairs) — Flight family FX leg.
     // Bespoke worst-of 20d haven-bid move (scoreFxHaven; per-series polarity in scorers-composite.ts).
     {
@@ -381,10 +264,127 @@ export async function scoreGlobalFeeds(
         return feedSeries("FDX", scoreRatioVsMa(FDX, tsm, smh), () => ratioVsMaReadingSeries(FDX, tsm, smh), { TSM: tsm, SMH: smh });
       },
     },
+    // ESTR (ECB overnight rate) — GLOBAL velocity leg; single raw series ⇒ no CMP_ vintage row.
+    {
+      id: "ESTR",
+      target: "global",
+      degradeMsg: "[ESTR] ECB ESTR feed unavailable - policy-rate leg non-live this run",
+      fetch: async () => {
+        const obs = await estrP();
+        ctx.recordFeedDates("ESTR", obs.map((o) => o.date));
+        return feedSeries("ESTR", scoreDerived(ESTR, obs), () => derivedReadingSeries(ESTR, obs));
+      },
+    },
+    // ECISS (ECB composite CISS) — CONTEXT display-only, unseated: `global` keeps it off notify; no CALIB_MAP row.
+    {
+      id: "ECISS",
+      target: "global",
+      degradeMsg: "[ECISS] ECB CISS feed unavailable - euro stress context card non-live this run",
+      fetch: async () => {
+        const obs = await fetchEcbSeries("ECISS");
+        ctx.recordFeedDates("ECISS", obs.map((o) => o.date));
+        const cuts = resolveCuts(ECISS.id, calib, ECISS.direction ?? "HIGH");
+        return feedSeries("ECISS", scoreIndicator(ECISS, obs, cuts), () => indicatorReadingSeries(ECISS, obs, cuts));
+      },
+    },
+    // EURGBP (ECB EUR/GBP ref rate) — CONTEXT display-only, unseated: `global` keeps it off notify.
+    {
+      id: "EURGBP",
+      target: "global",
+      degradeMsg: "[EURGBP] ECB EXR feed unavailable - sterling vs euro context card non-live this run",
+      fetch: async () => {
+        const obs = await fetchEcbSeries("EURGBP");
+        ctx.recordFeedDates("EURGBP", obs.map((o) => o.date));
+        return feedSeries("EURGBP", scoreReturnOrMaSpread(EURGBP, obs), () => returnOrMaSpreadReadingSeries(EURGBP, obs));
+      },
+    },
+    // EPATH (ECB SR_1Y − ESTR, meaned) — GLOBAL context-only policy-path leg, the EURC template.
+    {
+      id: "EPATH",
+      target: "global",
+      degradeMsg: "[EPATH] ECB SR_1Y/ESTR unavailable - policy-path leg non-live this run",
+      fetch: async () => {
+        const [sr1y, estr] = await Promise.all([fetchEcbSeries("SR_1Y"), estrP()]);
+        ctx.recordFeedDates("EPATH", alignByDate(sr1y, estr).dates); // readings carry the SR_1Y ∩ ESTR dates
+        return feedSeries(
+          "EPATH",
+          scoreRatioSpread(EPATH, EPATH_DESCRIPTOR, sr1y, estr),
+          () => ratioSpreadReadingSeries(EPATH, EPATH_DESCRIPTOR, sr1y, estr),
+        );
+      },
+    },
+    // HICP (FRED euro-area HICP) Δ6m — CONTEXT display-only, unseated: `global` keeps it off notify. Full history
+    // (~6 kB monthly CSV) so the 18-month head + minObs fill; monthly ⇒ no feedDates (the EBP precedent).
+    {
+      id: "HICP",
+      target: "global",
+      degradeMsg: "[HICP] FRED euro-area HICP unavailable - inflation-gate card non-live this run",
+      fetch: async () => {
+        const obs = hicpDelta6m(await fetchSeries(HICP_SERIES, { fullHistory: true, now: runNow, env: ctx.env }));
+        const cuts = resolveCuts(HICP.id, calib, HICP.direction ?? "HIGH");
+        return feedSeries("HICP", scoreIndicator(HICP, obs, cuts), () => indicatorReadingSeries(HICP, obs, cuts));
+      },
+    },
+    // CCC (FRED BAMLH0A3HYC) — Credit family `cr` member, per-leg only (never the dial or push band); no CALIB_MAP row.
+    {
+      id: "CCC",
+      target: "global",
+      degradeMsg: "[CCC] FRED CCC & lower HY OAS unavailable - Credit family CCC leg non-live this run",
+      fetch: async () => {
+        const obs = await fetchSeries(CCC.series, { now: runNow, env: ctx.env });
+        ctx.recordFeedDates("CCC", obs.map((o) => o.date));
+        const cuts = resolveCuts(CCC.id, calib, CCC.direction ?? "HIGH");
+        const series = feedSeries("CCC", scoreIndicator(CCC, obs, cuts), () => indicatorReadingSeries(CCC, obs, cuts));
+        await estimateRows(CCC, obs, cuts);
+        return series;
+      },
+    },
+    // VXNCLS (Nasdaq-100 vol) — CHART-ONLY: `global` persists it off notify; no CALIB_MAP row.
+    {
+      id: "VXNCLS",
+      target: "global",
+      degradeMsg: "[VXNCLS] FRED VXN unavailable - chart-only leg non-live this run",
+      fetch: async () => {
+        const obs = await fetchSeries(VXNCLS.series, { now: runNow, env: ctx.env });
+        ctx.recordFeedDates("VXNCLS", obs.map((o) => o.date));
+        const cuts = resolveCuts(VXNCLS.id, calib, VXNCLS.direction ?? "HIGH");
+        const series = feedSeries("VXNCLS", scoreIndicator(VXNCLS, obs, cuts), () => indicatorReadingSeries(VXNCLS, obs, cuts));
+        await estimateRows(VXNCLS, obs, cuts); // its `carry-mult` row off `^VIX`
+        return series;
+      },
+    },
+    // T10Y3M_RAW (FRED T10Y3M, unsmoothed) — CHART-ONLY: `global` persists it off notify; no CALIB_MAP row.
+    {
+      id: "T10Y3M_RAW",
+      target: "global",
+      degradeMsg: "[T10Y3M_RAW] FRED T10Y3M unavailable - chart-only leg non-live this run",
+      fetch: async () => {
+        const obs = await fetchSeries(T10Y3M_RAW.series, { now: runNow, env: ctx.env });
+        ctx.recordFeedDates("T10Y3M_RAW", obs.map((o) => o.date));
+        const cuts = resolveCuts(T10Y3M_RAW.id, calib, T10Y3M_RAW.direction ?? "HIGH");
+        const series = feedSeries("T10Y3M_RAW", scoreIndicator(T10Y3M_RAW, obs, cuts), () => indicatorReadingSeries(T10Y3M_RAW, obs, cuts));
+        await estimateRows(T10Y3M_RAW, obs, cuts);
+        return series;
+      },
+    },
+    // VXSMH (index-only semis-ETF vol) — CHART-ONLY: `global` persists it off notify; no CALIB_MAP row.
+    {
+      id: "VXSMH",
+      target: "global",
+      degradeMsg: "[VXSMH] VXSMH unavailable - chart-only leg non-live this run",
+      fetch: async () => {
+        const obs = await fetchSeries(VXSMH.series, { now: runNow, env: ctx.env });
+        ctx.recordFeedDates("VXSMH", obs.map((o) => o.date));
+        const cuts = resolveCuts(VXSMH.id, calib, VXSMH.direction ?? "HIGH");
+        const series = feedSeries("VXSMH", scoreIndicator(VXSMH, obs, cuts), () => indicatorReadingSeries(VXSMH, obs, cuts));
+        await estimateRows(VXSMH, obs, cuts);
+        return series;
+      },
+    },
   ];
-  // The inline rows' persisted global spread — ordering-sensitive persisted output: a new inline row goes LAST, a family
-  // row takes its seat. The family rows join the fetch table after the inline rows, in roster order.
-  const GLOBAL_SPREAD = ["EURC", "FXH", "GT", "GB", "DISP", "HCX", "FDX", "ESTR", "ECISS", "EURGBP", "EPATH", "HICP", "CCC", "VXNCLS", "T10Y3M_RAW", "VXSMH"] as const;
+  // The inline table order IS the persisted global spread order (ordering-sensitive persisted output): a new inline row
+  // goes LAST in the table, a family row takes its seat. The family rows join the fetch table after the inline rows, in roster order.
+  const GLOBAL_SPREAD = INLINE_FEEDS.map((f) => f.id);
   const familyRows = FEED_FAMILIES.flatMap((family) => family(kit));
   const spreadOrder = seatRoster<{ id: string }>([...GLOBAL_SPREAD.map((id) => ({ id })), ...familyRows]);
   const GLOBAL_FEEDS: GlobalFeed[] = [...INLINE_FEEDS, ...familyRows.map((r) => ("row" in r ? r.row : r))];

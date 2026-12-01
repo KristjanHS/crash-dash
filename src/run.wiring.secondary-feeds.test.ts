@@ -42,6 +42,7 @@ import {
   monotonicClock,
   priceCalm,
   fakeFeeds,
+  deepHcxCloses,
   runCycleWith,
   seedHyoasCalib,
   type FakeFeeds,
@@ -102,10 +103,11 @@ async function globalFeeds(feeds: FakeFeeds) {
 }
 
 describe("scoreGlobalFeeds - the persisted global spread (`spread.global`)", () => {
-  test("inline rows keep table order; a seated family row sits between its anchor and the anchor's inline successor", async () => {
-    const ids = (await globalFeeds(fakeFeeds())).spreadIds;
+  test("every inline row persists, in table order; a seated family row sits between its anchor and the anchor's inline successor", async () => {
+    const ids = (await globalFeeds(fakeFeeds({ fetchDailyCloses: deepHcxCloses() }))).spreadIds; // the calm closes degrade HCX out
+    // The persisted order, pinned by hand: run-cycle-feeds.ts derives the spread from its table, so a dropped or reordered row reds here.
     const INLINE = ["EURC", "FXH", "GT", "GB", "DISP", "HCX", "FDX", "ESTR", "ECISS", "EURGBP", "EPATH", "HICP", "CCC", "VXNCLS", "T10Y3M_RAW", "VXSMH"];
-    expect(ids.filter((id) => INLINE.includes(id))).toEqual(INLINE.filter((id) => ids.includes(id)));
+    expect(ids.filter((id) => INLINE.includes(id))).toEqual(INLINE);
     const nextInline = (anchor: string): string => INLINE.slice(INLINE.indexOf(anchor) + 1).find((id) => ids.includes(id))!;
     const seated = (id: string, anchor: string): boolean => ids.indexOf(anchor) < ids.indexOf(id) && ids.indexOf(id) < ids.indexOf(nextInline(anchor));
     expect(seated("BUND", "DISP")).toBe(true); // feeds-sovereign.ts seats BUND after DISP
