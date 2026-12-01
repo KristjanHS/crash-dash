@@ -76,7 +76,7 @@ export interface SpecJob {
   restate: boolean;
   idCutoff: string;
   trimFloor: string;
-  // Undefined ⇒ insert-missing only.
+  // Undefined ⇒ no re-shadow.
   reshadowFloor: string | undefined;
   /** Every leg the spec has fetched in this job — read after the build. */
   fetched: () => Observation[][];
