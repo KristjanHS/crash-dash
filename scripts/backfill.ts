@@ -3,125 +3,13 @@
  * Dev: `npm run backfill`. Prod: `npm run backfill:raw -- <job> --env=prod` — never plain `backfill` (boots a dev stack).
  */
 import { fetchEbp } from "../src/ebp.js";
-import { HICP_SERIES, hicpDelta6m } from "../src/hicp.js";
-import { velocitySigmaLookbackDays } from "../src/fred.js";
 import { fetchNtfsSeries } from "../src/gsw.js";
-import {
-  BOTTOM_INDICATORS,
-  DOWNSIDE_DETECTORS,
-  F4,
-  F5,
-  F6,
-  KBE_RS,
-  INS_RS,
-  EXSH_GATE,
-  AT1,
-  MU_RS,
-  JPT,
-  F8,
-  F13,
-  NVDA,
-  SPCONC,
-  RS_LEGS,
-  PENSION_INDICATORS,
-} from "../src/registry-price.js";
-import {
-  BUND,
-  CG,
-  COMPOSITE_COMPONENTS,
-  componentBackfillSeries,
-  DISP,
-  HCX,
-  FDX,
-  VXNCLS,
-  T10Y3M_RAW,
-  VXSMH,
-  CQS,
-  EURC,
-  EPATH,
-  BONOS,
-  FXH,
-  GB,
-  HCX_FETCH_OPTS,
-  GT,
-  R7,
-  VT,
-  VTP,
-  VXNT,
-} from "../src/registry-composite.js";
-import {
-  EBP,
-  HICP,
-  CCC,
-  ECY,
-  FEED_OF,
-  INDICATORS,
-  R6,
-} from "../src/registry-fred.js";
-import {
-  G1,
-  BRENT,
-  NG,
-} from "../src/registry-geo.js";
-import { GB_SYMBOLS, HCX_SYMBOLS } from "../src/family-descriptor-rows.js";
-import {
-  breadthReadingSeries,
-  hcxBasketSeries,
-  creditAppetiteReadingSeries,
-  downsideBreakReadingSeries,
-  relStrengthBreakReadingSeries,
-  exshGateReadingSeries,
-  ratioVsMaReadingSeries,
-  globalTrendReadingSeries,
-  memGateReadingSeries,
-  nvdaGateReadingSeries,
-  semisReadingSeries,
-} from "../src/scorers-price.js";
-import {
-  bullSteepenerReadingSeries,
-  dispersionReadingSeries,
-  ecyRows,
-  cgPoints,
-  cgRows,
-  cgLookbackDays,
-  CG_LEVEL_ANCHOR,
-  fxHavenReadingSeries,
-  globalBreadthReadingSeries,
-  creditBridgeReadingSeries,
-  bonosSpreadReadingSeries,
-  curveReadingSeries,
-  moveReadingSeries,
-  ratioSpreadReadingSeries,
-  ratioSpreadMinLen,
-  vixTermPersistenceReadingSeries,
-  vxnTermReadingSeries,
-} from "../src/scorers-composite.js";
-import {
-  indicatorReadingSeries,
-  oilReadingSeries,
-  smoothedLevelReadingSeries,
-} from "../src/scorers-core.js";
-import type { Indicator, Observation, Reading } from "../src/domain-types.js";
-import {
-  VT_DESCRIPTOR,
-  VXNT_DESCRIPTOR,
-  VXNT_K_WINDOW,
-  BUND_DESCRIPTOR,
-  EURC_DESCRIPTOR,
-  EPATH_DESCRIPTOR,
-  OIL_LEVEL_LOOKBACK_DAYS,
-  GEO_HYBRID_DESCRIPTOR_OF,
-  SMOOTHED_LEVEL_OF,
-} from "../src/family-descriptor-rows.js";
-import { VIX_SYMBOL, VIX3M_SYMBOL } from "../src/vix_term.js";
+import { BOTTOM_INDICATORS, DOWNSIDE_DETECTORS, RS_LEGS, PENSION_INDICATORS } from "../src/registry-price.js";
+import { COMPOSITE_COMPONENTS, componentBackfillSeries } from "../src/registry-composite.js";
+import { downsideBreakReadingSeries, relStrengthBreakReadingSeries } from "../src/scorers-price.js";
+import type { Observation, Reading } from "../src/domain-types.js";
 import { fetchEcbSeries } from "../src/ecb.js";
-import type { EcbSeriesKey } from "../src/ecb.js";
 import { realFeeds } from "../src/feed-ports.js";
-import { BREADTH_LOOKBACK_DAYS } from "../src/registry-price.js";
-import { ESTR, ECISS, EURGBP } from "../src/registry-composite.js";
-import { derivedReadingSeries } from "../src/scorers-core.js";
-import { returnOrMaSpreadReadingSeries } from "../src/scorers-price.js";
-import { dropTargetHolidays } from "../src/market-closures.js";
 import { fetchDailyCloses } from "../src/prices.js";
 import { LOOKBACK_DAYS } from "../src/price-cache.js";
 import { DEEP_LOOKBACK_DAYS } from "../src/lookback.js";
@@ -143,27 +31,21 @@ import {
 import { PRE_FIRST_PRUNE_MAX_SHARE, backfillHistory, capeOpenFloor, wallClock, type Clock } from "../src/run-seeds.js";
 import { estimateDatesOf, stampEstimated } from "../src/estimated.js";
 import { resolveCuts } from "../src/domain-cuts.js";
-import type { CalibrationCuts } from "../src/domain-cuts.js";
 import { loadSynthHistories, synthesizedCalib } from "../src/synth-cuts.js";
-import { SYNTH_PRIOR_IDS } from "../src/domain-cuts.js";
-import { bandCutsUsed, r7LegLoopDeep, scoreWithCutsSeriesPerDay } from "../src/confirmers.js";
-import type { R7_LEG_IDS } from "../src/confirmers.js";
-import { BACKFILL_YEARS, deepArmSince } from "../src/series-db-first.js";
+import { BACKFILL_YEARS } from "../src/series-db-first.js";
 import { LEG_BACKFILL_YEARS, LEG_PROXY_SEED_YEARS } from "../src/backfill-depth.js";
 import type { CalibrationParam } from "../src/store.js";
 import type { Store, StoredReading } from "../src/store.js";
+import { seatRoster } from "../src/roster-seat.js";
 
 // Star-re-exported for importers; one-way — restate-policy.ts must never import this file.
 export * from "./restate-policy.js";
 import {
   DEEP_PROBE,
   SKIP_SAFE_IDS,
-  backfillCutoffFor,
   backfillFloorsFor,
   backfillSinceDate,
   probeFor,
-  curveFeedSince,
-  sovereignFeedSince,
   backfillTrimYears,
   isoCutoff,
   isoDaysBefore,
@@ -172,45 +54,21 @@ import {
   planFetch,
   reshadowAllSet,
   reshadowDays,
-  specCutoff,
   writeSet,
 } from "./restate-policy.js";
 import type { FetchPlan } from "./restate-policy.js";
-import { withFredArchive } from "./backfill/fred-archive.js";
+import { SCORED_WARMUP_DAYS, createSpecContext, fredOpts, priceOpts, trim } from "./backfill/spec-context.js";
+import type { BackfillDeps, CutsFor, Spec } from "./backfill/spec-context.js";
+import { SPEC_FAMILIES } from "./backfill/spec-roster.js";
 import { isoDay } from "../src/dates.js";
 import { readEnv } from "../src/config.js";
 import { isNoFreeSource } from "../src/no-free-source.js";
 
-/** Default scored-spec warmup (≥252 trading days); a deeper-window spec overrides via `warmupDays`. */
-export const SCORED_WARMUP_DAYS = 420;
-/** VXNT warmup: the k window + the ratio scorer's floor, in calendar days (+30 margin) — derived, so a k-window retune moves it; SCORED_WARMUP_DAYS covers today's need by slack only, tied to neither. */
-export const VXNT_WARMUP_DAYS = Math.ceil(((VXNT_K_WINDOW + ratioSpreadMinLen(VXNT_DESCRIPTOR)) * 365) / 252) + 30;
+export { SCORED_WARMUP_DAYS };
+export type { BackfillDeps };
+export { VXNT_WARMUP_DAYS } from "./backfill/specs-vol.js";
 /** Raw-leg warmup (pension/bottom/legs). */
 export const RAW_WARMUP_DAYS = 7;
-
-/** Price feed opts for a non-skip plan: always deep; `since` bounds the window to `lookbackDays`. */
-function priceOpts(plan: Exclude<FetchPlan, { mode: "skip" }>): { deep: true; lookbackDays?: number } {
-  return plan.mode === "since" ? { deep: true, lookbackDays: plan.lookbackDays } : { deep: true };
-}
-
-/** FRED feed opts for a non-skip plan — the one expression scored specs and BOTTOM legs share. */
-function fredOpts(plan: Exclude<FetchPlan, { mode: "skip" }>): { fullHistory?: boolean; since?: string } {
-  return plan.mode === "since" ? { since: plan.sinceDate } : { fullHistory: true };
-}
-
-/** Injectable feed seam: `liveDeps` in prod, stubs in tests. */
-export interface BackfillDeps {
-  fetchFred(series: string, opts: { fullHistory?: boolean; since?: string }): Promise<Observation[]>;
-  fetchEbp(): Promise<Observation[]>;
-  fetchEcb(series: EcbSeriesKey, opts?: { startPeriod?: string }): Promise<Observation[]>;
-  fetchPrices(symbol: string, opts: { deep: boolean; lookbackDays?: number }): Promise<Observation[]>;
-  /** Keyless sovereign-quote daily bars — FR/IT/ES/DE 10y + DE/FR 2y legs; [from, to] ISO. */
-  fetchSovereignDaily(symbol: string, from: string, to: string): Promise<Observation[]>;
-  /** Monthly CAPE history — ECY's valuation leg; specs() never trims it. */
-  fetchCape(): Promise<Observation[]>;
-  /** Keyless GSW NTFS composite (src/gsw.ts) — always full history; R8 via `FEED_OF` in `indObs`. */
-  fetchNtfs(): Promise<Observation[]>;
-}
 
 /** Production feeds: keyless FRED + the EBP confirmer + the ECB euro curve + the F4/F5 price feed. */
 export const liveDeps: BackfillDeps = {
@@ -231,9 +89,6 @@ export interface BackfillResult {
   /** Total rows seeded across all indicators this run. */
   total: number;
 }
-
-/** Keep rows on/after `cutoff`. `backfillAll` trims readings centrally; specs use it on feeds only. */
-const trim = <T extends { date: string }>(obs: T[], cutoff: string): T[] => obs.filter((o) => o.date >= cutoff);
 
 // --- Pension legs (SPY/VEA/DEXUSEU/SP500IT): raw stored series, insert-missing — not backfillHistory ---
 
@@ -803,23 +658,7 @@ export async function backfillLegs(
   return { inserted, perLeg };
 }
 
-/** specs() builds UNTRIMMED readings — only `backfillAll` trims readings; a `trim(` here shapes a FEED.
- *  Coverage is THIS table, not ALL_INDICATORS: a scored indicator missing here gets cron-only history. */
-/** A non-skip fetch plan threaded into a spec's `build` — bounds each shrinkable feed's window. */
-type Win = Exclude<FetchPlan, { mode: "skip" }>;
-
-/** Resolve cuts EXACTLY as the notify path (`scoreWithCuts`): `synthesizedCalib`, then `resolveCuts`. */
-type CutsFor = (ind: Indicator) => CalibrationCuts;
-
-type Spec = {
-  id: string;
-  // `estimateDates`: never FINAL (ECY).
-  build: (win: Win) => Promise<Reading[] | { series: Reading[]; estimateDates: string[] }>;
-  warmupDays?: number;
-  // The cron's scoring-base start when deeper than the policy floors (CG: `CG_LEVEL_ANCHOR`): trim, re-shadow and prune floor.
-  baseFloor?: string;
-};
-
+/** Coverage is THIS roster (spec-roster.ts), not ALL_INDICATORS: a scored indicator in no family gets cron-only history. */
 function specs(
   deps: BackfillDeps,
   cutoff: string,
@@ -828,328 +667,8 @@ function specs(
   // The stored vintage — the per-day synth scorer re-resolves cuts per date.
   vintage: ReadonlyArray<CalibrationParam> = [],
 ): Spec[] {
-  // Feed trim at `cutoff − warmupDays`, NEVER the bare cutoff — a bare trim burns the scorer's warmup
-  // inside the served span (reference.md §[arch] 9).
-  const feedCutoff = (id: string, warmupDays: number): string =>
-    isoDaysBefore(new Date(`${backfillCutoffFor(id, cutoff, now)}T00:00:00Z`), warmupDays);
-  // Only a `full` plan lays archived closes (fred-archive.ts) beneath a clamped feed.
-  const fredObs = (id: string, series: string, win: Win, warmupDays = SCORED_WARMUP_DAYS): Promise<Observation[]> =>
-    deps
-      .fetchFred(series, fredOpts(win))
-      .then((o) => trim(win.mode === "full" ? withFredArchive(series, o) : o, feedCutoff(id, warmupDays)));
-  // ⛔ Dispatch on `FEED_OF`, never `fetchFred` alone; cooldown carriers fetch deep and UNTRIMMED; velocitySigma
-  // ids warm up at `velocitySigmaLookbackDays`. Falsifier: scripts/backfill.depth-parity.test.ts.
-  const sigmaWarmupDays = (ind: Indicator): number | undefined => {
-    const d = velocitySigmaLookbackDays(ind);
-    return d === undefined ? undefined : Math.max(d, SCORED_WARMUP_DAYS);
-  };
-  const indObs = (ind: Indicator, win: Win): Promise<Observation[]> =>
-    FEED_OF[ind.id] === "ntfs"
-      ? deps.fetchNtfs() // full history by construction (gsw.ts) — a restated R8 pulls NTFS, never the FRED arm
-      : FEED_OF[ind.id] === "prices"
-        ? price(ind.series, win)
-        : ind.postInversionCooldown !== undefined
-          ? deps.fetchFred(ind.series, { fullHistory: true })
-          : fredObs(ind.id, ind.series, win, sigmaWarmupDays(ind));
-  // Short (3m) leg for the rung carriers — FULL history regardless of `win`; one fetch shared by all carriers.
-  const shortLegCache = new Map<string, Promise<Observation[]>>();
-  const shortLegFor = (ind: Indicator): Promise<Observation[]> | undefined => {
-    const cfg = ind.postInversionCooldown;
-    if (cfg === undefined) return undefined;
-    let p = shortLegCache.get(cfg.shortLegSeries);
-    if (p === undefined) {
-      p = deps.fetchFred(cfg.shortLegSeries, { fullHistory: true });
-      shortLegCache.set(cfg.shortLegSeries, p);
-    }
-    return p;
-  };
-  // Stamp `Reading.bandCuts` as the cron's `scoreWithCutsSeries` does; a synth id stamps its per-day cut.
-  const fred = (ind: Indicator) => async (win: Win): Promise<Reading[]> => {
-    // ⛔ A synth id (F3) reads the FULL-plan feed on every plan: its expanding pool floors at the first
-    // EMITTED date, so a `since` feed shifts every cut. Falsifier: scripts/backfill.depth-parity.test.ts.
-    const synth = SYNTH_PRIOR_IDS.includes(ind.id);
-    const [obs, shortLeg] = await Promise.all([indObs(ind, synth ? { mode: "full" } : win), shortLegFor(ind)]);
-    if (synth) return scoreWithCutsSeriesPerDay(ind, obs, vintage, shortLeg);
-    const cuts = cutsFor(ind);
-    const bandCuts = bandCutsUsed(cuts);
-    return indicatorReadingSeries(ind, obs, cuts, undefined, shortLeg).map((r) => ({ ...r, bandCuts }));
-  };
-  // UNTRIMMED feed — `backfillAll`'s central reading-trim caps the output.
-  const price = (symbol: string, win: Win): Promise<Observation[]> =>
-    deps.fetchPrices(symbol, priceOpts(win));
-  // HCX ONLY: plan-independent closes (`HCX_FETCH_OPTS`) — its basket index anchors at the feed's left edge on every plan.
-  const hcxPrice = (symbol: string): Promise<Observation[]> => deps.fetchPrices(symbol, HCX_FETCH_OPTS);
-  // Explicit-start feeds resolve through `backfillSinceDate` — never a locally re-derived window.
-  const euCurveSince = backfillSinceDate(EURC.id, now);
-  const epathSince = backfillSinceDate(EPATH.id, now);
-  const bundFeedFloor = curveFeedSince("BUND", now); // led in by `bundLegHead`, so leg (c) scores the first stored row
-  const bonosSince = backfillSinceDate(BONOS.id, now);
-  const bonosFeedSince = specCutoff(BONOS.id, bonosSince, now);
-  const isoToday = isoDay(now);
-  const estrSince = backfillSinceDate(ESTR.id, now);
-  const ecissSince = backfillSinceDate(ECISS.id, now);
-  const eurgbpSince = backfillSinceDate(EURGBP.id, now);
-  // ONE sovereign-quote pull per symbol at the deepest consumer bound (`sovereignFeedSince`), re-sliced per consumer; TARGET holidays dropped.
-  const sovereignSince = sovereignFeedSince(now);
-  const sovereignP = new Map<string, Promise<Observation[]>>();
-  const sovereign = async (symbol: string, since: string): Promise<Observation[]> => {
-    if (!sovereignP.has(symbol)) sovereignP.set(symbol, deps.fetchSovereignDaily(symbol, sovereignSince, isoToday).then(dropTargetHolidays));
-    return trim(await sovereignP.get(symbol)!, since);
-  };
-  return [
-    // FRED core (F1,F2,R1–R5) — geo-hybrid and smoothed-level ids excluded, re-added below with their own builders.
-    ...INDICATORS.filter((ind) => !GEO_HYBRID_DESCRIPTOR_OF[ind.id] && !SMOOTHED_LEVEL_OF[ind.id]).map((ind) => ({
-      id: ind.id,
-      build: fred(ind),
-      ...(sigmaWarmupDays(ind) !== undefined && { warmupDays: sigmaWarmupDays(ind) }),
-    })),
-    // Smoothed-level ids (R8): `smoothedLevelReadingSeries`, never the generic `fred(ind)` builder.
-    ...INDICATORS.filter((ind) => SMOOTHED_LEVEL_OF[ind.id]).map((ind) => ({
-      id: ind.id,
-      build: async (win: Win): Promise<Reading[]> =>
-        smoothedLevelReadingSeries(ind, await indObs(ind, win), SMOOTHED_LEVEL_OF[ind.id]!.window, await shortLegFor(ind), SMOOTHED_LEVEL_OF[ind.id]!.redWindow),
-    })),
-    // Geo-hybrid ids (OVX): `oilReadingSeries` via `indObs` (FEED_OF dispatch), never bare `fredObs`.
-    ...INDICATORS.filter((ind) => GEO_HYBRID_DESCRIPTOR_OF[ind.id]).map((ind) => ({
-      id: ind.id,
-      build: async (win: Win): Promise<Reading[]> => oilReadingSeries(ind, await indObs(ind, win)),
-    })),
-    // EBP confirmer (monthly, naturally deep; its own keyless feed).
-    {
-      id: EBP.id,
-      build: async (): Promise<Reading[]> =>
-        indicatorReadingSeries(EBP, await deps.fetchEbp(), cutsFor(EBP)),
-    },
-    // HICP Δ6m (monthly) — the cron's full-history `hicpDelta6m` + generic fold; default depth via the central trim.
-    {
-      id: HICP.id,
-      build: async (): Promise<Reading[]> =>
-        indicatorReadingSeries(HICP, hicpDelta6m(await deps.fetchFred(HICP_SERIES, { fullHistory: true })), cutsFor(HICP)),
-    },
-    // G1 oil shock — `oilReadingSeries`; `warmupDays` covers the trailing-peak gate (a shorter warmup degrades it).
-    {
-      id: G1.id,
-      warmupDays: OIL_LEVEL_LOOKBACK_DAYS,
-      build: async (win): Promise<Reading[]> => oilReadingSeries(G1, await fredObs(G1.id, G1.series, win, OIL_LEVEL_LOOKBACK_DAYS)),
-    },
-    // BRENT — the SAME merged `oilReadingSeries` the live scoreOil folds.
-    {
-      id: BRENT.id,
-      warmupDays: OIL_LEVEL_LOOKBACK_DAYS,
-      build: async (win): Promise<Reading[]> => oilReadingSeries(BRENT, await fredObs(BRENT.id, BRENT.series, win, OIL_LEVEL_LOOKBACK_DAYS)),
-    },
-    // NG Henry Hub (DHHNGSP) — `oilReadingSeries` + `warmupDays`, like G1/BRENT.
-    {
-      id: NG.id,
-      warmupDays: OIL_LEVEL_LOOKBACK_DAYS,
-      build: async (win): Promise<Reading[]> => oilReadingSeries(NG, await fredObs(NG.id, NG.series, win, OIL_LEVEL_LOOKBACK_DAYS)),
-    },
-    // R7 — WINDOW-IGNORING, seed↔cron parity: each leg takes the cron's own bound (`r7LegLoopDeep`/`deepArmSince`), never `win`.
-    {
-      id: R7.id,
-      build: async (): Promise<Reading[]> => {
-        const leg = (id: (typeof R7_LEG_IDS)[number], series: string) =>
-          deps.fetchFred(series, r7LegLoopDeep(id) ? { fullHistory: true } : { since: deepArmSince(now) });
-        return bullSteepenerReadingSeries(R7, await leg("R1", "T10Y3M"), await leg("R3", "DGS2"), await leg("R2", "DGS10"));
-      },
-    },
-    // Price indicators — SMH+NVDA (semis), QQQ+QQQE (breadth), NVDA gate (CONTEXT).
-    { id: F4.id, build: async (win): Promise<Reading[]> => semisReadingSeries(F4, await price("SMH", win), await price("NVDA", win)) },
-    // `warmupDays` = the live deep depth: the shared 420 sits below `BREADTH_MIN_CLOSES`, so an incremental plan emits no ranked day.
-    { id: F5.id, warmupDays: BREADTH_LOOKBACK_DAYS, build: async (win): Promise<Reading[]> => breadthReadingSeries(F5, await price("QQQ", win), await price("QQQE", win)) },
-    // SPCONC SPY/RSP — same builder + symbols as the live scorer.
-    { id: SPCONC.id, warmupDays: BREADTH_LOOKBACK_DAYS, build: async (win): Promise<Reading[]> => breadthReadingSeries(SPCONC, await price("SPY", win), await price("RSP", win)) },
-    { id: NVDA.id, build: async (win): Promise<Reading[]> => nvdaGateReadingSeries(NVDA, await price("NVDA", win)) },
-    // F6 semis rel-strength + F8 memory-cycle — same builders + symbols as the daily scorers.
-    { id: F6.id, build: async (win): Promise<Reading[]> => relStrengthBreakReadingSeries(F6, await price("SMH", win), await price("SPY", win)) },
-    // KBE_RS bank-equity rel-strength — same builder + symbols as its PRICE_SCORERS row.
-    { id: KBE_RS.id, build: async (win): Promise<Reading[]> => relStrengthBreakReadingSeries(KBE_RS, await price("KBE", win), await price("SPY", win)) },
-    // INS_RS European-insurer rel-strength — same builder + deep symbols as its PRICE_SCORERS row (EXH5.DE ÷ EXSA.DE).
-    { id: INS_RS.id, build: async (win): Promise<Reading[]> => relStrengthBreakReadingSeries(INS_RS, await price("EXH5.DE", win), await price("EXSA.DE", win)) },
-    // EXSH_GATE EU-Fin 3-check re-entry gate — same builder + deep symbols as its PRICE_SCORERS row (EXSH.DE ÷ EXSA.DE).
-    { id: EXSH_GATE.id, build: async (win): Promise<Reading[]> => exshGateReadingSeries(EXSH_GATE, await price("EXSH.DE", win), await price("EXSA.DE", win)) },
-    // AT1 bank sub-credit proxy — same builder + deep symbols as its PRICE_SCORERS row (XAT1.DE ÷ EXHA.DE).
-    { id: AT1.id, build: async (win): Promise<Reading[]> => relStrengthBreakReadingSeries(AT1, await price("XAT1.DE", win), await price("EXHA.DE", win)) },
-    // MU_RS Micron rel-strength — same builder + deep symbols as its PRICE_SCORERS row (MU ÷ SMH).
-    { id: MU_RS.id, build: async (win): Promise<Reading[]> => relStrengthBreakReadingSeries(MU_RS, await price("MU", win), await price("SMH", win)) },
-    // JPT Japan trend — same builder + symbol as its PRICE_SCORERS row (1306.T).
-    { id: JPT.id, build: async (win): Promise<Reading[]> => globalTrendReadingSeries(JPT, await price("1306.T", win)) },
-    { id: F8.id, build: async (win): Promise<Reading[]> => memGateReadingSeries(F8, await price("MU", win)) },
-    // F13 HYG/LQD credit appetite — same builder + symbols as the live scoreCreditAppetite.
-    { id: F13.id, build: async (win): Promise<Reading[]> => creditAppetiteReadingSeries(F13, await price("HYG", win), await price("LQD", win)) },
-    // R6 MOVE — `moveReadingSeries`, never `indicatorReadingSeries`. Feeds `{ deep: true }` UNCONDITIONALLY:
-    // a `since` plan falls short of `moveLegBase()` and scores nothing.
-    {
-      id: R6.id,
-      build: async (): Promise<Reading[]> => moveReadingSeries(R6, await deps.fetchPrices("^MOVE", { deep: true })),
-    },
-    // CG copper/gold — the cron's `cgPoints`/`cgRows` over a deep fetch to `CG_LEVEL_ANCHOR`, which `baseFloor` keeps stored.
-    {
-      id: CG.id,
-      baseFloor: CG_LEVEL_ANCHOR,
-      build: async (): Promise<Reading[]> =>
-        cgRows(
-          CG,
-          cgPoints(
-            await deps.fetchPrices("HG=F", { deep: true, lookbackDays: cgLookbackDays(now) }),
-            await deps.fetchPrices("GC=F", { deep: true, lookbackDays: cgLookbackDays(now) }),
-          ),
-        ),
-    },
-    // VT VIX÷VIX3M — ids from `vix_term.ts`'s `VIX_SYMBOL`/`VIX3M_SYMBOL`, never literals; raw legs seed in `backfillBottom`.
-    {
-      id: VT.id,
-      build: async (win): Promise<Reading[]> =>
-        ratioSpreadReadingSeries(VT, VT_DESCRIPTOR, await fredObs(VT.id, VIX_SYMBOL, win), await fredObs(VT.id, VIX3M_SYMBOL, win)),
-    },
-    // VTP backwardation streak — `vixTermPersistenceReadingSeries`; warmup must exceed VT_STREAK_RED or a
-    // `since` plan truncates the running count.
-    {
-      id: VTP.id,
-      build: async (win): Promise<Reading[]> =>
-        vixTermPersistenceReadingSeries(VTP, await fredObs(VTP.id, VIX_SYMBOL, win), await fredObs(VTP.id, VIX3M_SYMBOL, win)),
-    },
-    // VXNT VXNCLS ÷ (VXVCLS × k) — same leg ids as VT plus VXNCLS; deeper warmup for the k window.
-    {
-      id: VXNT.id,
-      build: async (win): Promise<Reading[]> =>
-        vxnTermReadingSeries(
-          VXNT,
-          await fredObs(VXNT.id, VXNCLS.series, win, VXNT_WARMUP_DAYS),
-          await fredObs(VXNT.id, VIX_SYMBOL, win, VXNT_WARMUP_DAYS),
-          await fredObs(VXNT.id, VIX3M_SYMBOL, win, VXNT_WARMUP_DAYS),
-        ),
-    },
-    // ESTR (ECB overnight rate) — the SAME `derivedReadingSeries` the cron's `scoreDerived` folds; ⛔ never
-    // `indicatorReadingSeries` (`thresholds: {}` ⇒ GREEN forever). Untrimmed: the central trim caps it.
-    {
-      id: ESTR.id,
-      build: async (): Promise<Reading[]> =>
-        derivedReadingSeries(ESTR, await deps.fetchEcb("ESTR", { startPeriod: estrSince })),
-    },
-    // ECISS — same ecb.ts feed + indicatorReadingSeries as the cron.
-    {
-      id: ECISS.id,
-      build: async (): Promise<Reading[]> =>
-        indicatorReadingSeries(
-          ECISS,
-          trim(await deps.fetchEcb("ECISS", { startPeriod: ecissSince }), backfillCutoffFor(ECISS.id, cutoff, now)),
-          cutsFor(ECISS),
-        ),
-    },
-    // EURGBP — same ecb.ts feed + returnOrMaSpreadReadingSeries as the cron.
-    {
-      id: EURGBP.id,
-      build: async (): Promise<Reading[]> =>
-        returnOrMaSpreadReadingSeries(
-          EURGBP,
-          trim(await deps.fetchEcb("EURGBP", { startPeriod: eurgbpSince }), backfillCutoffFor(EURGBP.id, cutoff, now)),
-        ),
-    },
-    // CQS Baa−Aaa bridge — `creditBridgeReadingSeries` over BAA10Y + AAA10Y + EBP (unwindowed).
-    {
-      id: CQS.id,
-      build: async (win: Win): Promise<Reading[]> =>
-        creditBridgeReadingSeries(
-          CQS,
-          await fredObs(CQS.id, CQS.series, win),
-          await fredObs(CQS.id, "AAA10Y", win),
-          await deps.fetchEbp(),
-        ),
-    },
-    // ECY — FULL plan-independent feeds (history-anchored rank); the DFII10 second fetch is pinned at 2
-    // by backfill.jobs.test.ts.
-    {
-      id: ECY.id,
-      build: async () => ecyRows(ECY, await deps.fetchCape(), await deps.fetchFred("DFII10", { fullHistory: true })),
-    },
-    { id: CCC.id, build: fred(CCC) },
-    { id: VXNCLS.id, build: fred(VXNCLS) },
-    { id: T10Y3M_RAW.id, build: fred(T10Y3M_RAW) },
-    { id: VXSMH.id, build: fred(VXSMH) },
-    {
-      id: EURC.id,
-      build: async (): Promise<Reading[]> =>
-        ratioSpreadReadingSeries(
-          EURC,
-          EURC_DESCRIPTOR,
-          await deps.fetchEcb("SR_10Y", { startPeriod: euCurveSince }),
-          await deps.fetchEcb("SR_3M", { startPeriod: euCurveSince }),
-        ),
-    },
-    // EPATH (SR_1Y − ESTR, meaned) — the SAME ratioSpreadReadingSeries the cron folds (EURC template).
-    {
-      id: EPATH.id,
-      build: async (): Promise<Reading[]> =>
-        ratioSpreadReadingSeries(
-          EPATH,
-          EPATH_DESCRIPTOR,
-          await deps.fetchEcb("SR_1Y", { startPeriod: epathSince }),
-          await deps.fetchEcb("ESTR", { startPeriod: epathSince }),
-        ),
-    },
-    // BUND (Bund 10y−2y) — the live `curveReadingSeries` off the shared sovereign-quote pulls.
-    {
-      id: BUND.id,
-      build: async (): Promise<Reading[]> =>
-        curveReadingSeries(
-          BUND,
-          BUND_DESCRIPTOR,
-          // Slice at the FEED floor, never the shared `cutoff`; readings trim centrally.
-          await sovereign("DE10Y-DE", bundFeedFloor),
-          await sovereign("DE2Y-DE", bundFeedFloor),
-        ),
-    },
-    // BONOS (ES−DE 10y, bp) — off the shared sovereign-quote pulls.
-    {
-      id: BONOS.id,
-      build: async (): Promise<Reading[]> =>
-        bonosSpreadReadingSeries(BONOS, await sovereign("ES10Y-ES", bonosFeedSince), await sovereign("DE10Y-DE", bonosFeedSince)),
-    },
-    // FXH — worst-of-3 FX haven via `fxHavenReadingSeries`, same pairs as the live scoreFxHaven.
-    {
-      id: FXH.id,
-      build: async (win): Promise<Reading[]> =>
-        fxHavenReadingSeries(
-          FXH,
-          await price("EURUSD=X", win),
-          await price("CHF=X", win),
-          await price("JPY=X", win),
-        ),
-    },
-    // GT global trend (ACWI MA200 spread) — price-fed like F4/F5 via the memoized price() helper.
-    { id: GT.id, build: async (win): Promise<Reading[]> => globalTrendReadingSeries(GT, await price("ACWI", win)) },
-    // GB global breadth over GB_SYMBOLS; short-history legs self-drop.
-    {
-      id: GB.id,
-      build: async (win): Promise<Reading[]> => {
-        const bySymbol: Record<string, Observation[]> = {};
-        for (const s of GB_SYMBOLS) bySymbol[s] = await price(s, win);
-        return globalBreadthReadingSeries(GB, bySymbol);
-      },
-    },
-    // DISP — SPY/FEZ/EEM via `dispersionReadingSeries`, same symbols as the live scoreDispersion.
-    {
-      id: DISP.id,
-      build: async (win): Promise<Reading[]> =>
-        dispersionReadingSeries(DISP, await price("SPY", win), await price("FEZ", win), await price("EEM", win)),
-    },
-    // HCX — equal-weight basket of HCX_SYMBOLS ÷ SPY via `hcxPrice` (ignores `win`).
-    {
-      id: HCX.id,
-      build: async (): Promise<Reading[]> => {
-        const bySymbol: Record<string, Observation[]> = {};
-        for (const sym of HCX_SYMBOLS) bySymbol[sym] = await hcxPrice(sym);
-        return breadthReadingSeries(HCX, hcxBasketSeries(bySymbol), await hcxPrice("SPY"));
-      },
-    },
-    // FDX TSM/SMH — the live `ratioVsMaReadingSeries`.
-    {
-      id: FDX.id,
-      build: async (win): Promise<Reading[]> =>
-        ratioVsMaReadingSeries(FDX, await price("TSM", win), await price("SMH", win)),
-    },
-  ];
+  const ctx = createSpecContext(deps, cutoff, now, cutsFor, vintage);
+  return seatRoster(SPEC_FAMILIES.flatMap((family) => family(ctx)));
 }
 
 /** `--restate` roster: `specs()` ids ∪ detector legs — derived by import, never a hand list (the pin test
