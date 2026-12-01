@@ -5,13 +5,13 @@ import { VT_DESCRIPTOR, VXNT_DESCRIPTOR, VXNT_K_WINDOW } from "../../src/family-
 import { VT, VTP, VXNCLS, VXNT } from "../../src/registry-composite.js";
 import { ratioSpreadMinLen, ratioSpreadReadingSeries, vixTermPersistenceReadingSeries, vxnTermReadingSeries } from "../../src/scorers-composite.js";
 import { VIX3M_SYMBOL, VIX_SYMBOL } from "../../src/vix_term.js";
-import type { Spec, SpecContext } from "./spec-context.js";
+import { standardSpecs, type Spec, type SpecContext } from "./spec-context.js";
 
 /** VXNT warmup: the k window + the ratio scorer's floor, in calendar days (+30 margin) — derived, so a k-window retune moves it; SCORED_WARMUP_DAYS covers today's need by slack only, tied to neither. */
 export const VXNT_WARMUP_DAYS = Math.ceil(((VXNT_K_WINDOW + ratioSpreadMinLen(VXNT_DESCRIPTOR)) * 365) / 252) + 30;
 
 export function volSpecs({ fredObs }: SpecContext): Spec[] {
-  return [
+  return standardSpecs([
     // VT VIX÷VIX3M — ids from `vix_term.ts`'s `VIX_SYMBOL`/`VIX3M_SYMBOL`, never literals; raw legs seed in `backfillBottom`.
     {
       id: VT.id,
@@ -36,5 +36,5 @@ export function volSpecs({ fredObs }: SpecContext): Spec[] {
           await fredObs(VXNT.id, VIX3M_SYMBOL, win, VXNT_WARMUP_DAYS),
         ),
     },
-  ];
+  ]);
 }
