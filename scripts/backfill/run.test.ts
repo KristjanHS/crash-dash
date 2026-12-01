@@ -276,6 +276,13 @@ describe("--closes", () => {
 // --deepen re-fetches a frozen left edge (cause A). Unlike --restate it is NON-destructive
 // (insert-missing), so a bare flag is VALID (every spec) and it is NEVER gated against prod. Only
 // `indicators` drives backfillAll, so it alone supports it — every other job must reject the flag.
+describe("--strict-sources", () => {
+  it("sets strictSources; default false", () => {
+    expect(parse(["indicators", "--strict-sources"]).strictSources).toBe(true);
+    expect(parse(["indicators"]).strictSources).toBe(false);
+  });
+});
+
 describe("--deepen", () => {
   it("bare ⇒ 'all'; =<ids> ⇒ the list; =<empty> ⇒ 'all'; default undefined", () => {
     expect(parse(["indicators", "--deepen"]).deepen).toBe("all");
@@ -318,8 +325,8 @@ describe("main", () => {
     expect(await run(["dbreak", "--restate=DB_XLK"], makeStore)).toBe(0);
     expect(await run(["dbreak"], makeStore)).toBe(0);
     expect(seen.dbreak).toEqual([
-      { restate: ["DB_XLK"], reshadowAll: [], closes: undefined, dryRun: false },
-      { restate: [], reshadowAll: [], closes: undefined, dryRun: false },
+      { restate: ["DB_XLK"], reshadowAll: [], closes: undefined, dryRun: false, strictSources: false },
+      { restate: [], reshadowAll: [], closes: undefined, dryRun: false, strictSources: false },
     ]);
   });
 
@@ -328,8 +335,8 @@ describe("main", () => {
     expect(await run(["legs", "--reshadow-all=LEGP_us_large"], makeStore)).toBe(0);
     expect(await run(["legs"], makeStore)).toBe(0);
     expect(seen.legs).toEqual([
-      { restate: [], reshadowAll: ["LEGP_us_large"], closes: undefined, dryRun: false },
-      { restate: [], reshadowAll: [], closes: undefined, dryRun: false },
+      { restate: [], reshadowAll: ["LEGP_us_large"], closes: undefined, dryRun: false, strictSources: false },
+      { restate: [], reshadowAll: [], closes: undefined, dryRun: false, strictSources: false },
     ]);
   });
 
@@ -340,9 +347,15 @@ describe("main", () => {
     expect(await run(["legpillars", "--closes=400", "--dry-run"], makeStore)).toBe(0);
     expect(await run(["legpillars"], makeStore)).toBe(0);
     expect(seen.legpillars).toEqual([
-      { restate: [], reshadowAll: [], closes: 400, dryRun: true },
-      { restate: [], reshadowAll: [], closes: undefined, dryRun: false },
+      { restate: [], reshadowAll: [], closes: 400, dryRun: true, strictSources: false },
+      { restate: [], reshadowAll: [], closes: undefined, dryRun: false, strictSources: false },
     ]);
+  });
+
+  it("threads --strict-sources through to the job", async () => {
+    seen.indicators.length = 0;
+    expect(await run(["indicators", "--strict-sources"], makeStore)).toBe(0);
+    expect(seen.indicators.map((o) => o?.strictSources)).toEqual([true]);
   });
 
   it("threads --deepen through to the job (the flag is inert if the runner drops it)", async () => {
@@ -350,8 +363,8 @@ describe("main", () => {
     expect(await run(["indicators", "--deepen=CG"], makeStore)).toBe(0);
     expect(await run(["indicators"], makeStore)).toBe(0);
     expect(seen.indicators).toEqual([
-      { restate: [], reshadowAll: [], closes: undefined, dryRun: false, deepen: ["CG"] },
-      { restate: [], reshadowAll: [], closes: undefined, dryRun: false, deepen: undefined },
+      { restate: [], reshadowAll: [], closes: undefined, dryRun: false, strictSources: false, deepen: ["CG"] },
+      { restate: [], reshadowAll: [], closes: undefined, dryRun: false, strictSources: false, deepen: undefined },
     ]);
   });
 

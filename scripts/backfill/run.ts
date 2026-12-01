@@ -39,6 +39,8 @@ export interface ParsedArgs {
   // `--deepen[=<id,…>]`: force a `full` fetch to re-deepen a frozen left edge. `"all"` ⇒ bare (every spec); `string[]` ⇒
   // named ids, which also narrow the pass to deepen ∪ restate. Insert-missing ⇒ NOT gated; only `supportsDeepen` jobs accept it.
   deepen?: readonly string[] | "all";
+  /** `--strict-sources`: an id with no free source fails its pass instead of being skipped. */
+  strictSources: boolean;
   /**
    * EFFECTIVE strict-primary-feed state, not a raw flag mirror: `--require-primary-feed` sets it, and
    * `--confirm-destructive` IMPLIES it (ruled `[USER]` 2026-08-02) unless `--allow-fallback-feed` opts
@@ -138,6 +140,7 @@ export function parseArgs(argv: string[], registry: BackfillJob[] = REGISTRY): P
   // reached yet would make the reported value depend on flag ORDER on the command line.
   const confirmDestructive = argv.includes("--confirm-destructive");
   const allowFallbackFeed = argv.includes("--allow-fallback-feed");
+  const strictSources = argv.includes("--strict-sources");
   // The implication (ruled `[USER]` 2026-08-02): every destructive path is a history REWRITE, where a
   // silent non-primary fallback bakes a second feed's numbers into the series permanently and still
   // reports success. So `--confirm-destructive` arms strict-primary by default; `--allow-fallback-feed`
@@ -160,14 +163,15 @@ export function parseArgs(argv: string[], registry: BackfillJob[] = REGISTRY): P
     // exists to eliminate. Explicit here, IMPLIED by --confirm-destructive (see the pre-loop note).
     // Nothing on the cron path arms it, so the cron keeps its lenient degrade behavior.
     else if (a === "--require-primary-feed") requirePrimaryFeed = true;
+    else if (a === "--strict-sources") continue;
     // A bare `--restate` / `--restate=` names nothing to rebuild; accepting it would run a normal
     // pass and report success, which is the failure this op cannot afford (see backfill.ts ⚠).
     else if (a === "--restate" || a === "--restate=")
-      return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, closes, error: "--restate needs ids: --restate=DB_XLK (comma-separated)" };
+      return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, strictSources, closes, error: "--restate needs ids: --restate=DB_XLK (comma-separated)" };
     else if (a.startsWith("--restate=")) restate = a.slice("--restate=".length).split(",").filter(Boolean);
     // Same guard for `--reshadow-all` — a bare/empty flag names nothing to re-seed.
     else if (a === "--reshadow-all" || a === "--reshadow-all=")
-      return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, closes, error: "--reshadow-all needs ids: --reshadow-all=LEGP_us_large (comma-separated)" };
+      return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, strictSources, closes, error: "--reshadow-all needs ids: --reshadow-all=LEGP_us_large (comma-separated)" };
     else if (a.startsWith("--reshadow-all=")) reshadowAll = a.slice("--reshadow-all=".length).split(",").filter(Boolean);
     // `--deepen` (bare) ⇒ every spec; `--deepen=<ids>` ⇒ those ids. Unlike `--restate`, a bare flag
     // is VALID (it deepens the whole pass) and it is never gated — head-repair only ADDS older dates.
@@ -186,15 +190,15 @@ export function parseArgs(argv: string[], registry: BackfillJob[] = REGISTRY): P
       // and `0x10` (→16), neither of which is "a positive integer" as the error message promises —
       // and both of which would silently size a window nobody typed.
       if (!/^\d+$/.test(raw) || !Number.isInteger(n) || n < 1) {
-        return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, closes,
+        return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, strictSources, closes,
           error: `--closes needs a positive integer: --closes=900 (got: ${raw === "" ? "(nothing)" : raw})` };
       }
       closes = n;
     }
-    else if (a.startsWith("--")) return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, closes, error: `unknown flag: ${a}` };
+    else if (a.startsWith("--")) return { jobs: null, all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, strictSources, closes, error: `unknown flag: ${a}` };
     else positionals.push(a);
   }
-  const base = { all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, closes, deepen };
+  const base = { all, env, dryRun, confirmDestructive, restate, reshadowAll, requirePrimaryFeed, allowFallbackFeed, closes, deepen, strictSources };
   // The two flags state opposite intents. Silently letting one win would leave the operator believing
   // the other held — the same "reports success under a flag that did not apply" failure the bare
   // `--restate` guard exists for. Checked AFTER the loop so flag order cannot change the outcome.
@@ -293,6 +297,7 @@ function printList(registry: BackfillJob[], io: RunIo): void {
   );
   const windowed = registry.filter((j) => j.supportsCloses).map((j) => j.name);
   io.log(`  --closes=<n> sizes the replay window in stored closes (${windowed.join("/")} only).`);
+  io.log("  --strict-sources fails an id that has no free source instead of skipping it.");
   const deepenable = registry.filter((j) => j.supportsDeepen).map((j) => j.name);
   io.log(
     `  --deepen[=<id,…>] re-fetches full history to re-deepen a frozen left edge after a window change` +
@@ -352,6 +357,7 @@ export async function main(
         closes: parsed.closes,
         dryRun: parsed.dryRun,
         deepen: parsed.deepen,
+        strictSources: parsed.strictSources,
       });
       io.log(`[backfill] ${tag} (${parsed.env}): ${summary}`);
       // Rung-4 self-prune: a pass (backfill-slow especially) re-inserts history under

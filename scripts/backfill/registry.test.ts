@@ -11,7 +11,7 @@ import { livePasses, makeRegistry, seededIds, type BackfillPasses } from "./regi
 
 const indicatorsPass = {
   result: { total: 0, seeded: { F1: 0, F2: 0, F3: 0 } as Record<string, number>, failures: [] as { id: string; error: string }[] },
-  lastOpts: undefined as { only?: readonly string[] } | undefined,
+  lastOpts: undefined as { only?: readonly string[]; strictSources?: boolean } | undefined,
   dbreakLastOpts: undefined as { only?: readonly string[] } | undefined,
 };
 
@@ -106,6 +106,11 @@ describe("prune scope", () => {
   // ship.sh's auto-restate (2026-09-24): the prod re-score of the drifted spread ids ran every spec and died on a price-feed
   // cap over 14 price ids the restate never touched — after the named spreads were already re-written and
   // before the `--stamp`, so the release aborted and the next ship would re-restate the same drift.
+  it("`--strict-sources` reaches the `indicators` pass", async () => {
+    await findJob("indicators")!.run(new InMemoryStore(), { strictSources: true });
+    expect(indicatorsPass.lastOpts?.strictSources).toBe(true);
+  });
+
   it("`--restate=<ids>` alone narrows the `indicators` pass to those ids; a plain pass stays full", async () => {
     await findJob("indicators")!.run(new InMemoryStore(), { restate: ["BUND", "BONOS"] });
     expect(indicatorsPass.lastOpts?.only).toEqual(["BUND", "BONOS"]);

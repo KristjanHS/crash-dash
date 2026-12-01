@@ -49,6 +49,8 @@ export interface JobOpts {
   /** `--deepen[=<id,…>]`: force `full` for these ids (or every spec when `"all"`) to re-deepen a frozen left edge;
    *  named ids also narrow the pass to deepen ∪ restate. Only `supportsDeepen` jobs accept it (runner rejects the rest). */
   deepen?: readonly string[] | "all";
+  /** `--strict-sources`: an id with no free source fails its pass instead of being skipped. */
+  strictSources?: boolean;
 }
 
 export interface BackfillJob {
@@ -120,7 +122,7 @@ export function makeRegistry(passes: BackfillPasses = livePasses): BackfillJob[]
           deepenIds !== undefined ? [...deepenIds, ...restateIds]
           : opts?.deepen === undefined && restateIds.length > 0 ? [...restateIds]
           : undefined;
-        const { total, seeded, failures } = await passes.backfillAll(store, passes.liveDeps, { restate: opts?.restate, deepen: opts?.deepen, only });
+        const { total, seeded, failures } = await passes.backfillAll(store, passes.liveDeps, { restate: opts?.restate, deepen: opts?.deepen, only, strictSources: opts?.strictSources });
         const failed = failures.map((f) => f.id);
         const suffix = failed.length > 0 ? `; ${failed.length} FAILED: ${failed.join(", ")}` : "";
         return {
@@ -155,7 +157,7 @@ export function makeRegistry(passes: BackfillPasses = livePasses): BackfillJob[]
       description: "VIX-bottom legs (VIXCLS/VXVCLS) raw stored series (insert-missing).",
       supportsReshadowAll: true,
       async run(store, opts) {
-        const { inserted, perLeg } = await passes.backfillBottom(store, passes.liveBottomDeps, { reshadowAll: opts?.reshadowAll });
+        const { inserted, perLeg } = await passes.backfillBottom(store, passes.liveBottomDeps, { reshadowAll: opts?.reshadowAll, strictSources: opts?.strictSources });
         const detail = Object.entries(perLeg)
           .map(([id, n]) => `${id}:${n}`)
           .join(", ");
@@ -232,7 +234,7 @@ export function makeRegistry(passes: BackfillPasses = livePasses): BackfillJob[]
       description: "Read-handler input series (R7/ECY/credit-bridge legs + replay companions) raw stored series, full depth (insert-missing).",
       supportsReshadowAll: true,
       async run(store, opts) {
-        const { inserted, perLeg } = await passes.backfillInputSeries(store, passes.liveInputSeriesDeps, { reshadowAll: opts?.reshadowAll });
+        const { inserted, perLeg } = await passes.backfillInputSeries(store, passes.liveInputSeriesDeps, { reshadowAll: opts?.reshadowAll, strictSources: opts?.strictSources });
         const detail = Object.entries(perLeg)
           .map(([id, n]) => `${id}:${n}`)
           .join(", ");
