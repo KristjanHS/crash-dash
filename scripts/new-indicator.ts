@@ -298,7 +298,7 @@ Still yours (docs/reference.md §[indicator]):
   return `${wrote}
   [ ] public/indicator-desc.js — INDICATOR_DESC["${id}"] = {tip, means, drives, derivation}
       (else indicator-desc.test.js reds)
-  [ ] scripts/backfill.ts specs() — {id, build} reusing the SAME *ReadingSeries builder as the live
+  [ ] scripts/backfill/specs-*.ts (its family) — {id, build} reusing the SAME *ReadingSeries builder as the live
       scorer; bump the hermetic count + id list in scripts/backfill.jobs.test.ts
   [ ] bespoke scorer? add scoreX + xReadingSeries in scorers-price.ts / scorers-composite.ts, cuts on a
       family descriptor (never module-level: src/locality-lint.test.ts enforces)
