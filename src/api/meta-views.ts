@@ -39,7 +39,8 @@ import { legCloseId } from "../scoreboard.js";
 import { ACCEL_AMBER_PCTILE, ACCEL_RED_PCTILE, VIX_LOW_PCTILE, NEAR_HIGH_FRAC } from "../slow.js";
 import { VT_AMBER_RATIO, VT_RED_RATIO } from "../family-descriptor-rows.js";
 import type { FamilyMeta, DangerModel } from "./types.js";
-import { CACHE_STATIC, parseLimit, serveRedactable, VINTAGE_HEADERS } from "./http.js";
+import { CACHE_STATIC, parseLimit, VINTAGE_HEADERS } from "./http.js";
+import { serveRedactable } from "./read-route.js";
 import { cronBearerOk } from "../config.js";
 
 /**

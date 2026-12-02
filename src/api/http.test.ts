@@ -1,8 +1,11 @@
 /**
- * Unit pins for the shared read-API header policies (src/api/http.ts). The handler suites
+ * Unit pins for the shared read-API header policies (src/api/http.ts) and the response rule (src/api/read-route.ts). The handler suites
  * prove where each policy is SERVED; this file pins what each policy SAYS, so a retune of
  * one constant cannot silently change the negotiated edge behaviour of every consumer.
  */
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -11,8 +14,8 @@ import {
   VINTAGE_TAG,
   parseLimit,
   rejectUnknownParams,
-  serveRedactable,
 } from "./http.js";
+import { readCall, serveRedactable } from "./read-route.js";
 
 describe("serveRedactable — redact(raw) to every request, on the handler's headers", () => {
   type Body = { level: number | null };
@@ -80,5 +83,57 @@ describe("parseLimit (`?limit=` parse + clamp shared by /series and /meta)", () 
     expect(r.status).toBe(400);
     expect(r.headers.get("Cache-Control")).toBeNull(); // a bad request must not mint an edge copy
     expect(((await r.json()) as { error: string }).error).toBe(`limit must be an integer in 1..${opts.max}`);
+  });
+});
+
+describe("readCall — the query check, then the call's params and response rule", () => {
+  test("a param outside the allowed set is the 400 (`auth` included: no param is implicitly known)", () => {
+    for (const qs of ["cb=1", "auth=1"]) {
+      const res = readCall(new Request(`https://x/api/status?${qs}`), []);
+      expect(res instanceof Response && res.status, qs).toBe(400);
+    }
+  });
+
+  test("an allowed query opens the call: its params, and `serve` answers redact(raw)", async () => {
+    const call = readCall(new Request("https://x/api/lab?hist=20"), ["hist"]);
+    if (call instanceof Response) throw new Error("expected an open call");
+    expect(call.params?.get("hist")).toBe("20");
+    expect(await (await call.serve({ level: 7 }, () => ({ level: null }))).json()).toEqual({ level: null });
+    const direct = readCall(undefined, []);
+    expect(direct instanceof Response ? "400" : direct.params).toBeNull();
+  });
+});
+
+// Static scan: every read handler with redactable fields serves through the response rule (`serveRedactable`,
+// directly or as the call's `.serve(`), and no live handler reads a request credential, so every request is
+// served the same body. The roster is explicit: a new redactable handler appends one entry.
+describe("every redactable read serves through the response rule, credential-blind (static scan)", () => {
+  const ROSTER = ["api/exposure.ts", "api/indicators.ts", "api/lab.ts", "api/replay.ts", "api/series.ts", "api/status.ts", "src/api/meta-views.ts"];
+  const REPO = fileURLToPath(new URL("../..", import.meta.url));
+  /** Code text with block comments and `//`-opened lines removed (prose naming a symbol never counts). */
+  const codeOf = (rel: string): string =>
+    readFileSync(join(REPO, rel), "utf8")
+      .split("\n")
+      .filter((l) => !l.trimStart().startsWith("//")) // first: a `//` line naming `api/*` must not open a block
+      .join("\n")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+  const liveTs = (dir: string): string[] =>
+    (readdirSync(join(REPO, dir), { recursive: true }) as string[])
+      .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.includes("test-helpers"))
+      .map((f) => `${dir}/${f}`);
+  // `src/api/read-route.ts` defines the rule — its own definitions are not handler calls.
+  const live = [...liveTs("api"), ...liveTs("src/api"), ...liveTs("src/api-routes")].filter((f) => f !== "src/api/read-route.ts");
+  const calling = (re: RegExp): string[] => live.filter((f) => re.test(codeOf(f)));
+
+  test("the roster is exactly the live files serving through the response rule", () => {
+    expect(live, "a broken walker must not pass empty").toEqual(expect.arrayContaining(ROSTER));
+    expect(live.some((f) => f.startsWith("src/api-routes/")), "the handler-logic dir is walked").toBe(true);
+    expect(calling(/\bserveRedactable\(|\.serve\(/).sort()).toEqual([...ROSTER].sort());
+  });
+
+  // `authorization` is the bearer header; `"auth"` the old cache-key param. Both absent from live handler code
+  // (comments excluded) ⇒ no request header or param can change what a read serves.
+  test("no live handler file reads the authorization header or an `auth` param", () => {
+    expect(calling(/\bauthorization\b|["']auth["']/)).toEqual([]);
   });
 });

@@ -4,7 +4,7 @@
  * CONSUMES the persisted confirmed `.state` — never re-scores at read time (see api/status.ts).
  */
 
-import { getStore, PRUNE_DEGRADE_SCOPE, type ReadStore } from "../src/store.js";
+import { PRUNE_DEGRADE_SCOPE, type ReadStore } from "../src/store.js";
 // `walkForward` via `await import()`, not static: both call sites sit inside `if (walk > 0)`, so
 // the `?walk=N`-less common path never loads `src/run-core.ts`'s heavy transitive chain.
 import type { WalkForwardResult } from "../src/run-core.js";
@@ -16,7 +16,8 @@ import { computeFamilyPanel, computeFamilyPanelFromStates, US_FAMILIES, GLOBAL_F
 import { hydrateOrComputeT1Dial, techConfirmerBreadth, techConfirmerFromPanel, LEG_WEIGHTED_IDS, NO_ARM_FAMILIES } from "../src/t1dial.js";
 import { computeField, trendConfirming, PILLAR_MEMBER_IDS, type MemberFreshness, type MemberHistoryEntry } from "../src/danger-engine.js";
 import { buildMemberState } from "../src/danger-member-state.js";
-import { DEGRADED_HEADERS, rejectUnknownParams, serveRedactable, VINTAGE_HEADERS } from "../src/api/http.js";
+import { DEGRADED_HEADERS, VINTAGE_HEADERS } from "../src/api/http.js";
+import { readCall, readEntry, type ReadCall, type RedactableOpts } from "../src/api/read-route.js";
 import { assembleDial, fetchCissHistory, selectMemberStateMap, DIAL_FAMILIES } from "../src/dial-assembly.js";
 import { buildLabBand, coverageArmed } from "../src/alert-band.js";
 import { FACTOR_OF } from "../src/registry.js";
@@ -39,7 +40,6 @@ import { resolveServedPanels } from "../src/lab-served-members.js";
 import { computeLegAttribution } from "../src/lab-attribution.js";
 import { r4View, fallShapeView, withFallShapeChips, withholdField, withholdBandMemberValue, withholdGrowthRs, withholdR5Stats, R4_HY_OAS_FIELD_LABEL, R4_HY_OAS_MEMBER_ID, FALL_VELOCITY_FIELD_LABEL, resolveVixPersistenceView, resolveR1View, resolveR5View, loadLegGrowth, resolveY1View } from "../src/lab-overlays.js";
 import { isoDay } from "../src/dates.js";
-import { readEnv } from "../src/config.js";
 // Re-exported so api/lab.*.test.ts and public/prose-names.test.ts keep importing them from here.
 export { legHistoryLimitFor } from "../src/lab-assembly.js";
 export { ewPctCell } from "../src/lab-served-field.js";
@@ -55,8 +55,8 @@ function prefetch<T>(p: Promise<T>): Promise<T> {
   return p;
 }
 
-/** `handle`'s injectable seams; each default is the production one `GET` runs with. */
-export interface LabSeams {
+/** `handle`'s injectable seams, over the response rule's own (forwarded whole); each default is the production one `GET` runs with. */
+export interface LabSeams extends RedactableOpts {
   /** The committed HY-OAS vintage the `?replay=` stitch reads (default `loadHyOasVintage`: fail-loud on a corrupt file, `undefined` when absent). */
   vintage?: () => Observation[] | undefined;
   /** The request clock, read once: `?s=` asOf fallback + r4 prior, `?replay=` validation + read window,
@@ -67,10 +67,7 @@ export interface LabSeams {
 }
 
 // `request?` OPTIONAL: callers (tests, scripts/*-probe) call GET() with no arg, so a required param fails tsc (TS2554).
-export async function GET(request?: Request): Promise<Response> {
-  const env = readEnv();
-  return handle(() => getStore("ro", env), request);
-}
+export const GET = readEntry((storeOf, request) => handle(storeOf, request));
 
 /** The `?replay=` body. */
 type LabReplayBody = { mode: "replay"; start: string; end: string } & ReplayResult;
@@ -109,7 +106,7 @@ function redactLab<B extends LabBody>(raw: B): B {
 type Built = { body: LabBody; publicHeaders: Readonly<Record<string, string>> };
 
 /** `parseLabParams`'s parsed modes: the request URL, `?walk`, live `?hist` and a valid `?s=` scenario. */
-type LabParams = { url: URL | undefined; walk: number; hist: number; parsedScenario: Exclude<ReturnType<typeof parseScenario>, { error: string }> | undefined };
+type LabParams = { serve: ReadCall["serve"]; url: URL | undefined; walk: number; hist: number; parsedScenario: Exclude<ReturnType<typeof parseScenario>, { error: string }> | undefined };
 
 /** What `handle` hands its `?s=` branch: the hoisted store (or why it failed) and the AWAITED stamp. */
 interface ScenarioCtx {
@@ -433,14 +430,14 @@ async function replayBody(
 export async function handle(storeOf: () => ReadStore, request: Request | undefined, opts: LabSeams = {}): Promise<Response> {
   const params = parseLabParams(request);
   if (params instanceof Response) return params;
-  // Every mode serves through `serveRedactable`; the body's own policy (a store degrade) is read once it settles.
+  // Every mode serves through the call's response rule; the body's own policy (a store degrade) is read once it settles.
   let publicHeaders: Readonly<Record<string, string>> = VINTAGE_HEADERS;
   const bodyP = labBody(storeOf, params.url, params, opts).then((built) => {
     if (built instanceof Response) return built;
     publicHeaders = built.publicHeaders;
     return built.body;
   });
-  return serveRedactable(bodyP, redactLab, { publicHeaders: () => publicHeaders });
+  return params.serve(bodyP, redactLab, { ...opts, publicHeaders: () => publicHeaders });
 }
 
 /** The FULL body (withheld fields in place) past the same param 400s — never served. Exported so a suite asserting
@@ -454,11 +451,9 @@ export async function labFullBody(storeOf: () => ReadStore, request: Request | u
 
 /** `handle`'s param 400s (all of them, above any store read) — or the parsed modes `labBody` builds from. */
 function parseLabParams(request: Request | undefined): LabParams | Response {
+  const call = readCall(request, ["walk", "s", "replay", "hist"]);
+  if (call instanceof Response) return call;
   const url = request?.url ? new URL(request.url) : undefined;
-  if (url) {
-    const unknown = rejectUnknownParams(url.searchParams, ["walk", "s", "replay", "hist"]);
-    if (unknown) return unknown;
-  }
   // `?walk=N` composes with `?s=`, not `?replay`. 0/absent ⇒ every path below is byte-untouched.
   const parsedWalk = parseWalk(url?.searchParams.get("walk"));
   // Reject ABOVE the store read: an over-cap walk costs a 400, not a read.
@@ -479,7 +474,7 @@ function parseLabParams(request: Request | undefined): LabParams | Response {
   if (parsedScenario && "error" in parsedScenario) {
     return Response.json({ error: parsedScenario.error }, { status: 400 });
   }
-  return { url, walk, hist, parsedScenario };
+  return { serve: call.serve, url, walk, hist, parsedScenario };
 }
 
 /** `handle` past its param 400s: the mode's RAW body (withheld fields included) and its response headers. */

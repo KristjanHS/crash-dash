@@ -20,7 +20,7 @@ import { derivedFiresHighward } from "../src/scorers-core.js";
 import { buildFamilyChart, type CapeCardCuts } from "../src/chart-rail.js";
 import { CHART_PARAMS_OF, DETAIL_WINDOW_DAYS } from "../src/family-descriptor-rows.js";
 import { expandingPercentile } from "../src/percentile.js";
-import { getStore, type SeriesPoint, type ReadStore } from "../src/store.js";
+import { type getStore, type SeriesPoint, type ReadStore } from "../src/store.js";
 import type {
   BpsSensitivity,
   BpsSensitivityPoint,
@@ -31,11 +31,10 @@ import type {
 // bps sensitivity report — imported, never re-typed, so the wire cannot drift from the
 // published vintage. Static JSON import (the config.json / threshold-config.json pattern).
 import F1_CUTS from "../scripts/backtest/f1_cuts.json" with { type: "json" };
-import { rejectUnknownParams, serveRedactable } from "../src/api/http.js";
+import { readCall, readEntry, type RedactableOpts } from "../src/api/read-route.js";
 import { isLicensedId, isLicensedSource } from "../src/licensed.js";
 import { computeCapeValuation, type CapeObs } from "../src/valuation.js";
 import { isoDay } from "../src/dates.js";
-import { readEnv } from "../src/config.js";
 
 // F7/CAPE display bands (2026-08-11 `[USER]`; replaced the 30y-mean line): the current expanding-
 // percentile quantiles of CAPE's own stored monthly history, one per `valueFrom:"capePct"` entry
@@ -78,15 +77,11 @@ async function capeBandLevels(store: ReturnType<typeof getStore>, warn: (...args
   return cuts;
 }
 
-/** The Vercel entry point: request-only, so a platform-passed 2nd argument can never be
- *  mistaken for a store. Store use goes through `handle`'s thunk (rung 8a). */
-export async function GET(request?: Request): Promise<Response> {
-  const env = readEnv();
-  return handle(() => getStore("ro", env), request);
-}
+/** The Vercel entry point (`readEntry`: request-only). Store use goes through `handle`'s thunk (rung 8a). */
+export const GET = readEntry((storeOf, request) => handle(storeOf, request));
 
-/** `handle`'s seam: `warn` = the degrade-log sink. */
-type IndicatorsSeams = { warn?: (...args: unknown[]) => void };
+/** `handle`'s seams: `warn` = the degrade-log sink, over the response rule's own (forwarded whole). */
+type IndicatorsSeams = RedactableOpts & { warn?: (...args: unknown[]) => void };
 
 /** The ids whose chart draws `valueFrom:"capePct"` bands — cut values read off the id's OWN stored history. */
 const CAPE_PCT_IDS: ReadonlySet<string> = new Set(
@@ -112,12 +107,9 @@ function redactIndicators(raw: IndicatorMeta[]): IndicatorMeta[] {
 // The injectable seam (rung 8a): tests pass `() => new InMemoryStore()`. A THUNK, not a Store,
 // resolved AFTER the param check — an unknown-param 400 never touches Supabase env.
 export async function handle(storeOf: () => ReadStore, request?: Request, opts: IndicatorsSeams = {}): Promise<Response> {
-  if (request?.url) {
-    const params = new URL(request.url).searchParams;
-    const unknown = rejectUnknownParams(params, []);
-    if (unknown) return unknown;
-  }
-  return serveRedactable(indicatorsBody(storeOf, opts.warn ?? console.warn), redactIndicators);
+  const call = readCall(request, []);
+  if (call instanceof Response) return call;
+  return call.serve(indicatorsBody(storeOf, opts.warn ?? console.warn), redactIndicators, opts);
 }
 
 /** The FULL `/indicators` body (every history-read cut in place). Exported so a suite asserting on the redactable
