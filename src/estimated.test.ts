@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { ANCHOR_ROSTER, dropUnanchoredEstimates, estimateAnchored, estimateDatesOf, gateUnanchoredReadings, notifyObservationOn, isObservation, keptRows, mergeHeadEstimates, pickRecent, stampEstimated, stampEstimateSourced, sweepRosterEstimates, sweepSupersededEstimates, notifyHeadEstimates, unanchoredEstimateDates, withEstimateHeads, withoutEstimateSourced } from "./estimated.js";
 import { prevSession } from "./source-holidays.js";
 import { legCloseId, SB_STRAT_ID } from "./scoreboard.js";
-import { INDICATORS } from "./registry-fred.js";
+import { CCC, INDICATORS } from "./registry-fred.js";
 import { G1 } from "./registry-geo.js";
 import type { Indicator, Reading } from "./domain-types.js";
 import { InMemoryStore } from "./store-memory.js";
@@ -373,5 +373,12 @@ describe("estimate-sourced rows: flagged obs → `estimated` EOD rows", () => {
     const out = withoutEstimateSourced(new Map([["BONOS", series], ["BUND", series]]), new Map([["BONOS", new Set(["2026-01-30", "2026-02-02"])]]));
     expect(out.get("BONOS")!.map((r) => r.date)).toEqual(["2026-01-29", "2026-02-02"]);
     expect(out.get("BUND")).toBe(series);
+  });
+});
+
+describe("HY OAS estimators", () => {
+  test("F1 and CCC carry no estimator — their rows stay on FRED prints", () => {
+    const rows = [INDICATORS.find((i) => i.id === "F1")!, CCC];
+    expect(rows.map((r) => [r.id, r.estimator])).toEqual([["F1", undefined], ["CCC", undefined]]);
   });
 });
