@@ -22,9 +22,9 @@ const shape = (v: unknown) => (v === null ? "null" : Array.isArray(v) ? "array" 
 const hasNumber = (v: unknown): boolean => typeof v === "number" || (!!v && typeof v === "object" && Object.values(v).some(hasNumber));
 
 /** A number rose, appeared, or stopped being a number (a dropped key too, unless `dropOk(path)`: absence is the
- *  tighter default there); an array gained an element; string/boolean leaves are text. */
-function jsonLoosens(before: unknown, after: unknown, dropOk: (path: string[]) => boolean, path: string[] = []): boolean {
-  if (after === undefined) return !dropOk(path) && hasNumber(before);
+ *  tighter default there); a key `dropBad(path)` names was dropped; an array gained an element; string/boolean leaves are text. */
+function jsonLoosens(before: unknown, after: unknown, dropOk: (path: string[]) => boolean, dropBad: (path: string[]) => boolean, path: string[] = []): boolean {
+  if (after === undefined) return dropBad(path) || (!dropOk(path) && hasNumber(before));
   if (typeof after === "number") return typeof before !== "number" || after > before;
   if (shape(before) !== shape(after) && hasNumber(before)) return true;
   if (Array.isArray(after)) {
@@ -34,7 +34,7 @@ function jsonLoosens(before: unknown, after: unknown, dropOk: (path: string[]) =
   }
   if (after && typeof after === "object") {
     const [b, a] = [shape(before) === "object" ? (before as Record<string, unknown>) : {}, after as Record<string, unknown>];
-    return [...new Set([...Object.keys(b), ...Object.keys(a)])].some((k) => jsonLoosens(b[k], a[k], dropOk, [...path, k]));
+    return [...new Set([...Object.keys(b), ...Object.keys(a)])].some((k) => jsonLoosens(b[k], a[k], dropOk, dropBad, [...path, k]));
   }
   return false;
 }
@@ -43,6 +43,8 @@ const DROP_OK: Record<string, (path: string[]) => boolean> = {
   "eslint-suppressions.json": () => true,
   "scripts/size-ceilings.json": (p) => p.length === 2 && p[0] === "ceilings",
 };
+/** A `roster`/`prod` module key replaces the same key of an earlier file of its directory: dropping it restores those rows. */
+const REPLACING = (p: string[]) => p.length <= 2 && (p[0] === "roster" || p[0] === "prod");
 
 /** End index (exclusive) of the string literal opening at `i`. */
 function skipString(src: string, i: number): number {
@@ -118,7 +120,8 @@ export function loosening(path: string, head: string | null, after: string | nul
   if (after === null) return `deletes the ${kind}`;
   if (kind === "baseline") {
     try {
-      return jsonLoosens(JSON.parse(before), JSON.parse(after), DROP_OK[path] ?? (() => false)) ? "an entry was added or a number rose" : undefined;
+      const dropBad = BASELINE_DIRS.test(path) ? REPLACING : () => false;
+      return jsonLoosens(JSON.parse(before), JSON.parse(after), DROP_OK[path] ?? (() => false), dropBad) ? "an entry was added, a number rose or a replacing key was dropped" : undefined;
     } catch {
       return "no longer parses as JSON";
     }

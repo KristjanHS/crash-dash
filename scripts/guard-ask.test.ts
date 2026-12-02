@@ -27,7 +27,7 @@ const ASK_PATHS = [".claude/hooks/guard-ask.sh", ".claude/settings.json", ".clau
   "scripts/size-ratchet.test.ts", "scripts/unused-exports.test.ts", "scripts/guard-loosen.ts", `${homedir()}/.claude/settings.json`];
 // The baselines, rosters and snapshots are scored at commit (scripts/guard-loosen.ts); paths outside the repo are not its gates.
 const ALLOW_PATHS = ["src/goldens/dispatch.ts", "scripts/capture-core9-baseline.snapshot.json", "src/silent-failure-roster.test.ts", "src/danger-engine.stand-ins.test.ts", "eslint-suppressions.json",
-  "scripts/size-ceilings.json", "scripts/knip-allowlist/00-main.json", "src/run.ts", ".claude/hooks.json", ".claude/settings.md", "scripts/size-ratchet.ts", "docs/knip.json.md",
+  "scripts/size-ceilings.json", "scripts/knip-allowlist/20-prod.json", "src/run.ts", ".claude/hooks.json", ".claude/settings.md", "scripts/size-ratchet.ts", "docs/knip.json.md",
   "/home/u/.claude/hooks/x.sh", "/tmp/claude-1000/x/scratchpad/w/knip.json"];
 const TRAILED = "\n\nGuard-loosened: scripts/size-ceilings.json — the split file needs the room";
 const ASK_COMMANDS = ["git commit --no-verify -m x", "SKIP_TESTS=1 git push", "npx vitest run -u src/a.test.ts", "npm test -- --update", "npm install left-pad", "npm i -D -E knip@6.41.0", "npm add zod",
@@ -63,16 +63,16 @@ const TMP_CWD = "/tmp/claude-1000/x/scratchpad";
 const TMP_ASK = ["git -C ~/projects/crash-dash commit --no-verify -m x", "git -c user.name=t -C /repo commit -n -m x"];
 const TMP_ALLOW = ["git commit --no-verify -m x"];
 const ALLOW_COMMANDS = ["npm install", "npm ci", "npm install --no-audit", "npx vitest run --silent=true src/a.test.ts", "git commit -m 'no verify'", "SKIP_TESTS=0 npm run check",
-  "git commit -m 'fix run'", "git commit -m x --amend", "SKIP_TESTS=10 npm run check", "npx vitest run --updated", "grep -n x scripts/knip-allowlist/00-main.json", "cat src/silent-failure-roster.test.ts",
+  "git commit -m 'fix run'", "git commit -m x --amend", "SKIP_TESTS=10 npm run check", "npx vitest run --updated", "grep -n x scripts/knip-allowlist/20-prod.json", "cat src/silent-failure-roster.test.ts",
   "sed -n 1,5p eslint-suppressions.json", "npx vitest run scripts/unused-exports.test.ts > /tmp/out 2>&1", "git checkout main", "cp knip.json /tmp/knip.bak.json",
   // The logged false positives (2026-11-04 → 11-09): reads and mentions, not actions.
   "git config --get core.hooksPath", "git config core.hooksPath", "git commit -q -F - -- a.ts <<'EOF'\nfeat: guard --no-verify / git commit -n\nEOF",
   "python3 - <<'EOF'\nsub(r'[/\\bgit commit\\b[^|;&]*\\s-\\w*n\\b/', 'core.hooksPath')\nEOF", "python3 - <<'EOF'\ns = \"--no-verify\"; t = \"ls | tee src/goldens/x.ts\"\nEOF",
   "git commit -q -m \"prune via find -name '*.log' — no glob\" -- a.sh", "git commit -m \"$(printf 'drop --no-verify (and -n)')\"", 'echo "a > knip.json" # git push --no-verify',
   // Writes to baselines, rosters and snapshots: the commit-msg gate scores them vs HEAD (11-04..11-13 window classes).
-  "echo x > scripts/knip-allowlist/00-main.json", "sed -i 's/a/b/' scripts/size-ceilings.json", "ls | tee src/goldens/x.ts", "cp a /repo/eslint-suppressions.json",
-  "git checkout -- src/silent-failure-roster.test.ts", "git show HEAD:scripts/knip-allowlist/00-main.json > scripts/knip-allowlist/00-main.json",
-  "sed -i '/\"src\\/x.ts [exports] a\",/d; /\"src\\/x.ts [exports] b\",/d' scripts/knip-allowlist/00-main.json", "sed -i 's/15_000/60_000/' src/silent-failure-roster.test.ts",
+  "echo x > scripts/knip-allowlist/20-prod.json", "sed -i 's/a/b/' scripts/size-ceilings.json", "ls | tee src/goldens/x.ts", "cp a /repo/eslint-suppressions.json",
+  "git checkout -- src/silent-failure-roster.test.ts", "git show HEAD:scripts/knip-allowlist/20-prod.json > scripts/knip-allowlist/20-prod.json",
+  "sed -i '/\"src\\/x.ts [exports] a\",/d; /\"src\\/x.ts [exports] b\",/d' scripts/knip-allowlist/20-prod.json", "sed -i 's/15_000/60_000/' src/silent-failure-roster.test.ts",
   "cp knip.json /tmp/claude-1000/x/scratchpad/w/knip.json", "git commit -m \"$(cat <<'EOF'\nfeat: x\nEOF\n)\"",
   "cat > /nonexistent/m <<'EOF'\nfeat: x\nEOF\ngit commit -F /nonexistent/m",
   // A scratch-worktree commit (the 11-07 13:19 shape), and a node -e body that only mentions a bypass (11-09 07:19).

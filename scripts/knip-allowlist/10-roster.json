@@ -1,0 +1,9 @@
+{
+ "devImporters": ["scripts/probe-*.{ts,mts,cts}"],
+ "roster": {
+  "src/disclaimer.ts": [{ "code": "DISCLAIMER_LONG", "count": 1, "reason": "parity: src/disclaimer-parity.test.ts reads the literal from source text" }],
+  "api/exposure.ts": [{ "code": "GET", "count": 1, "reason": "handler: Vercel route, no test imports it" }],
+  "api/replay.ts": [{ "code": "GET", "count": 1, "reason": "handler: Vercel route, no test imports it" }],
+  "api/cron/run.ts": [{ "code": "GET", "count": 1, "reason": "handler: Vercel cron route, no test imports it" }]
+ }
+}

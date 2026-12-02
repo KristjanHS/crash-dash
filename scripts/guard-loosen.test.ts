@@ -20,6 +20,7 @@ it("rows", () => {
 const BASE: Record<string, string> = {
   "scripts/size-ceilings.json": '{"LIMIT":600,"ceilings":{"a.ts":750},"note":"x"}\n',
   "scripts/knip-allowlist/a.json": '["a","b"]\n',
+  "scripts/knip-allowlist/m.json": '{"devImporters":["g"],"roster":{},"prod":{"src/a.ts":["[exports] x"],"src/b.ts":[]}}\n',
   "eslint-suppressions.json": '{"a.ts":{"r":{"count":2}}}\n',
   "src/x-roster.test.ts": ROSTER(""),
   ".claude/hooks/h.mjs": "x\n",
@@ -74,6 +75,10 @@ describe("commit-msg guard-loosening gate", () => {
       [0, "knip entry removed", { "scripts/knip-allowlist/a.json": '["a"]\n' }],
       [1, "knip baseline file added", { "scripts/knip-allowlist/b.json": '{"prod":{"src/a.ts":["[exports] x"]}}\n' }],
       [0, "empty knip baseline file added", { "scripts/knip-allowlist/b.json": '{"prod":{}}\n' }],
+      [1, "knip module key removed", { "scripts/knip-allowlist/m.json": '{"devImporters":["g"],"roster":{},"prod":{"src/a.ts":["[exports] x"]}}\n' }],
+      [1, "knip prod object removed", { "scripts/knip-allowlist/m.json": '{"devImporters":["g"],"roster":{}}\n' }],
+      [0, "knip module rows emptied", { "scripts/knip-allowlist/m.json": '{"devImporters":["g"],"roster":{},"prod":{"src/a.ts":[],"src/b.ts":[]}}\n' }],
+      [0, "knip glob list removed", { "scripts/knip-allowlist/m.json": '{"roster":{},"prod":{"src/a.ts":["[exports] x"],"src/b.ts":[]}}\n' }],
       [1, "knip baseline deleted", { "scripts/knip-allowlist/a.json": null }],
       [1, "knip baseline no longer JSON", { "scripts/knip-allowlist/a.json": '["a",\n' }],
       [1, "eslint suppression count rose", { "eslint-suppressions.json": '{"a.ts":{"r":{"count":3}}}\n' }],
