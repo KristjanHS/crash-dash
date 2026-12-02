@@ -5,13 +5,10 @@ import { feedCalendarTodayResolver } from "../src/dates.js";
 import { CADENCE_OF, DEEP_LAG_MULTIPLE, freshnessFrom, LAG_CUT_OF, lagTier, type FreshnessStamp } from "../src/feed-lag.js";
 import { intradayOverlay, isProvisional, readIntradaySlot, servedVerdict } from "../src/intraday.js";
 import { lastPrintTag } from "../src/last-print.js";
-import { getStore, type SeriesPoint, type ReadStore } from "../src/store.js";
+import { type SeriesPoint, type ReadStore } from "../src/store.js";
 import type { FeedLagRow, ReadingDTO, StatusResponse } from "../src/api/types.js";
-import {
-  META,
-  rejectUnknownParams,
-  serveRedactable,
-} from "../src/api/http.js";
+import { META } from "../src/api/http.js";
+import { readCall, readEntry, type RedactableOpts } from "../src/api/read-route.js";
 import { computeCapeValuation, VAL_Z_WINDOW, type CapeObs } from "../src/valuation.js";
 import type { Cadence } from "../src/domain-types.js";
 import { cardGroupOf } from "../src/families.js";
@@ -38,16 +35,14 @@ export { PLACEHOLDER_STATE_IDS } from "../src/registry-price.js";
 import { PLACEHOLDER_STATE_IDS } from "../src/registry-price.js";
 /** Chart-only ids scored by `thresholds: {}` (GREEN always): `valueOnly` on card + chart, never `PLACEHOLDER_STATE_IDS` (that set also gates the band). */
 export const CUTLESS_CHART_IDS: ReadonlySet<string> = new Set(["VXSMH", "VXNCLS", "T10Y3M_RAW"]);
-import { dashboardUrl, readEnv, type Env } from "../src/config.js";
+import { dashboardUrl, type Env } from "../src/config.js";
 
-/** Vercel entry: request-only — never add a 2nd param (a platform-passed one would be mistaken for a store). */
-export async function GET(request?: Request): Promise<Response> {
-  const env = readEnv();
-  return handle(() => getStore("ro", env), request, { env });
-}
+/** Vercel entry (`readEntry`: request-only — a platform-passed 2nd argument can never be mistaken for a store). */
+export const GET = readEntry((storeOf, request, env) => handle(storeOf, request, { env }));
 
 // `freshness`: the stamp reader seam (default `freshnessFrom`) — a test not asserting freshness passes `async () => undefined`.
-type StatusSeams = { env: Env; now?: Date; freshness?: (store: ReadStore, now: Date) => Promise<FreshnessStamp | undefined>; warn?: (...args: unknown[]) => void };
+// Over the response rule's own seams, forwarded whole.
+type StatusSeams = RedactableOpts & { env: Env; now?: Date; freshness?: (store: ReadStore, now: Date) => Promise<FreshnessStamp | undefined>; warn?: (...args: unknown[]) => void };
 
 /** A level is served iff it is neither a PENSION/ETFs-card row nor a restricted id (src/licensed.ts). */
 const passesRedaction = (id: string): boolean => !hidesLevel(id) && !isLicensedId(id);
@@ -76,13 +71,12 @@ export async function handle(
   request: Request | undefined,
   opts: StatusSeams,
 ): Promise<Response> {
-  const params = request?.url ? new URL(request.url).searchParams : new URLSearchParams();
-  const unknown = rejectUnknownParams(params, []);
-  if (unknown) return unknown;
+  const call = readCall(request, []);
+  if (call instanceof Response) return call;
   // The 24h SWR in VINTAGE_HEADERS is safe ONLY because `api/cron/run.ts` purges `VINTAGE_TAG` after each run.
   // `statusBody` marks the readings whose served row is a licensed-lead estimate; the redact reads the marks off THIS body.
   const licensedEstimates = new WeakSet<ReadingDTO>();
-  return serveRedactable(statusBody(storeOf, opts, licensedEstimates), (raw) => redactStatus(raw, licensedEstimates));
+  return call.serve(statusBody(storeOf, opts, licensedEstimates), (raw) => redactStatus(raw, licensedEstimates), opts);
 }
 
 /** The FULL `/status` body (every redactable level in place), or the 404 when no run is recorded yet. Exported so a

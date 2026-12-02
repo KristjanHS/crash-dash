@@ -439,7 +439,7 @@ const nonNull = (xs: unknown[], key: string): number => xs.filter((x) => obj(x)?
 /** A redacted body (`redacted: true`) counts 0 whatever it carries. */
 const unredacted = (count: Count): Count => (b) => (obj(b)?.redacted === true ? 0 : count(b));
 
-/** The read endpoints that null redacted fields (`serveRedactable`, src/api/http.ts) → a count of non-null redacted fields. */
+/** The read endpoints that null redacted fields (`serveRedactable`, src/api/read-route.ts) → a count of non-null redacted fields. */
 export const REDACTED_URLS: readonly { key: string; path: string; count: Count }[] = [
   { key: "status", path: "/api/status", count: (b) => nonNull(arr(obj(b)?.readings).filter((r) => isLicensedId(String(obj(r)?.indicatorId))), "value") },
   { key: "history", path: "/api/history", count: (b) => nonNull(arr(b), "vix") },

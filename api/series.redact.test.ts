@@ -79,13 +79,6 @@ describe("GET /api/series — R7 licensed redaction", () => {
     expect(out.body!.points.filter(leaksNumber)).toEqual([]);
   });
 
-  test("`auth` is an unknown param: 400 no-store, whatever its value", async () => {
-    for (const v of ["1", "true"]) {
-      const { res } = await get(`id=F1&auth=${v}`);
-      expect(res.status, v).toBe(400);
-      expect(res.headers.get("Cache-Control"), v).toBe("no-store");
-    }
-  });
 });
 
 // An unlicensed id whose estimate rows carry ONE licensed lead (G1 ← CL=F, BRENT ← BZ=F, R2/R3 ← a sovereign-quote yield):

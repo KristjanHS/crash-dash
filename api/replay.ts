@@ -29,7 +29,7 @@
 import { loadHyOasVintage } from "../src/hyoas-vintage.js";
 import { stitchHyOas } from "../src/hyoas-history.js";
 import { HY_LIVE_TAIL_ROWS, readInputSeries, warnMissingInput } from "../src/input-series.js";
-import { getStore, type ReadStore } from "../src/store.js";
+import type { ReadStore } from "../src/store.js";
 import {
   EPISODES,
   buildFireSeries,
@@ -37,11 +37,8 @@ import {
   fireSpliceDate,
   replayExposure,
 } from "../src/exposure-replay.js";
-import {
-  rejectUnknownParams,
-  serveRedactable,
-  VINTAGE_HEADERS,
-} from "../src/api/http.js";
+import { VINTAGE_HEADERS } from "../src/api/http.js";
+import { readCall, readEntry, type RedactableOpts } from "../src/api/read-route.js";
 import { isLicensedSource } from "../src/licensed.js";
 import type { Observation } from "../src/domain-types.js";
 import type { SeriesPoint } from "../src/store.js";
@@ -51,7 +48,6 @@ import type {
   ReplayCompanionResponse,
 } from "../src/api/types.js";
 import { isoDay } from "../src/dates.js";
-import { readEnv } from "../src/config.js";
 
 // Newest-N row budget for the store reads. The deepest ask is the old ~31y fetch lookback
 // (^GSPC must reach 1996 for the 2002 episode + FIRE splice; IEF/^IXIC likewise), and a
@@ -133,7 +129,7 @@ async function companionGET(
   store: ReadStore,
   id: string,
   params: URLSearchParams,
-  { now, warn }: ResolvedSeams,
+  { serve, now, warn }: ResolvedSeams,
 ): Promise<Response> {
   const companion = COMPANIONS[id];
   if (!companion) {
@@ -162,12 +158,12 @@ async function companionGET(
       .map((o) => ({ date: o.date, value: o.value })),
   };
   // A restricted-source companion is redacted; any other one is served as is.
-  if (isLicensedSource(id)) return serveRedactable(body, redactCompanion);
+  if (isLicensedSource(id)) return serve(body, redactCompanion);
   return Response.json(body, { headers: VINTAGE_HEADERS });
 }
 
-/** `handle`'s injectable seams; each default is the production one `GET` runs with. */
-export interface ReplaySeams {
+/** `handle`'s injectable seams, over the response rule's own (forwarded whole); each default is the production one `GET` runs with. */
+export interface ReplaySeams extends RedactableOpts {
   /** The committed HY-OAS vintage the stitch reads (default `loadHyOasVintage`: fail-loud on a corrupt file, `undefined` when absent). */
   vintage?: () => Observation[] | undefined;
   /** The request clock, read once: the input staleness gate and the all-absent `asOf` fallback. */
@@ -175,25 +171,21 @@ export interface ReplaySeams {
   /** Sink for the missing-input degrade log. */
   warn?: (...args: unknown[]) => void;
 }
-type ResolvedSeams = { now: Date; warn: (...args: unknown[]) => void };
+/** The resolved seams a branch reads: `serve` = this call's response rule under the handler's seams. */
+type ResolvedSeams = { serve: <T, R = T>(body: T, redact: (raw: T) => R) => Promise<Response>; now: Date; warn: (...args: unknown[]) => void };
 
 // `request?` OPTIONAL: callers (scripts/*-probe) call GET() with no arg.
-export async function GET(request?: Request): Promise<Response> {
-  const env = readEnv();
-  return handle(() => getStore("ro", env), request);
-}
+export const GET = readEntry((storeOf, request) => handle(storeOf, request));
 
 /** The handler body. The read-handler idiom: a store THUNK, resolved only after the param 400s. */
 export async function handle(storeOf: () => ReadStore, request: Request | undefined, opts: ReplaySeams = {}): Promise<Response> {
   const { vintage: loadVintage = loadHyOasVintage, now = new Date(), warn = console.warn } = opts;
-  const seams: ResolvedSeams = { now, warn };
+  const call = readCall(request, ["companion", "from", "to"]);
+  if (call instanceof Response) return call;
+  const { params } = call;
+  const seams: ResolvedSeams = { serve: (body, redact) => call.serve(body, redact, opts), now, warn };
   // Companion branch: `?companion=<id>` serves ONE overlay series instead of the episode
   // payload (the api/meta.ts view-router idiom, minus the rewrite — same function).
-  const params = request ? new URL(request.url).searchParams : null;
-  if (params) {
-    const unknown = rejectUnknownParams(params, ["companion", "from", "to"]);
-    if (unknown) return unknown;
-  }
   const companionId = params?.get("companion") ?? null;
   if (params && companionId !== null) return companionGET(storeOf(), companionId, params, seams);
 
@@ -281,5 +273,5 @@ export async function handle(storeOf: () => ReadStore, request: Request | undefi
       .at(-1) ?? isoDay(now);
 
   const body: ExposureReplayResponse = { asOf, episodes };
-  return serveRedactable(body, redactReplay);
+  return seams.serve(body, redactReplay);
 }

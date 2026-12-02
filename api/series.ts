@@ -108,9 +108,9 @@ import {
   META,
   parseLimit,
   rejectUnknownParams,
-  serveRedactable,
   VINTAGE_HEADERS,
 } from "../src/api/http.js";
+import { serveRedactable } from "../src/api/read-route.js";
 import { isLicensedEstimateId, isLicensedId } from "../src/licensed.js";
 import { memoByVintage } from "../src/api/vintage-memo.js";
 import { isProvisional } from "../src/intraday.js";

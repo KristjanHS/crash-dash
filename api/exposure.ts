@@ -27,7 +27,7 @@ import {
   type ExposureResult,
 } from "../src/exposure.js";
 import { resolvePersistedCashLevel } from "../src/cash-overlay.js";
-import { serveRedactable } from "../src/api/http.js";
+import { serveRedactable } from "../src/api/read-route.js";
 import { readEnv } from "../src/config.js";
 
 // param OPTIONAL + read via `request?`: the exposure.test.ts pins call GET() with

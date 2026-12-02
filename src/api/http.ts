@@ -94,25 +94,3 @@ export function rejectUnknownParams(params: URLSearchParams, allowed: readonly s
   }
   return null;
 }
-
-type HeaderMap = Readonly<Record<string, string>>;
-
-/** `serveRedactable`'s seam: the headers a 200 rides (default `VINTAGE_HEADERS`). A thunk is read only after the
- *  body settles, so a handler whose policy is decided while building the body (a store degrade) picks it then. */
-export type RedactableOpts = { publicHeaders?: HeaderMap | (() => HeaderMap) };
-
-/**
- * The one response rule for a read whose body carries redactable fields. The handler builds the FULL body;
- * every request is served `redact(raw)` on `opts.publicHeaders` (default `VINTAGE_HEADERS`) — one shared edge copy,
- * whatever headers the request carries. A `Response` from `bodyP` (a 404, a 400) passes through untouched.
- */
-export async function serveRedactable<T, R = T>(
-  bodyP: T | Response | Promise<T | Response>,
-  redact: (raw: T) => R,
-  opts: RedactableOpts = {},
-): Promise<Response> {
-  const raw = await bodyP;
-  if (raw instanceof Response) return raw;
-  const headers = typeof opts.publicHeaders === "function" ? opts.publicHeaders() : opts.publicHeaders;
-  return Response.json(redact(raw), { headers: headers ?? VINTAGE_HEADERS });
-}

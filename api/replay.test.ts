@@ -7,12 +7,9 @@
  * in the `shared` project. That the handler never fetches upstream is api/no-upstream-fetch.test.ts's
  * job (it walks this handler's transitive import graph). We verify: the whole-payload DTO shape;
  * VINTAGE_HEADERS on every 200; the §6 missing-row rule (an absent input id omits its
- * leg/companion, 200, warned); the redaction, served alike to every request; and, by static scan, that every
- * redactable handler serves through `serveRedactable` and no handler reads a request credential.
+ * leg/companion, 200, warned); and the redaction, served alike to a plain and a bearer request (the static
+ * roster of redactable handlers is src/api/http.test.ts's).
  */
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { EPISODES } from "../src/exposure-replay.js";
@@ -278,10 +275,6 @@ describe("GET /api/replay — redaction, alike for every request", () => {
     expect(bearerRes.headers.get("Cache-Control")).toBe(servedRes.headers.get("Cache-Control"));
   });
 
-  test("`auth` is an unknown param ⇒ 400", async () => {
-    expect((await call(base, req("auth=1"))).status).toBe(400);
-  });
-
   test("restricted companions (VIXCLS, ^IXIC), with or without a bearer: redacted, no points, vintage-cached", async () => {
     const s = await storeWith({ VIXCLS: daily("2000-01-01", 5, () => 15), "^IXIC": daily("2000-01-01", 5, () => 2000) });
     for (const id of ["VIXCLS", "^IXIC"]) {
@@ -303,39 +296,5 @@ describe("GET /api/replay — redaction, alike for every request", () => {
       expect(body.points, id).toHaveLength(5);
       expect(res.headers.get("Cache-Control"), id).toBe(VINTAGE_HEADERS["Cache-Control"]);
     }
-  });
-});
-
-// Static scan (no module mock — a mocked store module would re-isolate this file): every read handler
-// with redactable fields serves through `serveRedactable`, and no live handler reads a request credential, so
-// every request is served the same body. The roster is explicit: a new redactable handler appends one entry.
-describe("every redactable read serves through serveRedactable, credential-blind (static scan)", () => {
-  const ROSTER = ["api/exposure.ts", "api/indicators.ts", "api/lab.ts", "api/replay.ts", "api/series.ts", "api/status.ts", "src/api/meta-views.ts"];
-  const REPO = fileURLToPath(new URL("..", import.meta.url));
-  /** Code text with block comments and `//`-opened lines removed (prose naming a symbol never counts). */
-  const codeOf = (rel: string): string =>
-    readFileSync(join(REPO, rel), "utf8")
-      .split("\n")
-      .filter((l) => !l.trimStart().startsWith("//")) // first: a `//` line naming `api/*` must not open a block
-      .join("\n")
-      .replace(/\/\*[\s\S]*?\*\//g, "");
-  const liveTs = (dir: string): string[] =>
-    (readdirSync(join(REPO, dir), { recursive: true }) as string[])
-      .filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.includes("test-helpers"))
-      .map((f) => `${dir}/${f}`);
-  // `src/api/http.ts` defines both seams — its own definitions are not handler calls.
-  const live = [...liveTs("api"), ...liveTs("src/api"), ...liveTs("src/api-routes")].filter((f) => f !== "src/api/http.ts");
-  const calling = (re: RegExp): string[] => live.filter((f) => re.test(codeOf(f)));
-
-  test("the roster is exactly the live files serving through serveRedactable", () => {
-    expect(live, "a broken walker must not pass empty").toEqual(expect.arrayContaining(ROSTER));
-    expect(live.some((f) => f.startsWith("src/api-routes/")), "the handler-logic dir is walked").toBe(true);
-    expect(calling(/\bserveRedactable\(/).sort()).toEqual([...ROSTER].sort());
-  });
-
-  // `authorization` is the bearer header; `"auth"` the old cache-key param. Both absent from live handler code
-  // (comments excluded) ⇒ no request header or param can change what a read serves.
-  test("no live handler file reads the authorization header or an `auth` param", () => {
-    expect(calling(/\bauthorization\b|["']auth["']/)).toEqual([]);
   });
 });

@@ -50,7 +50,7 @@ const ROSTER: readonly Row[] = [
   { file: "api/status.ts", code: "const now = opts.now ?? new Date();", count: 1, reason: "stand-in: no injected clock ⇒ the wall clock" },
   { file: "api/status.ts", code: "label: capeMeta?.label ?? \"F7\",", count: 1, reason: "stand-in: no registry meta ⇒ the id as its label" },
   { file: "api/status.ts", code: "store", count: 1, reason: "signal:console: `console.warn` names the ETF read; return20d absent" },
-  { file: "src/api/http.ts", code: "return Response.json(redact(raw), { headers: headers ?? VINTAGE_HEADERS });", count: 1, reason: "stand-in: no handler-passed headers ⇒ `VINTAGE_HEADERS`, the default policy of every redactable read" },
+  { file: "src/api/read-route.ts", code: "return Response.json(redact(raw), { headers: headers ?? VINTAGE_HEADERS });", count: 1, reason: "stand-in: no handler-passed headers ⇒ `VINTAGE_HEADERS`, the default policy of every redactable read" },
   { file: "src/api/vintage-memo.ts", code: "promise.then(", count: 1, reason: "signal:elsewhere: eviction side-branch only — callers get the original `promise`, which rejects" },
   { file: "src/bottom.ts", code: "ratio: latest?.ratio ?? NaN,", count: 1, reason: "stand-in: warming-up bottom verdict — no latest point ⇒ NaN levels, non-finite, never a number" },
   { file: "src/bottom.ts", code: "vix3m: latest?.vix3m ?? NaN,", count: 1, reason: "stand-in: warming-up bottom verdict — no latest point ⇒ NaN levels, non-finite, never a number" },
