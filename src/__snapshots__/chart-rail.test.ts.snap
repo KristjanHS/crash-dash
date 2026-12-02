@@ -1,6 +1,590 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`chart rail - level-branch characterization (sweep 5.6) > every live id with a registry level pair 1`] = `
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant amberOnly 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+  ],
+  "bands": "context-only",
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant bare 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant ddless 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+    {
+      "format": "value",
+      "id": "secondary",
+      "label": "DGS3MO Δ over 42 obs",
+      "side": "right",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "postInvAmber",
+      "label": "post-inversion amber floor (releases on 10 closes above)",
+      "level": "amber",
+      "source": "perPoint",
+    },
+    {
+      "axis": "secondary",
+      "label": "−10bp: RED (armed)",
+      "level": "red",
+      "source": "derived",
+      "value": -0.1,
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "secondary",
+      "fromPoint": "shortMove",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant diverged 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+    {
+      "format": "value",
+      "id": "secondary",
+      "label": "DGS3MO Δ over 42 obs",
+      "side": "right",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "postInvAmber",
+      "label": "post-inversion amber floor (releases on 10 closes above)",
+      "level": "amber",
+      "source": "perPoint",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "drawdownAmber",
+      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
+      "level": "amber",
+      "pair": "drop",
+      "source": "perPoint",
+    },
+    {
+      "axis": "secondary",
+      "label": "−10bp: RED (armed)",
+      "level": "red",
+      "source": "derived",
+      "value": -0.1,
+    },
+    {
+      "axis": "secondary",
+      "label": "±20bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": 0.2,
+    },
+    {
+      "axis": "secondary",
+      "label": "±20bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": -0.2,
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "secondary",
+      "fromPoint": "shortMove",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant levelCuts 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+    {
+      "format": "value",
+      "id": "secondary",
+      "label": "short leg Δ over 42 obs",
+      "side": "right",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "drawdownAmber",
+      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
+      "level": "amber",
+      "pair": "drop",
+      "source": "perPoint",
+    },
+    {
+      "axis": "secondary",
+      "label": "±10bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": 0.1,
+    },
+    {
+      "axis": "secondary",
+      "label": "±10bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": -0.1,
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "secondary",
+      "fromPoint": "shortMove",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant offWindow 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+    {
+      "format": "value",
+      "id": "secondary",
+      "label": "DGS3MO Δ over 42 obs",
+      "side": "right",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "postInvAmber",
+      "label": "post-inversion amber floor (releases on 10 closes above)",
+      "level": "amber",
+      "source": "perPoint",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "drawdownAmber",
+      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
+      "level": "amber",
+      "pair": "drop",
+      "source": "perPoint",
+    },
+    {
+      "axis": "secondary",
+      "label": "−10bp: RED (armed)",
+      "level": "red",
+      "source": "derived",
+      "value": -0.1,
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "secondary",
+      "fromPoint": "shortMove",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant raw 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+    {
+      "format": "value",
+      "id": "secondary",
+      "label": "DGS3MO Δ over 42 obs",
+      "side": "right",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "postInvAmber",
+      "label": "post-inversion amber floor (releases on 10 closes above)",
+      "level": "amber",
+      "source": "perPoint",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "drawdownAmber",
+      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
+      "level": "amber",
+      "pair": "drop",
+      "source": "perPoint",
+    },
+    {
+      "axis": "secondary",
+      "label": "−10bp: RED (armed), else move gate",
+      "level": "red",
+      "source": "derived",
+      "value": -0.1,
+    },
+    {
+      "axis": "secondary",
+      "label": "±10bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": 0.1,
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "secondary",
+      "fromPoint": "shortMove",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant redOnly 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+    {
+      "format": "value",
+      "id": "secondary",
+      "label": "DGS3MO Δ over 42 obs",
+      "side": "right",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "postInvAmber",
+      "label": "post-inversion amber floor (releases on 10 closes above)",
+      "level": "amber",
+      "source": "perPoint",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "drawdownAmber",
+      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
+      "level": "amber",
+      "pair": "drop",
+      "source": "perPoint",
+    },
+    {
+      "axis": "secondary",
+      "label": "−10bp: RED (armed), else move gate",
+      "level": "red",
+      "source": "derived",
+      "value": -0.1,
+    },
+    {
+      "axis": "secondary",
+      "label": "±10bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": 0.1,
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "secondary",
+      "fromPoint": "shortMove",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant rungless 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+    {
+      "format": "value",
+      "id": "secondary",
+      "label": "short leg Δ over 42 obs",
+      "side": "right",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "drawdownAmber",
+      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
+      "level": "amber",
+      "pair": "drop",
+      "source": "perPoint",
+    },
+    {
+      "axis": "secondary",
+      "label": "±10bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": 0.1,
+    },
+    {
+      "axis": "secondary",
+      "label": "±10bp: move gate",
+      "level": "amber",
+      "source": "derived",
+      "value": -0.1,
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "secondary",
+      "fromPoint": "shortMove",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant smoothedNoRedWindow (R8's row shape on the generic route) 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant smoothedRedWindowWithDd 1`] = `
+{
+  "axes": [
+    {
+      "format": "value",
+      "id": "primary",
+      "side": "left",
+      "unit": "%",
+    },
+  ],
+  "bands": [
+    {
+      "axis": "primary",
+      "label": "63-obs mean < 0",
+      "level": "red",
+      "metric": "level",
+      "source": "threshold",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "postInvAmber",
+      "label": "post-inversion amber floor on the 21-obs mean (releases on 10 above)",
+      "level": "amber",
+      "source": "perPoint",
+    },
+  ],
+  "renderer": "single",
+  "series": [
+    {
+      "axis": "primary",
+      "fromPoint": "value",
+      "style": "primary",
+    },
+    {
+      "axis": "primary",
+      "fromPoint": "redMean",
+      "label": "63-obs mean",
+      "style": "scored-mean",
+    },
+  ],
+}
+`;
+
+exports[`chart rail - level-branch characterization (sweep 5.6) > the level-pair roster 1`] = `
 {
   "BONOS": {
     "axes": [
@@ -780,589 +1364,5 @@ exports[`chart rail - level-branch characterization (sweep 5.6) > every live id 
       },
     ],
   },
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant amberOnly 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-  ],
-  "bands": "context-only",
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant bare 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant ddless 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-    {
-      "format": "value",
-      "id": "secondary",
-      "label": "DGS3MO Δ over 42 obs",
-      "side": "right",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "postInvAmber",
-      "label": "post-inversion amber floor (releases on 10 closes above)",
-      "level": "amber",
-      "source": "perPoint",
-    },
-    {
-      "axis": "secondary",
-      "label": "−10bp: RED (armed)",
-      "level": "red",
-      "source": "derived",
-      "value": -0.1,
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "secondary",
-      "fromPoint": "shortMove",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant diverged 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-    {
-      "format": "value",
-      "id": "secondary",
-      "label": "DGS3MO Δ over 42 obs",
-      "side": "right",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "postInvAmber",
-      "label": "post-inversion amber floor (releases on 10 closes above)",
-      "level": "amber",
-      "source": "perPoint",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "drawdownAmber",
-      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
-      "level": "amber",
-      "pair": "drop",
-      "source": "perPoint",
-    },
-    {
-      "axis": "secondary",
-      "label": "−10bp: RED (armed)",
-      "level": "red",
-      "source": "derived",
-      "value": -0.1,
-    },
-    {
-      "axis": "secondary",
-      "label": "±20bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": 0.2,
-    },
-    {
-      "axis": "secondary",
-      "label": "±20bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": -0.2,
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "secondary",
-      "fromPoint": "shortMove",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant levelCuts 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-    {
-      "format": "value",
-      "id": "secondary",
-      "label": "short leg Δ over 42 obs",
-      "side": "right",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "drawdownAmber",
-      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
-      "level": "amber",
-      "pair": "drop",
-      "source": "perPoint",
-    },
-    {
-      "axis": "secondary",
-      "label": "±10bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": 0.1,
-    },
-    {
-      "axis": "secondary",
-      "label": "±10bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": -0.1,
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "secondary",
-      "fromPoint": "shortMove",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant offWindow 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-    {
-      "format": "value",
-      "id": "secondary",
-      "label": "DGS3MO Δ over 42 obs",
-      "side": "right",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "postInvAmber",
-      "label": "post-inversion amber floor (releases on 10 closes above)",
-      "level": "amber",
-      "source": "perPoint",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "drawdownAmber",
-      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
-      "level": "amber",
-      "pair": "drop",
-      "source": "perPoint",
-    },
-    {
-      "axis": "secondary",
-      "label": "−10bp: RED (armed)",
-      "level": "red",
-      "source": "derived",
-      "value": -0.1,
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "secondary",
-      "fromPoint": "shortMove",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant raw 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-    {
-      "format": "value",
-      "id": "secondary",
-      "label": "DGS3MO Δ over 42 obs",
-      "side": "right",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "postInvAmber",
-      "label": "post-inversion amber floor (releases on 10 closes above)",
-      "level": "amber",
-      "source": "perPoint",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "drawdownAmber",
-      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
-      "level": "amber",
-      "pair": "drop",
-      "source": "perPoint",
-    },
-    {
-      "axis": "secondary",
-      "label": "−10bp: RED (armed), else move gate",
-      "level": "red",
-      "source": "derived",
-      "value": -0.1,
-    },
-    {
-      "axis": "secondary",
-      "label": "±10bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": 0.1,
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "secondary",
-      "fromPoint": "shortMove",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant redOnly 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-    {
-      "format": "value",
-      "id": "secondary",
-      "label": "DGS3MO Δ over 42 obs",
-      "side": "right",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "postInvAmber",
-      "label": "post-inversion amber floor (releases on 10 closes above)",
-      "level": "amber",
-      "source": "perPoint",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "drawdownAmber",
-      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
-      "level": "amber",
-      "pair": "drop",
-      "source": "perPoint",
-    },
-    {
-      "axis": "secondary",
-      "label": "−10bp: RED (armed), else move gate",
-      "level": "red",
-      "source": "derived",
-      "value": -0.1,
-    },
-    {
-      "axis": "secondary",
-      "label": "±10bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": 0.1,
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "secondary",
-      "fromPoint": "shortMove",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant rungless 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-    {
-      "format": "value",
-      "id": "secondary",
-      "label": "short leg Δ over 42 obs",
-      "side": "right",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "drawdownAmber",
-      "label": "regime-relative drawdown cut (126d high − 0.4pp)",
-      "level": "amber",
-      "pair": "drop",
-      "source": "perPoint",
-    },
-    {
-      "axis": "secondary",
-      "label": "±10bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": 0.1,
-    },
-    {
-      "axis": "secondary",
-      "label": "±10bp: move gate",
-      "level": "amber",
-      "source": "derived",
-      "value": -0.1,
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "secondary",
-      "fromPoint": "shortMove",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant smoothedNoRedWindow (R8's row shape on the generic route) 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-  ],
-}
-`;
-
-exports[`chart rail - level-branch characterization (sweep 5.6) > fixture variant smoothedRedWindowWithDd 1`] = `
-{
-  "axes": [
-    {
-      "format": "value",
-      "id": "primary",
-      "side": "left",
-      "unit": "%",
-    },
-  ],
-  "bands": [
-    {
-      "axis": "primary",
-      "label": "63-obs mean < 0",
-      "level": "red",
-      "metric": "level",
-      "source": "threshold",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "postInvAmber",
-      "label": "post-inversion amber floor on the 21-obs mean (releases on 10 above)",
-      "level": "amber",
-      "source": "perPoint",
-    },
-  ],
-  "renderer": "single",
-  "series": [
-    {
-      "axis": "primary",
-      "fromPoint": "value",
-      "style": "primary",
-    },
-    {
-      "axis": "primary",
-      "fromPoint": "redMean",
-      "label": "63-obs mean",
-      "style": "scored-mean",
-    },
-  ],
 }
 `;

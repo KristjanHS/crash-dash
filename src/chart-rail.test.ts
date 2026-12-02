@@ -675,8 +675,8 @@ describe("chart rail - RV10_OVERLAY", () => {
 /**
  * Characterization pin for `genericThresholdChart`'s LEVEL branch (ai-debt sweep 5.6): the full
  * spec over a variant matrix of the raw-carrier fixture (rung / drawdown leg / gate-window / knob
- * fold / smoothed-row arms, per-side level pairs, the `short leg` caption fallback) plus every live
- * id that ships a registry level pair. Pins output, not intent — the named-assertion suites above
+ * fold / smoothed-row arms, per-side level pairs, the `short leg` caption fallback) plus a fixed
+ * roster of ids that ship a registry level pair. Pins output, not intent — the named-assertion suites above
  * carry the why.
  */
 describe("chart rail - level-branch characterization (sweep 5.6)", () => {
@@ -716,13 +716,17 @@ describe("chart rail - level-branch characterization (sweep 5.6)", () => {
     }
   });
 
-  it("every live id with a registry level pair", () => {
+  // The pinned roster: a fixed id list, so a registry addition never rewrites the snapshot.
+  const LEVEL_PAIR_ROSTER = ["BONOS", "CCC", "EBP", "ECISS", "F1", "F10", "F2", "F3", "HICP", "OVX", "R1", "R5", "R6", "T10YIE", "T5YIFR"];
+
+  it("the level-pair roster", () => {
     const out: Record<string, unknown> = {};
-    for (const i of ALL_INDICATORS) {
-      if (i.thresholds?.amberLevel == null && i.thresholds?.redLevel == null) continue;
-      out[i.id] = buildFamilyChart(i, i.derived);
+    for (const id of LEVEL_PAIR_ROSTER) {
+      const i = ALL_INDICATORS.find((x) => x.id === id);
+      if (!i) throw new Error(`${id} missing from ALL_INDICATORS - census moved under the test`);
+      expect(i.thresholds?.amberLevel ?? i.thresholds?.redLevel, `premise: ${id} ships a level pair`).toBeDefined();
+      out[id] = buildFamilyChart(i, i.derived);
     }
-    expect(Object.keys(out).length, "premise: the sweep reaches live level ids").toBeGreaterThan(0);
     expect(out).toMatchSnapshot();
   });
 });
