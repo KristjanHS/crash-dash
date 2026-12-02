@@ -1,0 +1,400 @@
+{
+ "devImporters": ["scripts/probe-*.{ts,mts,cts}"],
+ "roster": {
+  "src/disclaimer.ts": [{ "code": "DISCLAIMER_LONG", "count": 1, "reason": "parity: src/disclaimer-parity.test.ts reads the literal from source text" }],
+  "api/exposure.ts": [{ "code": "GET", "count": 1, "reason": "handler: Vercel route, no test imports it" }],
+  "api/replay.ts": [{ "code": "GET", "count": 1, "reason": "handler: Vercel route, no test imports it" }],
+  "api/cron/run.ts": [{ "code": "GET", "count": 1, "reason": "handler: Vercel cron route, no test imports it" }]
+ },
+ "prod": {
+  "src/alert-band.ts": [
+   "[exports] DIAL_RUN_BAND_REASONS",
+   "[exports] EARLY_WARN_ADVISORY",
+   "[exports] computeAlertBand",
+   "[exports] deEscalationLag",
+   "[exports] escalatorFloor",
+   "[exports] escalatorFloorBreakdown",
+   "[exports] formatGeoBasis",
+   "[types] GeoBasis"
+  ],
+  "src/api/http.ts": [
+   "[exports] CACHE_VINTAGE"
+  ],
+  "src/api/types.ts": [
+   "[types] AlertRecordDTO",
+   "[types] CellObservedDTO",
+   "[types] ChartBands",
+   "[types] ChartGate",
+   "[types] CoverageDegradeDTO",
+   "[types] CoverageMarkDTO",
+   "[types] EstimateSlot",
+   "[types] ExposureReplayPointDTO",
+   "[types] ExposureResponse",
+   "[types] FallShapeConfidenceDTO",
+   "[types] FamilyDTO",
+   "[types] FieldResultDTO",
+   "[types] GrowthRsLegDTO",
+   "[types] HeldMarkDTO",
+   "[types] LabBandDTO",
+   "[types] LabBandFloorDTO",
+   "[types] LabBandMemberDTO",
+   "[types] LabFloorChipDTO",
+   "[types] LabResponseDTO",
+   "[types] LegRowDTO",
+   "[types] MemberDTO",
+   "[types] ReplayCoverageDTO",
+   "[types] ReplayPointDTO",
+   "[types] ReplayResponseDTO",
+   "[types] ScoreboardViewDTO",
+   "[types] SignalCellDTO",
+   "[types] SubDangersDTO"
+  ],
+  "src/api/vintage-memo.ts": [
+   "[exports] resetVintageMemo"
+  ],
+  "src/backfill-depth.ts": [
+   "[exports] AT1_INCEPTION",
+   "[exports] BACKFILL_FLOOR_WARMUP_DAYS",
+   "[exports] CHART_SPAN_DAYS",
+   "[exports] LEG_BACKFILL_YEARS",
+   "[exports] LEG_PROXY_SEED_YEARS"
+  ],
+  "src/bottom.ts": [
+   "[exports] BACKWARD_CUT",
+   "[exports] BOTTOM_DEFAULTS",
+   "[exports] BOTTOM_STATE_RANK",
+   "[exports] MIN_BOTTOM_OBS",
+   "[exports] ROLLOVER_K",
+   "[exports] VIX_CAP",
+   "[exports] bottomRawStateSeries",
+   "[exports] scoreBottom"
+  ],
+  "src/bundesbank.ts": [
+   "[files] src/bundesbank.ts"
+  ],
+  "src/cash-overlay.ts": [
+   "[exports] CASH_ACCEL_RUNGS",
+   "[exports] CASH_ACCEL_WINDOW",
+   "[exports] CASH_ENTER_CLOSES"
+  ],
+  "src/confirmers.ts": [
+   "[exports] R7_LEG_IDS",
+   "[exports] bandCutsUsed",
+   "[exports] r7LegLoopDeep",
+   "[exports] scoreVixTermIndicator"
+  ],
+  "src/danger-engine.ts": [
+   "[exports] CAPABLE_FAMILIES",
+   "[exports] computeFieldProbe",
+   "[exports] legRAG",
+   "[exports] memberWeight",
+   "[exports] scaledSevBand",
+   "[types] ProbeArms",
+   "[types] Regime",
+   "[types] Sev"
+  ],
+  "src/danger-ladder.ts": [
+   "[exports] LEGACY_RERISK_GATES",
+   "[types] TimingClass"
+  ],
+  "src/danger-share.ts": [
+   "[exports] TREND_GATE_FLOOR",
+   "[exports] familiesLit",
+   "[types] LegDangerShare"
+  ],
+  "src/db-fetch.ts": [
+   "[exports] dbStats"
+  ],
+  "src/disclaimer.ts": [
+   "[exports] DISCLAIMER_LONG"
+  ],
+  "src/disposable-guard.ts": [
+   "[files] src/disposable-guard.ts"
+  ],
+  "src/domain-fold.ts": [
+   "[exports] FOLD_BY_SITE",
+   "[exports] confirmedStateSeries",
+   "[exports] rawStateSeries",
+   "[exports] velocityDelta",
+   "[types] FoldSite"
+  ],
+  "src/domain-legs.ts": [
+   "[exports] axisClass"
+  ],
+  "src/ecb.ts": [
+   "[exports] ECB_COLD_P100_MS"
+  ],
+  "src/email.ts": [
+   "[types] BrevoPayload"
+  ],
+  "src/estimated.ts": [
+   "[exports] pickRecent"
+  ],
+  "src/families.ts": [
+   "[exports] BAND_DRIVING_CREDIT_MEMBERS",
+   "[exports] BAND_DRIVING_RATES_MEMBERS",
+   "[exports] BAND_RESTRICTED_KEYS",
+   "[exports] CONFIRM_TIERS",
+   "[exports] CREDIT_BRIDGE",
+   "[exports] DIAL_REGIME_CUTS",
+   "[exports] NOTIFY_REGIME_CUTS",
+   "[exports] RATES_BRIDGE"
+  ],
+  "src/feed-lag.ts": [
+   "[exports] FEED_TZ_OF",
+   "[exports] LAG_CHUNK_IDS",
+   "[exports] LAG_SCAN_LIMIT",
+   "[exports] MIN_GAPS",
+   "[exports] assertNonVacuous",
+   "[exports] cadenceIndex",
+   "[exports] classify",
+   "[exports] compositeLegParentIndex",
+   "[exports] deepLagRhythm",
+   "[exports] explicitRegistrationIndex",
+   "[exports] impliedCadenceFor",
+   "[exports] isExplicitlyRegistered",
+   "[exports] lagCutIndex",
+   "[exports] lagRowFor",
+   "[exports] shouldCorrect",
+   "[types] Row"
+  ],
+  "src/fetch-budget.ts": [
+   "[exports] clearRunBudget"
+  ],
+  "src/fred.ts": [
+   "[exports] stopFredMemo"
+  ],
+  "src/gsw.ts": [
+   "[types] SvenssonParams"
+  ],
+  "src/hicp.ts": [
+   "[exports] HICP_HEAD_MONTHS"
+  ],
+  "src/hyoas-nowcast.ts": [
+   "[files] src/hyoas-nowcast.ts"
+  ],
+  "src/hyoas-vintage.ts": [
+   "[exports] loadHyOasVintageAsFiled",
+   "[exports] requireVintage"
+  ],
+  "src/indicator-feed.ts": [
+   "[types] IndicatorFetchPlan"
+  ],
+  "src/lab-overlays.ts": [
+   "[exports] R4_PHASE_FIELD_LABEL"
+  ],
+  "src/ladder-jobs.ts": [
+   "[exports] delta",
+   "[exports] extremeOf",
+   "[exports] lowSince",
+   "[exports] ma",
+   "[exports] maPair",
+   "[exports] newExtreme",
+   "[exports] noLowRun",
+   "[exports] offHigh",
+   "[exports] postShockLow",
+   "[exports] quietRun",
+   "[exports] retraceLine",
+   "[exports] retraced",
+   "[exports] speedQuiet",
+   "[exports] speedZ",
+   "[types] Close",
+   "[types] Dated",
+   "[types] Peaked",
+   "[types] Side",
+   "[types] SpeedParams"
+  ],
+  "src/ladder.ts": [
+   "[exports] ambitionCutFor"
+  ],
+  "src/leg-percentile.ts": [
+   "[exports] legPillarGenerator",
+   "[types] PillarSuperGroup"
+  ],
+  "src/level-nowcast.ts": [
+   "[exports] nowcastRatioCarry"
+  ],
+  "src/notify_format.ts": [
+   "[exports] NOTIFY_ANCHOR_IDS",
+   "[exports] diffusionLines"
+  ],
+  "src/ntfy-limits.ts": [
+   "[files] src/ntfy-limits.ts"
+  ],
+  "src/oil-nowcast.ts": [
+   "[exports] nowcastOilSpot"
+  ],
+  "src/pension.ts": [
+   "[exports] bandOf",
+   "[exports] effectiveWeights",
+   "[exports] pensionConfirmBand",
+   "[exports] portfolioSeries",
+   "[types] DatedWeights",
+   "[types] PensionBand",
+   "[types] PensionLeg",
+   "[types] PensionWeights"
+  ],
+  "src/percentile.ts": [
+   "[exports] RANKER_BY_SITE",
+   "[types] RankerSite"
+  ],
+  "src/price-cache.ts": [
+   "[exports] LOOKBACK_DAYS"
+  ],
+  "src/prod-writes.ts": [
+   "[exports] mainWorktreeRoot"
+  ],
+  "src/provider-fallback-latch.ts": [
+   "[exports] markProviderFallback"
+  ],
+  "src/publication-calendar.ts": [
+   "[exports] CONTAINMENT_TOLERANCE",
+   "[exports] MIN_CALENDAR_SOURCES"
+  ],
+  "src/rederive.ts": [
+   "[exports] applyRederive",
+   "[exports] rederiveRun",
+   "[exports] rederiveVerdict",
+   "[exports] servedMatches",
+   "[exports] servedWithOriginals",
+   "[types] ApplyResult",
+   "[types] RederiveResult"
+  ],
+  "src/registry-fred.ts": [
+   "[exports] F9_CUSUM_H",
+   "[exports] F9_CUSUM_H_RED",
+   "[exports] F9_CUSUM_K",
+   "[exports] F9_SIGMA_MIN_OBS",
+   "[exports] F9_SIGMA_WINDOW",
+   "[exports] R8_MEAN_POST_INVERSION",
+   "[exports] T10Y3M_DRAWDOWN"
+  ],
+  "src/registry-price.ts": [
+   "[exports] PRICE_INDICATORS"
+  ],
+  "src/registry.ts": [
+   "[exports] depthFromRegistry",
+   "[exports] indicatorIds"
+  ],
+  "src/release-delay.ts": [
+   "[exports] RELEASE_DELAY_HAND_FLOOR",
+   "[exports] RELEASE_DELAY_INPUT_DONORS",
+   "[exports] releaseDelayFor",
+   "[types] ReleaseDelaySnapshot"
+  ],
+  "src/replay.ts": [
+   "[exports] FFILL_MAX_CALENDAR_DAYS"
+  ],
+  "src/run-dbfirst.ts": [
+   "[exports] resolveBreadthCloses"
+  ],
+  "src/run-seeds.ts": [
+   "[exports] PRE_FIRST_PRUNE_MAX_SHARE",
+   "[exports] capeOpenFloor",
+   "[exports] restateTailMaxAgeDays",
+   "[exports] scanProvisional",
+   "[types] ProvisionalScan"
+  ],
+  "src/scoreboard.ts": [
+   "[exports] NAV_BASE"
+  ],
+  "src/scorer-vintage.ts": [
+   "[exports] diffVintages",
+   "[types] DriftLine"
+  ],
+  "src/scorers-composite.ts": [
+   "[exports] CG_LEVEL_ANCHOR",
+   "[exports] backwardationStreak",
+   "[exports] bullSteepenerState",
+   "[exports] bundLegHead",
+   "[exports] bundLegSeries",
+   "[exports] highBandState",
+   "[exports] levelBandHead",
+   "[exports] levelBandTailDepth",
+   "[exports] moveReadingSeriesFromValues",
+   "[exports] oatLegBase",
+   "[exports] percentileLevelState",
+   "[exports] ratioSpreadMinLen",
+   "[exports] ratioSpreadPoints",
+   "[exports] ratioSpreadState",
+   "[exports] scoreMoveLevel",
+   "[exports] scoreVixTermPersistence",
+   "[types] BullSteepenerCuts",
+   "[types] BundConstants",
+   "[types] OatConstants"
+  ],
+  "src/scorers-core.ts": [
+   "[exports] armedExpandingCutSeries",
+   "[exports] derivedRawStateSeries",
+   "[exports] steepenerBullSeries",
+   "[exports] steepenerEscalationSeries",
+   "[exports] trailingReturn",
+   "[types] ArmedCutSpec"
+  ],
+  "src/scorers-price.ts": [
+   "[exports] breadthClassify",
+   "[exports] scoreDownsideBreak",
+   "[exports] scoreNvdaGate"
+  ],
+  "src/series-db-first.ts": [
+   "[exports] BACKFILL_YEARS"
+  ],
+  "src/slow.ts": [
+   "[exports] ACCEL_WINDOW",
+   "[exports] PCT_MIN_OBS",
+   "[exports] SLOW_CALM_PCTILE",
+   "[exports] SLOW_CALM_RUN_MIN",
+   "[exports] SLOW_HIGH_WINDOW",
+   "[exports] durationOfCalmRawStateSeries",
+   "[exports] quantile"
+  ],
+  "src/source-holidays.ts": [
+   "[exports] NO_HOLIDAY_IDS"
+  ],
+  "src/store-memory.ts": [
+   "[files] src/store-memory.ts"
+  ],
+  "src/store-rows.ts": [
+   "[exports] ALERT_COLUMNS_WITH_PANEL",
+   "[types] PersistedCissEntry"
+  ],
+  "src/store.ts": [
+   "[exports] SupabaseStore",
+   "[exports] assertStoreMode",
+   "[types] LegPillarRow"
+  ],
+  "src/synth-cuts.ts": [
+   "[exports] SYNTH_AMBER_PCTILE",
+   "[exports] SYNTH_RED_PCTILE",
+   "[exports] SYNTH_VEL_WINDOW",
+   "[exports] computeSynthCutsDetailed",
+   "[exports] priorThresholds",
+   "[exports] synthAxesFor",
+   "[exports] synthCutSeries",
+   "[exports] synthCutsDegraded",
+   "[types] SynthCutSeries"
+  ],
+  "src/t1dial.ts": [
+   "[exports] ARMED_UNFIRED_CAP",
+   "[exports] TECH_CONFIRMER_MEMBERS",
+   "[exports] TECH_LEGS",
+   "[exports] applyCrisisGate",
+   "[exports] firingSplit",
+   "[exports] memberTone",
+   "[exports] restateDialVocabulary",
+   "[types] MemberTone"
+  ],
+  "src/threshold-config.ts": [
+   "[exports] REACHABLE_IDS",
+   "[exports] RED_LEG_INERT_IDS",
+   "[exports] validateMultiplierConfig"
+  ],
+  "src/treasury.ts": [
+   "[exports] stopTreasuryMemo"
+  ],
+  "src/v-bear.ts": [
+   "[exports] V_MIN_DRAWDOWN",
+   "[exports] fallVelocity"
+  ]
+ }
+}

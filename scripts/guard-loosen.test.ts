@@ -19,7 +19,7 @@ it("rows", () => {
 `;
 const BASE: Record<string, string> = {
   "scripts/size-ceilings.json": '{"LIMIT":600,"ceilings":{"a.ts":750},"note":"x"}\n',
-  "scripts/knip-prod-baseline.json": '["a","b"]\n',
+  "scripts/knip-allowlist/a.json": '["a","b"]\n',
   "eslint-suppressions.json": '{"a.ts":{"r":{"count":2}}}\n',
   "src/x-roster.test.ts": ROSTER(""),
   ".claude/hooks/h.mjs": "x\n",
@@ -44,7 +44,7 @@ describe("commit-msg guard-loosening gate", () => {
   const add = (exit: 0 | 1, label: string) => want.push(`${exit} ${label}`);
   afterAll(() => rmSync(tmp, { recursive: true, force: true }));
   beforeAll(() => {
-    for (const d of ["scripts", "src", ".claude/hooks", ".hooks"]) mkdirSync(join(tmp, d), { recursive: true });
+    for (const d of ["scripts/knip-allowlist", "src", ".claude/hooks", ".hooks"]) mkdirSync(join(tmp, d), { recursive: true });
     for (const [p, body] of Object.entries(BASE)) writeFileSync(join(tmp, p), body);
     symlinkSync(join(ROOT, "node_modules"), join(tmp, "node_modules"));
     symlinkSync(join(ROOT, "scripts/guard-loosen.ts"), join(tmp, "scripts/guard-loosen.ts"));
@@ -70,10 +70,12 @@ describe("commit-msg guard-loosening gate", () => {
       [1, "LIMIT set to a string", { "scripts/size-ceilings.json": '{"LIMIT":"Infinity","ceilings":{"a.ts":750},"note":"x"}\n' }],
       [0, "ceiling key removed", { "scripts/size-ceilings.json": '{"LIMIT":600,"ceilings":{},"note":"x"}\n' }],
       [1, "LIMIT raised", { "scripts/size-ceilings.json": '{"LIMIT":601,"ceilings":{"a.ts":750},"note":"x"}\n' }],
-      [1, "knip entry added", { "scripts/knip-prod-baseline.json": '["a","b","c"]\n' }],
-      [0, "knip entry removed", { "scripts/knip-prod-baseline.json": '["a"]\n' }],
-      [1, "knip baseline deleted", { "scripts/knip-prod-baseline.json": null }],
-      [1, "knip baseline no longer JSON", { "scripts/knip-prod-baseline.json": '["a",\n' }],
+      [1, "knip entry added", { "scripts/knip-allowlist/a.json": '["a","b","c"]\n' }],
+      [0, "knip entry removed", { "scripts/knip-allowlist/a.json": '["a"]\n' }],
+      [1, "knip baseline file added", { "scripts/knip-allowlist/b.json": '{"prod":{"src/a.ts":["[exports] x"]}}\n' }],
+      [0, "empty knip baseline file added", { "scripts/knip-allowlist/b.json": '{"prod":{}}\n' }],
+      [1, "knip baseline deleted", { "scripts/knip-allowlist/a.json": null }],
+      [1, "knip baseline no longer JSON", { "scripts/knip-allowlist/a.json": '["a",\n' }],
       [1, "eslint suppression count rose", { "eslint-suppressions.json": '{"a.ts":{"r":{"count":3}}}\n' }],
       [0, "eslint suppression entry pruned", { "eslint-suppressions.json": "{}\n" }],
       [0, "eslint suppression count fell", { "eslint-suppressions.json": '{"a.ts":{"r":{"count":1}}}\n' }],

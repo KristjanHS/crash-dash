@@ -1,5 +1,5 @@
-// knip over src+api: default arm (entry exports included) = no unused export outside ROSTER;
-// --production arm = ratchet on scripts/knip-prod-baseline.json; seamReport = a test seam is tagged
+// knip over src+api: default arm (entry exports included) = no unused export outside the roster;
+// --production arm = ratchet on the baseline (both from scripts/knip-allowlist/*.json); seamReport = a test seam is tagged
 // `/** @internal */`, never a baseline row, and the tag sits only on a test seam.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { expectClean, loadTs, SCAN_HOOK_TIMEOUT, type FailMessage, type Row, type ScanReport } from "../src/source-scan.test-helpers.js";
 
 const KINDS = ["files", "exports", "types", "enumMembers", "namespaceMembers"] as const;
-const BASELINE = "scripts/knip-prod-baseline.json";
+const ALLOW_DIR = "scripts/knip-allowlist";
 /** The gate's scope: scripts/ are entries only, never gated. */
 const IN_SCOPE = /^(src|api)\//;
 /** Exports the Vercel runtime calls by name: nothing in the repo imports them. */
@@ -38,12 +38,20 @@ const REASONS: Readonly<Record<string, (r: Row) => string | null>> = {
   handler: (r) => (r.file.startsWith("api/") && HANDLER_EXPORTS.has(r.code) ? null : `not a route export of an api/ file`),
 };
 
-const ROSTER: readonly Row[] = [
-  { file: "src/disclaimer.ts", code: "DISCLAIMER_LONG", count: 1, reason: "parity: src/disclaimer-parity.test.ts reads the literal from source text" },
-  { file: "api/exposure.ts", code: "GET", count: 1, reason: "handler: Vercel route, no test imports it" },
-  { file: "api/replay.ts", code: "GET", count: 1, reason: "handler: Vercel route, no test imports it" },
-  { file: "api/cron/run.ts", code: "GET", count: 1, reason: "handler: Vercel cron route, no test imports it" },
-];
+/** One allowlist file: `roster` / `prod` rows keyed by module, `devImporters` globs. */
+interface Allow { devImporters?: string[]; roster?: Record<string, Omit<Row, "file">[]>; prod?: Record<string, string[]> }
+/** Every `*.json` of `dir` in name order: a later file's module key replaces an earlier one, globs add up. */
+function loadAllow(dir: string): { devImporters: string[]; roster: Row[]; baseline: string[] } {
+  const parts = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")) as Allow);
+  const roster: NonNullable<Allow["roster"]> = Object.assign({}, ...parts.map((p) => p.roster));
+  const prod: NonNullable<Allow["prod"]> = Object.assign({}, ...parts.map((p) => p.prod));
+  return {
+    devImporters: parts.flatMap((p) => p.devImporters ?? []),
+    roster: Object.entries(roster).flatMap(([file, rows]) => rows.map((r) => ({ file, ...r }))),
+    baseline: Object.entries(prod).flatMap(([file, rows]) => rows.map((r) => `${file} ${r}`)),
+  };
+}
+const ALLOW = loadAllow(ALLOW_DIR);
 
 function rosterReport(hits: readonly KnipHit[], roster: readonly Row[]): ScanReport {
   const rostered = new Set(roster.map((r) => key(r.file, r.code)));
@@ -64,7 +72,7 @@ function rosterReport(hits: readonly KnipHit[], roster: readonly Row[]): ScanRep
 function baselineReport(hits: readonly KnipHit[], baseline: readonly string[]): ScanReport {
   const got = new Set(hits.map(label));
   const want = new Set(baseline);
-  return { hits: [], unrostered: [...got].filter((h) => !want.has(h)).sort(), stale: [...want].filter((h) => !got.has(h)).map((h) => `${BASELINE}: delete row - ${h}`), badReason: [] };
+  return { hits: [], unrostered: [...got].filter((h) => !want.has(h)).sort(), stale: [...want].filter((h) => !got.has(h)).map((h) => `${ALLOW_DIR}: delete row - ${h}`), badReason: [] };
 }
 
 /** Who an importer is: a test (incl. test-helpers), prod (`src/`/`api/`), or a script / front-end file.
@@ -82,9 +90,8 @@ interface Mod {
   users: Map<string, string[][]>;
 }
 const TEST_FILE = /\.test\.[mc]?[jt]s$|\.test-helpers\.ts$|^src\/test-helpers\.ts$/;
-const PROBE_FILE = /^scripts\/probe-[^/]+\.[mc]?ts$/;
 const KNIP_PROD_ENTRIES = (JSON.parse(readFileSync("knip.json", "utf8")) as { entry: string[] }).entry.filter((e) => e.endsWith("!")).map((e) => e.slice(0, -1));
-const devProbe = (file: string): boolean => PROBE_FILE.test(file) && !KNIP_PROD_ENTRIES.some((g) => posix.matchesGlob(file, g));
+const devProbe = (file: string): boolean => ALLOW.devImporters.some((g) => posix.matchesGlob(file, g)) && !KNIP_PROD_ENTRIES.some((g) => posix.matchesGlob(file, g));
 const BANNED_TAGS = ["public", "beta", "alias"] as const;
 
 /** A reference, not a declaration's name, a member name, or an import/export binding. */
@@ -336,7 +343,7 @@ const DEFAULT_MSG: FailMessage = {
 const PROD_MSG: FailMessage = {
   what: "export only tests or one-off scripts import (knip --production)",
   why: "a test-only export widens the module surface for a test's convenience",
-  move: `used in its own module: \`/** @internal */\`, no row · a re-export: import the defining module · test-only code: test through the public seam and drop \`export\`, or add the row to \`${BASELINE}\``,
+  move: `used in its own module: \`/** @internal */\`, no row · a re-export: import the defining module · test-only code: test through the public seam and drop \`export\`, or add the row under \`${ALLOW_DIR}\``,
   never: "add a re-export, or move the symbol into a *.test-helpers.ts to silence this; `@public`/`@beta`/`@alias`, a knip.json exclusion",
 };
 
@@ -437,7 +444,7 @@ describe("unused exports (knip)", () => {
     repo = knip(process.cwd(), "--include-entry-exports").filter((h) => IN_SCOPE.test(h.file));
     prod = knip(process.cwd(), "--production");
     ts = await loadTs();
-    seams = seamReport(ts, treeFiles(), JSON.parse(readFileSync(BASELINE, "utf8")) as string[]);
+    seams = seamReport(ts, treeFiles(), ALLOW.baseline);
   }, 60_000 + SCAN_HOOK_TIMEOUT);
 
   test("fixture: an entry's own export and a script-re-exported dead export are caught; both reports can fail", () => {
@@ -447,8 +454,24 @@ describe("unused exports (knip)", () => {
     expect([r.unrostered.length, r.stale.length, r.badReason.length, b.unrostered.length, b.stale.length]).toEqual([3, 1, 2, 3, 1]);
   });
 
+  test("allowlist files merge in name order: a later file's module key replaces an earlier one, other modules and globs add up", () => {
+    const dir = mkdtempSync(join(tmpdir(), "knip-allow-"));
+    try {
+      writeFileSync(join(dir, "b.json"), '{ "devImporters": ["scripts/b-*.ts"], "roster": { "src/a.ts": [] }, "prod": { "src/a.ts": ["[exports] z"], "src/c.ts": ["[types] T"] } }');
+      writeFileSync(join(dir, "a.json"), '{ "devImporters": ["scripts/a-*.ts"], "roster": { "src/a.ts": [{ "code": "x", "count": 1, "reason": "handler: r" }], "src/b.ts": [{ "code": "y", "count": 2, "reason": "parity: r" }] }, "prod": { "src/a.ts": ["[exports] x", "[exports] y"], "src/b.ts": ["[files] src/b.ts"] } }');
+      writeFileSync(join(dir, "notes.txt"), "not json");
+      expect(loadAllow(dir)).toEqual({
+        devImporters: ["scripts/a-*.ts", "scripts/b-*.ts"],
+        roster: [{ file: "src/b.ts", code: "y", count: 2, reason: "parity: r" }],
+        baseline: ["src/a.ts [exports] z", "src/b.ts [files] src/b.ts", "src/c.ts [types] T"],
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   test("default arm: every unused export is deleted, un-exported or rostered", () => {
-    expectClean(rosterReport(repo, ROSTER), DEFAULT_MSG);
+    expectClean(rosterReport(repo, ALLOW.roster), DEFAULT_MSG);
   });
 
   test("fixture: `@internal` hides a dead export from --production only, and the default arm still sees it (pins the tag's semantics across knip upgrades)", () => {
@@ -456,7 +479,7 @@ describe("unused exports (knip)", () => {
   });
 
   test("--production arm: test-only exports match the baseline", () => {
-    expectClean(baselineReport(prod, JSON.parse(readFileSync(BASELINE, "utf8")) as string[]), PROD_MSG);
+    expectClean(baselineReport(prod, ALLOW.baseline), PROD_MSG);
   });
 
   test("seam fixture: each check and each importer-resolution path fires its exact line; every decoy stays clean", () => {

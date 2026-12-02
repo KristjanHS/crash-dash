@@ -12,7 +12,9 @@ const show = (repo: string, rev: string): string | null => {
 /** One `Guard-loosened: <path> — <why>` line; the commit-msg gate and the probe's audit both read it. */
 const TRAILER = /^Guard-loosened:[ \t]*(\S+)[ \t]+(?:—|--?)[ \t]+(\S.*)$/gm;
 
-const BASELINES = /^(scripts\/knip-prod-baseline|eslint-suppressions|scripts\/size-ceilings)\.json$/;
+/** A directory of baseline files: a file added to it is scored against an empty one. */
+const BASELINE_DIRS = /^scripts\/knip-allowlist\//;
+const BASELINES = /^(scripts\/knip-allowlist\/[^/]+|eslint-suppressions|scripts\/size-ceilings)\.json$/;
 const ROSTERS = /(^|\/)[^/]*(roster|stand-ins)[^/]*\.test\.ts$/;
 const GATES = /^(\.claude\/hooks\/|\.claude\/settings[^/]*\.json$|scripts\/git-hooks\/|knip\.json$|scripts\/((size-ratchet|unused-exports)\.test|guard-loosen)\.ts$)/;
 
@@ -108,7 +110,8 @@ const normalize = (rest: string) =>
     .join("\n");
 
 /** Why `path` loosens its guard going from `before` to `after` (null = absent), or undefined. */
-export function loosening(path: string, before: string | null, after: string | null): string | undefined {
+export function loosening(path: string, head: string | null, after: string | null): string | undefined {
+  const before = head ?? (BASELINE_DIRS.test(path) ? "{}" : null);
   if (GATES.test(path)) return before === after ? undefined : "edits a gate";
   const kind = BASELINES.test(path) ? "baseline" : ROSTERS.test(path) ? "roster" : undefined;
   if (!kind || before === null) return undefined;
