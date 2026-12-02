@@ -76,11 +76,18 @@ const padDaily = (obs: Observation[]): Observation[] => {
   const pad = Array.from({ length: FIXTURE_PAD }, (_, i) => ({ ...obs[0]!, date: new Date(t[0]! - (FIXTURE_PAD - i) * DAY_MS).toISOString().slice(0, 10) }));
   return [...pad, ...obs];
 };
+const isObservations = (v: unknown): v is Observation[] =>
+  Array.isArray(v) && v.every((o: Partial<Observation> | null) => typeof o?.date === "string" && typeof o.value === "number");
+/** Every port serving a plain observation series, bar the price closes (deepened per test). */
 const deepenDailySeams = (feeds: FakeFeeds): void => {
-  const seams = [feeds.fetchSeries, feeds.fetchSovereignBars, feeds.fetchVixSeries, feeds.fetchEcbSeries, feeds.fetchNtfsSeries] as unknown as Array<Mock<(...a: unknown[]) => Promise<Observation[]>>>;
+  const seams = Object.entries(feeds).filter(([k]) => k !== "fetchDailyCloses").map(([, fn]) => fn) as unknown as Array<Mock<(...a: unknown[]) => unknown>>;
   for (const fn of seams) {
-    const base = fn.getMockImplementation()!;
-    fn.mockImplementation(async (...a) => padDaily(await base(...a)));
+    const base = fn.getMockImplementation();
+    if (base === undefined) continue;
+    fn.mockImplementation((...a) => {
+      const out = base(...a);
+      return out instanceof Promise ? out.then((v: unknown) => (isObservations(v) ? padDaily(v) : v)) : out;
+    });
   }
 };
 
