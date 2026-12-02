@@ -7,16 +7,14 @@ import { CHART_ONLY_IDS } from "./registry-composite.js";
 import { fromRunInputs } from "./run-inputs.js";
 import { G1 } from "./registry-geo.js";
 import type { Observation } from "./domain-types.js";
-import type { FeedPorts } from "./feed-ports.js";
+import { realFeeds, type FeedPorts } from "./feed-ports.js";
 import { estimatorOf } from "./nowcast-score.js";
 import { oilNowcastHead } from "./run-cycle-exposure.js";
 import { degrade, drainDegradeLog, drainLateDegrades, recordDegrade, resetDegradeLog } from "./tracks.js";
-import { noFreeSource } from "./no-free-source.js";
-import { INPUT_SERIES } from "./input-series.js";
+import { NoFreeSourceError, noFreeSource } from "./no-free-source.js";
 import { SB_BENCH_ID, SB_STRAT_ID } from "./scoreboard.js";
 import {
   ALL_CMP_IDS,
-  FRED_COUNT,
   cmpIds,
   fakeFeeds,
   fakeNotify,
@@ -221,20 +219,18 @@ describe("runScoringCycle - wiring (fetch → score → persist → push)", () =
     ];
     // Superset guard: every curated census id must exist in the registry universe (∪ composite
     // components); the SB_* scoreboard rows are exempted by name — persisted rows, not registry ids.
-    {
-      // VTP is exempted by name: it is persisted+charted but ABSENT from ALL_INDICATORS (so out of
-      // ID_SETS), exactly like the SB_* scoreboard rows — see registry-composite.ts.
-      const KNOWN = new Set([
-        ...ID_SETS.all,
-        ...ALL_CMP_IDS,
-        ...CHART_ONLY_IDS,
-        SB_STRAT_ID,
-        SB_BENCH_ID,
-        "VTP",
-      ]);
-      for (const id of EXPECTED_EXTRA)
-        expect(KNOWN.has(id), `unknown census id: ${id}`).toBe(true);
-    }
+    // VTP is exempted by name: it is persisted+charted but ABSENT from ALL_INDICATORS (so out of
+    // ID_SETS), exactly like the SB_* scoreboard rows — see registry-composite.ts.
+    const KNOWN = new Set([
+      ...ID_SETS.all,
+      ...ALL_CMP_IDS,
+      ...CHART_ONLY_IDS,
+      SB_STRAT_ID,
+      SB_BENCH_ID,
+      "VTP",
+    ]);
+    for (const id of EXPECTED_EXTRA)
+      expect(KNOWN.has(id), `unknown census id: ${id}`).toBe(true);
     for (const id of EXPECTED_EXTRA) expect(ids).toContain(id);
     // Rank 11 (folded from the ex-composite test): each CMP_* component persists a display-only
     // vintage row — no scored state, no decision var, a plausible raw close mirroring its composite's date.
@@ -269,8 +265,10 @@ describe("runScoringCycle - wiring (fetch → score → persist → push)", () =
     // through the `fetchVixSeries` port — a "tidy fetchVixTermLegs into vix_term.ts" would bypass it and trip here.
     expect(feeds.fetchVixSeries).toHaveBeenCalledTimes(2);
     expect(alert.bottomState).toBe("CALM");
-    // Exactly registry ∪ extras, nothing else (the "no surprise rows" half of the old count).
-    expect(ids.size).toBe(FRED_COUNT + EXPECTED_EXTRA.length);
+    // No surprise rows: exactly the known universe less the rows a calm run stores no reading for — the raw
+    // display-only inputs (VIX/VIX3M aside), the context row and the two depth-starved chart-only ids (HCX/VXNT).
+    const unstored = new Set([...ID_SETS.raw.filter((id) => id !== "VIX" && id !== "VIX3M"), ...ID_SETS.context, "HCX", "VXNT"]);
+    expect([...ids].sort()).toEqual([...KNOWN].filter((id) => !unstored.has(id)).sort());
     // Feed-date collector: every daily id the run
     // persisted is recorded — the one grid source `lagCalendarsFrom` reads. CMP_*/VIX/VIX3M ride a parent's fetch.
     {
@@ -327,10 +325,9 @@ describe("injected feed ports + store", () => {
     const own = new InMemoryStore();
     seedHyoasCalib(own);
     const alert = await runCycleWith(feeds, own);
-    // fetchDramSpot serves only the input roster's snapshot rows — a roster without one leaves that port unread;
-    // fetchHourlyBars has no EOD consumer; fetchOfficialLeg has no consumer at all since its spread cards retired.
-    const unreached = ["fetchOfficialLeg", ...(INPUT_SERIES.some((s) => s.feed === "snapshot") ? [] : ["fetchDramSpot"]), "fetchHourlyBars"];
-    expect(Object.entries(feeds).filter(([, f]) => f.mock.calls.length === 0).map(([k]) => k)).toEqual(unreached);
+    // A port the run leaves unread is one with no source behind it: its real binding throws NoFreeSourceError.
+    const unread = Object.entries(feeds).filter(([, f]) => f.mock.calls.length === 0).map(([k]) => k as keyof FeedPorts);
+    for (const port of unread) await expect((realFeeds[port] as () => Promise<unknown>)(), port).rejects.toBeInstanceOf(NoFreeSourceError);
     expect(await own.getLastAlert({ withPanel: true, withRunInputs: true })).toEqual(alert);
     expect(await store.getLastAlert()).toBeNull();
     // No feed namespace reached past its port: each one ends on the wire, which is the hook's fetch backstop.

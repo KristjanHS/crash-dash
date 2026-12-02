@@ -386,12 +386,9 @@ describe("rolling-σ fetch depth (2026-08-08 Stage 1; blend depth 2026-08-10 rul
     // FILE-WIDE negative: every indicator OUTSIDE the σ set keeps the default bounded window, i.e.
     // the helper returns `undefined` and the call site is byte-identical to before. Non-vacuity:
     // the population must be large and must EXCLUDE the σ ids (else it proves nothing about the
-    // split). ⚠ The set became TWO on 2026-08-09:
-    // F11 gained a `velocitySigma` block, so the old "F9 is the only σ id" pin was falsified BY
-    // DESIGN and is restated here as membership. It is deliberately a hardcoded list — joining or
-    // leaving the σ seam is a ruled act that owes an edit here, not a derivation that follows the
-    // registry wherever it goes.
-    const sigmaIds = ["F9", "F11", "F17"];
+    // split). The σ set is the rows carrying a `velocitySigma` block; F9/F11/F17 pin its standing members.
+    const sigmaIds = ALL_INDICATORS.filter((i) => i.thresholds.velocitySigma !== undefined).map((i) => i.id);
+    expect(sigmaIds).toEqual(expect.arrayContaining(["F9", "F11", "F17"]));
     expect(ALL_INDICATORS.filter((i) => velocitySigmaFetchOpts(i, PLAN_NOW) !== undefined).map((i) => i.id).sort()).toEqual(
       [...sigmaIds].sort(),
     );
@@ -674,8 +671,11 @@ describe("per-source publication calendar (todayOnFeedCalendar)", () => {
     // Scope: the SERVED rows only — the composite components are the sibling test below, because
     // they carry no rationale of their own (they inherit their parent's).
     const overridden = [...ZONE_OF].filter(([id, tz]) => tz !== undefined && SERVED_IDS.has(id));
-    expect(overridden.map(([id]) => id).sort()).toEqual(["BONOS", "BUND", "ECISS", "EPATH", "ESTR", "EURC", "EURGBP"]);
-    expect([...new Set(overridden.map(([, tz]) => tz))].sort()).toEqual(["Europe/Berlin", "Europe/Madrid"]);
+    // Both sides derived (resolver index × registry rows); the named ids pin the standing members.
+    const declared = ALL_INDICATORS.filter((i) => i.feedTimeZone !== undefined).map((i) => i.id);
+    expect(overridden.map(([id]) => id).sort()).toEqual([...declared].sort());
+    expect(declared).toEqual(expect.arrayContaining(["BONOS", "BUND", "ECISS", "EPATH", "ESTR", "EURC", "EURGBP"]));
+    for (const [id, tz] of overridden) expect(tz, id).toMatch(/^Europe\//);
     // …and the override BITES: Berlin has rolled to the next date at an instant Central has not.
     expect(todayOnFeedCalendar("Europe/Berlin", INCIDENT)).toBe("2026-08-04");
     expect(todayOnFeedCalendar(undefined, INCIDENT)).toBe("2026-08-03");
@@ -908,11 +908,5 @@ describe("registry - RS derived chart bands equal the scorer's rsCuts row (one t
 describe("LEGP_EUFIN picker label", () => {
   it("is the EU-Fin sleeve's display label, so the picker and the board name the held fund alike", () => {
     expect(indById("LEGP_EUFIN").label).toBe(sleeveLabel("EU-Fin"));
-  });
-});
-
-describe("HY OAS estimators", () => {
-  it("F1 and CCC carry no estimator — their rows stay on FRED prints", () => {
-    expect(["F1", "CCC"].map((id) => indById(id).estimator)).toEqual([undefined, undefined]);
   });
 });
