@@ -10,6 +10,8 @@ home for USER-owed items — anything only the user can judge or decide).
 ## Open
 
 
+⚠ **Early January, Treasury's current-year archive CSV 404s before its first print — `fetchTreasuryCurveSafe` records a degrade even when the year−1 fallback rescues the graft** · seam: `src/treasury.ts` `onFail` / `src/indicator-feed.ts` `graftTreasuryHeadFor` · falsifier: a test with a 404 for `year` + good `year−1` asserting no `onFail`.
+
 ⚠ **`REDERIVE=0` smoke-cron passes on a seam-stamped write (runAt−1 ms) when the run is killed (504) before `recordReadings`** — no slot sentinel in that mode · seam: `scripts/smoke-cron.sh` REDERIVE=0 branch · falsifier: a `REDERIVE=0` prod scoring cron trigger against a run killed after its seam write must exit 1.
 
 
