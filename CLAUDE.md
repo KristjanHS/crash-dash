@@ -14,7 +14,7 @@ today is still the crash-detection base** below, being evolved toward it.
 
 Canonical design (as-built): `bigtech-crash-dashboard-design-v4.md`. Durable load-bearing gotchas:
 `docs/reference.md` §[arch] 9. Cross-file design invariants — plus §[live], the standing closures and live constraints (`grep -n '^## '` is the index). Open decisions + assistant-owed follow-ups: `docs/backlog.md`; auto-memory `project_state.md` holds only the live pointer.
-**Writable `.md` targets** — `docs/plans/**`, `reference.md`, `backlog.md`, the two `*-provenance.md`, `claim-verification*` (+ auto-memory `MEMORY.md`/`project_state.md` under `~/.claude/`, `running.md` §Agent tooling), plus auto-memory `<topic>.md` frozen-but-not-sealed (a mint only against a deletion in the same write); every other `.md` is read-only. Admission rows: `.claude/rules/doc-writing.md`.
+**Writable `.md` targets** — `docs/plans/**`, `reference.md`, `backlog.md`, the two `*-provenance.md`, `claim-verification*`, the cold-reader entry pages (`doc-writing.md` row) (+ auto-memory `MEMORY.md`/`project_state.md` under `~/.claude/`, `running.md` §Agent tooling), plus auto-memory `<topic>.md` frozen-but-not-sealed (a mint only against a deletion in the same write); every other `.md` is read-only. Admission rows: `.claude/rules/doc-writing.md`.
 The dashboard currently fetches indicators (FRED credit spreads),
 scores each Green/Amber/Red (per-site confirmation buffers — indicator-level is same-day, the 2-close fold
 survives on the state-series folds — are enumerated in `FOLD_BY_SITE`, `src/domain-fold.ts`),
