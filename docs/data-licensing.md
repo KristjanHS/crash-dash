@@ -88,5 +88,5 @@ Some inputs have no free source wired into this code. Their fetch port throws `N
 falls back, and the miss is logged to the run's degrade trace instead of aborting the run. Today that
 covers daily equity/ETF prices (`src/prices.ts`), hourly price bars, volatility-index closes, index
 end-of-day closes, sovereign-yield bars and quotes, official 10-year yield legs, DRAM spot prices and the
-CAPE history (`src/feed-ports.ts`), plus every `REFUSED_SERIES` id. Indicators that depend on them run
+CAPE history (`src/feed-providers.ts`), plus every `REFUSED_SERIES` id. Indicators that depend on them run
 degraded, and the numbers they would contribute are absent.

@@ -20,12 +20,12 @@ Only free sources are wired in. Licences and attribution are in [data-licensing.
 If you hold your own data licences, the code is built around ports you can bind:
 
 - Feed ports, in `src/feed-ports.ts`. A series with no free source throws `NoFreeSourceError`
-  (`src/no-free-source.ts`). Six `FeedPorts` members are `noFreeSource()` bindings, one slot each:
+  (`src/no-free-source.ts`). Six `FeedPorts` members are `noFreeSource()` bindings in `src/feed-providers.ts`, one slot each:
   `fetchHourlyBars` (hourly bars), `fetchSovereignBars` and `fetchSovereignQuote` (sovereign-yield bars and
   live quotes), `fetchOfficialLeg` (official 10y yield legs), `fetchCape` (monthly CAPE) and `fetchDramSpot`
   (DRAM spot). `fetchDailyCloses` (daily adjusted closes) is a member too, but it is not a `noFreeSource()`
   binding; `src/prices.ts` raises `NoFreeSourceError` itself, behind its close cache. Two more slots in the
-  same file are source ports outside `FeedPorts`: `fetchIndexEod` (index end-of-day closes,
+  same module are source ports outside `FeedPorts`: `fetchIndexEod` (index end-of-day closes,
   injectable into `fetchOfficialLeg`) and the vol-index closes that the real `fetchSeries` binding reads; both are `noFreeSource()`
   bindings. The caller's `degrade()` serves its fallback and logs the miss to the run's degrade trace. The
   intraday, fallback and quote-graft code stays in, so a provider plugs into the same port.
