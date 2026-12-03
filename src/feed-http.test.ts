@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { clearRunBudget, startRunBudget } from "./fetch-budget.js";
-import { type FeedHttpOpts, fetchJson, fetchOk, fetchParsed, fetchText, HttpStatusError } from "./feed-http.js";
+import { type FeedHttpOpts, fetchBytes, fetchJson, fetchOk, fetchParsed, fetchText, HttpStatusError } from "./feed-http.js";
 
 type Call = { url: string; init?: RequestInit };
 
@@ -81,6 +81,18 @@ describe("fetchText / fetchJson (one attempt by default)", () => {
     const { opts } = retryOpts(fetchImpl, { retryOn });
     await expect(fetchJson("https://x", (u) => u, { ...opts, badJson })).rejects.toThrow(/^bad <html> true$/);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("fetchBytes", () => {
+  test("returns the body's bytes unchanged, non-UTF-8 ones included", async () => {
+    const { fetchImpl } = wire(new Response(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0x00, 0xff])));
+    expect([...(await fetchBytes("https://x/f.xls", { fetchImpl, timeoutMs: 1_000, label: "X" }))]).toEqual([0xd0, 0xcf, 0x11, 0xe0, 0x00, 0xff]);
+  });
+
+  test("a non-OK throws the label message", async () => {
+    const { fetchImpl } = wire(bad(503, "Busy"));
+    await expect(fetchBytes("https://x/f.xls", { fetchImpl, timeoutMs: 1_000, label: "X fetch failed" })).rejects.toThrow(/^X fetch failed: 503 Busy$/);
   });
 });
 
