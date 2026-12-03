@@ -153,7 +153,8 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.112.0",
-    "@vercel/functions": "3.9.3"
+    "@vercel/functions": "3.9.3",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
