@@ -189,6 +189,17 @@ describe("the per-run memo", () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
+  test("each curve reads its per-year archive CSV", async () => {
+    const spy = stub(ok);
+    await fetchTreasuryCurveSafe("nominal", 2026, { fetchImpl: spy });
+    await fetchTreasuryCurveSafe("real", 2025, { fetchImpl: spy });
+    const base = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives";
+    expect(spy.mock.calls.map((c) => String((c as unknown[])[0]))).toEqual([
+      `${base}/par-yield-curve-rates-2026.csv`,
+      `${base}/par-real-yield-curve-rates-2025.csv`,
+    ]);
+  });
+
   test("a non-OK status degrades to an empty map, never a throw, and warns naming the curve", async () => {
     const fetchImpl = stub(() => Promise.resolve(new Response("nope", { status: 503 })));
     const warned: unknown[][] = [];

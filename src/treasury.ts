@@ -2,8 +2,8 @@
  * Data layer: keyless US Treasury daily yield curves — the same-day HEAD for rate ids FRED publishes
  * T+1. FRED stays the history.
  *
- *   <BASE>/<year>/all?type=daily_treasury_yield_curve       nominal — "10 YR" ≡ DGS10, "2 YR" ≡ DGS2
- *   <BASE>/<year>/all?type=daily_treasury_real_yield_curve  real    — "10 YR" ≡ DFII10
+ *   <BASE>/par-yield-curve-rates-<year>.csv       nominal — "10 YR" ≡ DGS10, "2 YR" ≡ DGS2
+ *   <BASE>/par-real-yield-curve-rates-<year>.csv  real    — "10 YR" ≡ DFII10
  *
  * ⚠ The two files spell the same tenor in DIFFERENT case ("10 Yr" vs "10 YR") — every column key here
  * is UPPERCASED, and a lookup that skips `.toUpperCase()` silently grafts nothing.
@@ -21,10 +21,10 @@ import { runMemo } from "./run-memo.js";
 
 export type TreasuryCurve = "nominal" | "real";
 
-const BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv";
-const CSV_TYPE: Record<TreasuryCurve, string> = {
-  nominal: "daily_treasury_yield_curve",
-  real: "daily_treasury_real_yield_curve",
+const BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives";
+const ARCHIVE: Record<TreasuryCurve, string> = {
+  nominal: "par-yield-curve-rates",
+  real: "par-real-yield-curve-rates",
 };
 const TIMEOUT_MS = 15_000;
 
@@ -105,12 +105,7 @@ async function fetchTreasuryCurve(
   year: number,
   { fetchImpl }: TreasuryDeps = {},
 ): Promise<Map<string, Observation[]>> {
-  const params = new URLSearchParams({
-    type: CSV_TYPE[curve],
-    field_tdr_date_value: String(year),
-    _format: "csv",
-  });
-  const url = `${BASE}/${year}/all?${params.toString()}`;
+  const url = `${BASE}/${ARCHIVE[curve]}-${year}.csv`;
   return parseTreasuryCurveCsv(await fetchText(url, { fetchImpl, timeoutMs: TIMEOUT_MS, label: `treasury ${curve} fetch failed` }));
 }
 
