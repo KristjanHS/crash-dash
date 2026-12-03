@@ -101,6 +101,11 @@ export function fetchText(url: string, opts: FeedHttpOpts): Promise<string> {
   return fetchParsed(url, (text) => text, opts);
 }
 
+/** A binary body (a workbook, an archive) — read inside the attempt, like `fetchParsed`. */
+export function fetchBytes(url: string, opts: FeedHttpOpts): Promise<Uint8Array> {
+  return withRetry(url, async (res) => new Uint8Array(await res.arrayBuffer()), opts);
+}
+
 export interface FeedJsonOpts extends FeedHttpOpts {
   /** A non-JSON body throws this instead of the SyntaxError — still inside the attempt, so `retryOn` sees it. */
   badJson?: (text: string, err: unknown) => Error;

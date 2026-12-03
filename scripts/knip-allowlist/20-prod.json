@@ -133,6 +133,9 @@
    "[exports] NOTIFY_REGIME_CUTS",
    "[exports] RATES_BRIDGE"
   ],
+  "src/feed-http.ts": [
+   "[exports] fetchBytes"
+  ],
   "src/feed-lag.ts": [
    "[exports] FEED_TZ_OF",
    "[exports] LAG_CHUNK_IDS",
