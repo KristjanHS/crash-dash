@@ -58,6 +58,24 @@ describe("per-feed session close (the 2026-11-06 `isProvisional` ruling)", () =>
     expect([isProvisional({ date: D, runAt: iso(Date.parse(bound) - 1) }, "F17"), isProvisional({ date: D, runAt: bound }, "F17")]).toEqual([true, false]);
   });
 
+  // Prod 2026-11-27 (Fri): a Sun 11-29 14:45Z run stamped KRW FINAL; the settled value landed Tue 12-01 22:55Z.
+  test("an `=X` bound is the next weekday + 24 h: Thu D+2, Fri/Sat/Sun all Tue 00:00Z; non-`=X` ids ignore the weekday", () => {
+    expect(["2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"].map((d) => provisionalBefore(d, "KRW"))).toEqual([
+      "2026-11-28T00:00:00.000Z",
+      "2026-12-01T00:00:00.000Z",
+      "2026-12-01T00:00:00.000Z",
+      "2026-12-01T00:00:00.000Z",
+    ]);
+    const fri = (runAt: string) => isProvisional({ date: "2026-11-27", runAt }, "KRW");
+    expect([fri("2026-11-29T14:45:00Z"), fri("2026-11-30T22:00:00Z"), fri("2026-12-01T00:00:00Z")]).toEqual([true, true, false]);
+    expect([...finalDates([{ date: "2026-11-27", runAt: "2026-11-29T14:45:00Z" }], "KRW")]).toEqual([]);
+    expect([provisionalBefore("2026-11-27", "COPPER"), provisionalBefore("2026-11-27", "SPY"), provisionalBefore("2026-11-27")]).toEqual([
+      "2026-11-28T06:00:00.000Z",
+      "2026-11-27T21:05:00.000Z",
+      "2026-11-27T21:05:00.000Z",
+    ]);
+  });
+
   // Prod 2026-10-26: the 22:56Z EOD row held HG=F's last trade (6.5515 vs settle 6.508); 11-04's 11-05 04:56Z row held the settle.
   test("a COPPER EOD write is provisional; its next-morning rewrite is final", () => {
     const at = (iso: string) => isProvisional({ date: "2026-10-26", runAt: iso }, "COPPER");

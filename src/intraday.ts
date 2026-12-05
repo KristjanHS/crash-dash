@@ -61,7 +61,7 @@ export async function readIntradaySlot<A>(
 /**
  * Per-feed finality bound, keyed by stored id: a write made this many minutes or more past its obs date's 00:00Z is
  * final (the 2026-11-06 `isProvisional` ruling); an id absent here takes `INTRADAY_CUTOFF_UTC_MIN`.
- * the closes-feed `=X`-fed ids at 48 h: label D's settled value lands only when the bar stamped D+1 settles (`parseClosesChart`).
+ * the closes-feed `=X`-fed ids at (next weekday after D) + 24 h — 48 h Mon–Thu, 96 h Fri (`finalityUtcMin`): label D's settled value lands only when the bar stamped the next weekday settles (`parseClosesChart`).
  * COPPER (`HG=F`) at D+1 06:00Z, a STATED margin past the observed 04:56Z settle: the closes provider swaps the EOD last trade (22:56Z) for the COMEX settle overnight.
  * Keys = the `feed: "snapshot"` `INPUT_SERIES` ids ∪ every `=X`-fed stored id ∪ COPPER (pinned in `intraday.test.ts`).
  */
@@ -79,22 +79,31 @@ export const SESSION_CLOSE_UTC_MIN: Readonly<Record<string, number>> = {
   COPPER: COMEX_SETTLED_UTC_MIN, // HG=F
 };
 
-/** The session-close minute `isProvisional` draws for stored id `id`; no id / unmapped ⇒ the all-markets UTC cutoff. */
+/** The session-close minute of stored id `id`; no id / unmapped ⇒ the all-markets UTC cutoff. */
 function sessionCloseUtcMin(id?: string): number {
   return (id === undefined ? undefined : SESSION_CLOSE_UTC_MIN[id]) ?? INTRADAY_CUTOFF_UTC_MIN;
 }
 
-/** True when the row was written before its own obs date's session close (`sessionCloseUtcMin(id)`) — an in-progress
+/** The finality minute `isProvisional` draws for obs date `date` of id `id`: its session close, an `=X` id's pushed
+ *  past a weekend to (next weekday after `date`) + 24 h (Fri +48 h, Sat +24 h). */
+function finalityUtcMin(date: string, id?: string): number {
+  const min = sessionCloseUtcMin(id);
+  if (min !== FX_SETTLED_UTC_MIN) return min;
+  const dow = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return min + (dow === 5 ? 2 : dow === 6 ? 1 : 0) * 24 * 60;
+}
+
+/** True when the row was written before its own obs date's finality bound (`finalityUtcMin`) — an in-progress
  *  bar an EOD run will supersede. Pass the row's stored `id` wherever it is in scope: without it the UTC cutoff applies.
  *  Epoch-ms compare (Postgres emits `+00:00`); no `runAt` ⇒ false. */
 export function isProvisional(p: { date: string; runAt?: string }, id?: string): boolean {
   if (p.runAt === undefined) return false;
-  return Date.parse(p.runAt) < Date.parse(`${p.date}T00:00:00Z`) + sessionCloseUtcMin(id) * 60_000; // ≡ provisionalBefore, sans ISO round-trip (hot: every stored row, every cycle)
+  return Date.parse(p.runAt) < Date.parse(`${p.date}T00:00:00Z`) + finalityUtcMin(p.date, id) * 60_000; // ≡ provisionalBefore, sans ISO round-trip (hot: every stored row, every cycle)
 }
 
 /** The `run_at` bound `isProvisional` draws for obs date `date` of id `id` (ISO instant): a row written earlier is provisional. */
 export function provisionalBefore(date: string, id?: string): string {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + sessionCloseUtcMin(id) * 60_000).toISOString();
+  return new Date(Date.parse(`${date}T00:00:00Z`) + finalityUtcMin(date, id) * 60_000).toISOString();
 }
 
 /** The stored dates an insert-missing writer may treat as done: a provisional or `estimated` row counts as
