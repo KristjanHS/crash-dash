@@ -998,7 +998,7 @@ wireHoverReadout({
 
 // Note: the parameter is the fetch payload, NOT the module state container —
 // named `payload` so `state.lastView` below refers to the container (D12).
-let deepLinkPending = true; // the boot `?ind=` intake fires once (render below)
+let deepLinkPending = true; // the boot `?ind=` / `?leg=` intake fires once (render below)
 
 function render(payload) {
   els.message.hidden = true;
