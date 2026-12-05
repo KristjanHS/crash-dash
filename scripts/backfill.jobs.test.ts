@@ -724,6 +724,21 @@ describe("backfillBottom (hermetic, stub feeds)", () => {
       expect(second.perLeg[id]).toBe(0);
     }
   });
+
+  it("writes neither leg on a date the other leg did not print (the cron's alignTermStructure join)", async () => {
+    const store = new InMemoryStore();
+    const full = obsSeries(N);
+    const gap = full[full.length - 5]!.date;
+    const deps: BottomBackfillDeps = {
+      fetchFred: vi.fn(async (series: string) => (series === VIX3M_SYMBOL ? full.filter((o) => o.date !== gap) : full)),
+    };
+    await backfillBottom(store, deps, opts);
+    for (const id of ["VIX", "VIX3M"]) {
+      const dates = (await store.getSeries(id, 100_000)).map((r) => r.date);
+      expect(dates.length).toBeGreaterThan(0);
+      expect(dates).not.toContain(gap);
+    }
+  });
 });
 
 describe("backfillDownsideBreaks (hermetic, stub feed — COMPUTED downside-break series)", () => {

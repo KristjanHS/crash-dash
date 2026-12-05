@@ -257,7 +257,7 @@ type FredFetchOpts = { fullHistory?: boolean; since?: string };
 const BOTTOM_LEGS: { id: string; fetch: (deps: BottomBackfillDeps, opts: FredFetchOpts) => Promise<Observation[]> }[] =
   BOTTOM_INDICATORS.map((ind) => ({ id: ind.id, fetch: (d, o) => d.fetchFred(ind.series, o) }));
 
-/** Seed the two VIX-bottom legs as raw series — backfillPension's body over the FRED seam. */
+/** Seed the two VIX-bottom legs as raw series, each only on dates the other leg printed (fetched or stored) — the cron's `alignTermStructure` join. */
 export async function backfillBottom(
   store: Store,
   deps: BottomBackfillDeps,
@@ -270,25 +270,29 @@ export async function backfillBottom(
   const reshadowAll = reshadowAllSet(opts.reshadowAll, BOTTOM_LEGS.map((l) => l.id), "bottom leg");
   const perLeg: Record<string, number> = {};
   let inserted = 0;
+  const legs: { id: string; full: boolean; plan: Exclude<FetchPlan, { mode: "skip" }> | null; fetched: Observation[] | null; stored: Awaited<ReturnType<Store["getSeries"]>>; dates: Set<string> }[] = [];
   for (const leg of BOTTOM_LEGS) {
     const full = reshadowAll.has(leg.id);
-    const plan: FetchPlan = full
+    const fp: FetchPlan = full
       ? { mode: "full" }
       : planFetch(await latestStoredDate(store, [leg.id]), RAW_WARMUP_DAYS, now, !SKIP_SAFE_IDS.has(leg.id));
-    if (plan.mode === "skip") {
-      perLeg[leg.id] = 0;
+    const plan = fp.mode === "skip" ? null : fp;
+    const fetched = plan === null ? null : await skipNoFreeSource(leg.id, () => leg.fetch(deps, fredOpts(plan)), opts.strictSources);
+    const stored = await store.getSeries(leg.id, probe);
+    const dates = new Set([...(fetched ?? []), ...stored].map((o) => o.date));
+    legs.push({ id: leg.id, full, plan, fetched, stored, dates });
+  }
+  for (const { id, full, plan, fetched, stored } of legs) {
+    if (plan === null || fetched === null) {
+      perLeg[id] = 0;
       continue;
     }
-    const fetched = await skipNoFreeSource(leg.id, () => leg.fetch(deps, fredOpts(plan)), opts.strictSources);
-    if (fetched === null) {
-      perLeg[leg.id] = 0;
-      continue;
-    }
-    const rows = priceLegReadingSeries(leg.id, trim(fetched, cutoff));
-    const existing = finalDates(await store.getSeries(leg.id, probe), leg.id);
+    const paired = fetched.filter((o) => legs.every((other) => other.dates.has(o.date)));
+    const rows = priceLegReadingSeries(id, trim(paired, cutoff));
+    const existing = finalDates(stored, id);
     const missing = writeSet(rows, existing, now, reshadowDays(plan), full);
     if (missing.length > 0) await store.recordReadings(missing, runAt);
-    perLeg[leg.id] = missing.length;
+    perLeg[id] = missing.length;
     inserted += missing.length;
   }
   return { inserted, perLeg };
