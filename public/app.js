@@ -22,11 +22,11 @@ import { createState, guardToken, isCurrent } from "./app-state.js";
 import { writeBoot } from "./refetch-gate.js";
 import { loadDashboard } from "./load-cycle.js";
 import { HELP_GLYPH_CLASS } from "./help-decorate.js";
-import { deepLinkIndicatorId } from "./detail-jump.js";
+import { deepLinkIndicatorId, deepLinkLeg } from "./detail-jump.js";
 import { decorateHelp, setHTML, wireHelpBar } from "./help-bar.js";
 import { INDICATOR_DESC } from "./indicator-desc.js";
 import { idIfDistinct } from "./leading-name.js";
-import { topIndicatorsFor, DEFAULT_LEG } from "./leg-top.js";
+import { topIndicatorsFor, DEFAULT_LEG, LEG_TOP } from "./leg-top.js";
 import { readLegChartPos, writeLegChartPos } from "./leg-chart.js";
 import { velocityChipLabel, velocityTip } from "./velocity-span.js";
 import {
@@ -1034,9 +1034,12 @@ function render(payload) {
   // `?ind=<id>` deep link (a /lab chip's "Open … indicator detail" row, detail-jump.js): consumed
   // on the FIRST paint only, validated against the served metas — an unknown id keeps the prompt.
   // onCardActivate renders Zone D itself (then scrolls), so it replaces the plain render here.
+  // `?leg=<LEG_TOP key>` (/lab's re-entry head, docs/<leg>.md) opens that leg's top-10 the same way; `?ind=` wins.
   const deepId = deepLinkPending ? deepLinkIndicatorId(location.search, view.indicators) : null;
+  const deepLeg = deepLinkPending && !deepId ? deepLinkLeg(location.search, Object.keys(LEG_TOP)) : null;
   deepLinkPending = false;
   if (deepId) void onCardActivate(deepId);
+  else if (deepLeg) void onLegActivate(deepLeg);
   else void renderZoneD();
 }
 
@@ -1128,6 +1131,16 @@ async function onCardActivate(id) {
   await renderZoneD();
   if (!isCurrent(state, token)) return; // selection moved on
   els.zoneD.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+// --- Leg deep link: open that leg's top-10 in Zone D's detail tab ------------
+
+async function onLegActivate(legId) {
+  setState("zoneD", { tab: "detail", indicatorId: null, legId });
+  const token = guardToken(state, ["zoneD.tab", "zoneD.legId"]);
+  await renderZoneD();
+  if (!isCurrent(state, token)) return; // selection moved on
+  els.zoneD.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // Delegated on #dashboard, not zone-C: the pension / VIX-bottom / bubble leg cards
