@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { CHIP_SELECTOR, chipDetailTarget, deepLinkIndicatorId, detailJumpUrl } from "./detail-jump.js";
+import { CHIP_SELECTOR, chipDetailTarget, deepLinkIndicatorId, deepLinkLeg, detailJumpUrl, legTopUrl } from "./detail-jump.js";
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const chip = (id, text = id, matches = true) => ({
@@ -74,5 +74,19 @@ describe("help-bar.js seam pins (source-level - the sheet renders in the browser
   it("the dashboard caller passes no options - no row can ever render there", () => {
     const app = read("./app.js");
     expect(app).toMatch(/^wireHelpBar\(els\.dashboard, els\.helpBar\);/m);
+  });
+});
+
+describe("leg deep link", () => {
+  const LEGS = ["Semis", "S&P IT"];
+  it("url encodes the leg (an `&` must not split the query) and round-trips through the intake", () => {
+    expect(legTopUrl("S&P IT")).toBe("/?leg=S%26P%20IT#zone-d");
+    expect(deepLinkLeg(legTopUrl("S&P IT").split("#")[0].slice(1), LEGS)).toBe("S&P IT");
+  });
+  it("intake: an unknown / absent leg ⇒ null", () => {
+    expect(deepLinkLeg("?leg=Semis", LEGS)).toBe("Semis");
+    expect(deepLinkLeg("?leg=semis", LEGS)).toBeNull();
+    expect(deepLinkLeg("", LEGS)).toBeNull();
+    expect(deepLinkLeg("?leg=Semis", null)).toBeNull();
   });
 });

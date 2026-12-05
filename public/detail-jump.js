@@ -46,3 +46,17 @@ export function deepLinkIndicatorId(search, metas) {
   if (!id || !Array.isArray(metas)) return null;
   return metas.some((m) => m.id === id) ? id : null;
 }
+
+/** Query param the dashboard reads once at boot to preselect Zone D's leg top-10 (a `LEG_TOP` key). */
+export const LEG_LINK_PARAM = "leg";
+
+/** The leg jump: the DASHBOARD's Zone D with that leg's top-10 preselected (/lab's re-entry head, docs/<leg>.md). */
+export function legTopUrl(leg) {
+  return `/?${LEG_LINK_PARAM}=${encodeURIComponent(leg)}#zone-d`;
+}
+
+/** Boot intake: the `?leg=` key when it names one of `legs` (the `LEG_TOP` keys), else null. */
+export function deepLinkLeg(search, legs) {
+  const leg = new URLSearchParams(search || "").get(LEG_LINK_PARAM);
+  return leg && Array.isArray(legs) && legs.includes(leg) ? leg : null;
+}
