@@ -279,7 +279,7 @@ export async function backfillBottom(
     const plan = fp.mode === "skip" ? null : fp;
     const fetched = plan === null ? null : await skipNoFreeSource(leg.id, () => leg.fetch(deps, fredOpts(plan)), opts.strictSources);
     const stored = await store.getSeries(leg.id, probe);
-    const dates = new Set([...(fetched ?? []), ...stored].map((o) => o.date));
+    const dates = new Set([...(fetched ?? []).map((o) => o.date), ...finalDates(stored, leg.id)]);
     legs.push({ id: leg.id, full, plan, fetched, stored, dates });
   }
   for (const { id, full, plan, fetched, stored } of legs) {
@@ -287,7 +287,7 @@ export async function backfillBottom(
       perLeg[id] = 0;
       continue;
     }
-    const paired = fetched.filter((o) => legs.every((other) => other.dates.has(o.date)));
+    const paired = fetched.filter((o) => legs.every((other) => other.id === id || other.dates.has(o.date)));
     const rows = priceLegReadingSeries(id, trim(paired, cutoff));
     const existing = finalDates(stored, id);
     const missing = writeSet(rows, existing, now, reshadowDays(plan), full);
