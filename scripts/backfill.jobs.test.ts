@@ -59,6 +59,7 @@ import {
 import { LEG_BACKFILL_YEARS } from "../src/backfill-depth.js";
 import { INPUT_SERIES } from "../src/input-series.js";
 import { VIX_SYMBOL, VIX3M_SYMBOL } from "../src/vix_term.js";
+import { priceLegReadingSeries } from "../src/pension.js";
 import { legCloseId, offLadderLegCloseId } from "../src/scoreboard.js";
 import { LADDER } from "../src/families.js";
 import { N, monthlyObs, obsSeries, opts, seedRow, sharedVirginRun, stub } from "./backfill.test-helpers.js";
@@ -738,6 +739,18 @@ describe("backfillBottom (hermetic, stub feeds)", () => {
       expect(dates.length).toBeGreaterThan(0);
       expect(dates).not.toContain(gap);
     }
+  });
+
+  it("pairs a fetched date with the other leg's STORED final row when that leg's fetch omits it", async () => {
+    const store = new InMemoryStore();
+    const full = obsSeries(N);
+    const d = full[full.length - 5]!;
+    await store.recordReadings(priceLegReadingSeries("VIX3M", [d]), opts.now.toISOString());
+    const deps: BottomBackfillDeps = {
+      fetchFred: vi.fn(async (series: string) => (series === VIX3M_SYMBOL ? full.filter((o) => o.date !== d.date) : full)),
+    };
+    await backfillBottom(store, deps, opts);
+    expect((await store.getSeries("VIX", 100_000)).map((r) => r.date)).toContain(d.date);
   });
 });
 
