@@ -172,7 +172,6 @@ const lastDegen = [...eraDays].reverse().find((i) => eraArm.sigmaAt(i)! < DEGEN_
 const diagFrom = arg("from") ?? (lastDegen === undefined ? dates[eraDays[0] ?? 0]! : dates[lastDegen + 1] ?? dates[n - 1]!);
 
 // ── formatting ────────────────────────────────────────────────────────────────────────────────
-const pad = (s: string, width: number) => s.padEnd(width);
 const num = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "—");
 const pct = (a: number, b: number) => (b ? ((100 * a) / b).toFixed(1) : "—");
 
@@ -259,7 +258,7 @@ console.log(`\n── responsiveness + fire rate (amber ${AMBER}σ / red ${RED}�
 // `corr@0` is the monotone-safe reading: contemporaneous agreement with the local truth scale.
 // `lag` is the argmax, which can jump discontinuously when the surface is flat — read them together.
 const lagMax = Number(arg("lag-max") ?? LAG_MAX_DEFAULT);
-console.log(pad("variant", 30) + pad("corr@0", 8) + pad("lag", 6) + pad("corr", 7) + pad("σp90/p10", 10) + eras.map(([e]) => pad(`A/R ${e}`, 17)).join(""));
+console.log("variant".padEnd(30) + "corr@0".padEnd(8) + "lag".padEnd(6) + "corr".padEnd(7) + "σp90/p10".padEnd(10) + eras.map(([e]) => `A/R ${e}`.padEnd(17)).join(""));
 for (const v of variants) {
   const corr0 = lagCorr(v, 0);
   let best = { lag: 0, c: -2 };
@@ -281,14 +280,14 @@ for (const v of variants) {
       if (z >= RED) red++;
       else if (z >= AMBER) amb++;
     }
-    return pad(`${pct(amb, tot)}/${pct(red, tot)}%`, 17);
+    return `${pct(amb, tot)}/${pct(red, tot)}%`.padEnd(17);
   });
   console.log(
-    pad(v.name, 30) +
-      pad(num(corr0, 3), 8) +
-      pad(best.lag >= lagMax ? `≥${lagMax}` : String(best.lag), 6) +
-      pad(num(best.c, 3), 7) +
-      pad(num(q(0.9) / q(0.1), 2), 10) +
+    v.name.padEnd(30) +
+      num(corr0, 3).padEnd(8) +
+      (best.lag >= lagMax ? `≥${lagMax}` : String(best.lag)).padEnd(6) +
+      num(best.c, 3).padEnd(7) +
+      num(q(0.9) / q(0.1), 2).padEnd(10) +
       cells.join(""),
   );
 }
@@ -301,7 +300,7 @@ for (const i of [...diagDays].sort((a, b) => oriented(b) - oriented(a))) {
 }
 peaks.sort((a, b) => a - b);
 console.log(`\n── episodes (top ${peaks.length} oriented-Δ${w} peaks, ±${EPISODE_HALF}d) · max z (amber/red days) ──`);
-console.log(pad("variant", 30) + peaks.map((p) => pad(dates[p]!.slice(0, 7), 18)).join(""));
+console.log("variant".padEnd(30) + peaks.map((p) => dates[p]!.slice(0, 7).padEnd(18)).join(""));
 for (const v of variants) {
   const cells = peaks.map((p) => {
     let maxZ = -Infinity;
@@ -314,14 +313,14 @@ for (const v of variants) {
       if (z >= RED) red++;
       else if (z >= AMBER) amb++;
     }
-    return pad(`${num(maxZ, 2)} (${amb}/${red})`, 18);
+    return `${num(maxZ, 2)} (${amb}/${red})`.padEnd(18);
   });
-  console.log(pad(v.name, 30) + cells.join(""));
+  console.log(v.name.padEnd(30) + cells.join(""));
 }
 
 // ── block 3 · chatter + today's drawn lines ───────────────────────────────────────────────────
 console.log(`\n── amber+ blocks over the diag era (raw, pre-fold) · and the line drawn at ${lastDate} ──`);
-console.log(pad("variant", 30) + pad("blocks", 8) + pad("days", 7) + pad("mean len", 10) + pad("σ today", 10) + pad(`amber (Δ${w})`, 14) + pad("red", 12));
+console.log("variant".padEnd(30) + "blocks".padEnd(8) + "days".padEnd(7) + "mean len".padEnd(10) + "σ today".padEnd(10) + `amber (Δ${w})`.padEnd(14) + "red".padEnd(12));
 for (const v of variants) {
   let blocks = 0;
   let days = 0;
@@ -337,13 +336,13 @@ for (const v of variants) {
   }
   const s = v.sigmaAt(n - 1);
   console.log(
-    pad(v.name, 30) +
-      pad(String(blocks), 8) +
-      pad(String(days), 7) +
-      pad(num(days / (blocks || 1)), 10) +
-      pad(s === undefined ? "—" : s.toFixed(4), 10) +
-      pad(s === undefined ? "—" : (AMBER * s).toFixed(4), 14) +
-      pad(s === undefined ? "—" : (RED * s).toFixed(4), 12),
+    v.name.padEnd(30) +
+      String(blocks).padEnd(8) +
+      String(days).padEnd(7) +
+      num(days / (blocks || 1)).padEnd(10) +
+      (s === undefined ? "—" : s.toFixed(4)).padEnd(10) +
+      (s === undefined ? "—" : (AMBER * s).toFixed(4)).padEnd(14) +
+      (s === undefined ? "—" : (RED * s).toFixed(4)).padEnd(12),
   );
 }
 console.log(`  current oriented Δ${w} = ${oriented(n - 1).toFixed(4)} (fires amber above the amber column)`);

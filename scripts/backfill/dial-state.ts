@@ -21,6 +21,7 @@ import { existsSync } from "node:fs";
 import { resolveStore, liveResolveDeps } from "./resolve-store.js";
 import { assembleDial } from "../../src/dial-assembly.js";
 import type { Store } from "../../src/store.js";
+import { argOf, envArg } from "../lib/cli.js";
 
 /** Store surface the backfill core needs — read the log/readings + assembleDial's series reads + write. */
 export type BackfillStore = Pick<
@@ -76,9 +77,6 @@ export async function backfillDialStateCore(
 }
 
 // ---------- args ----------
-const argOf = (argv: string[], name: string): string | undefined =>
-  argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1];
-
 export interface ParsedArgs {
   env: "local" | "prod";
   limit: number;
@@ -86,10 +84,10 @@ export interface ParsedArgs {
 }
 
 export function parseArgs(argv: string[]): ParsedArgs {
-  const env = (argOf(argv, "env") ?? "local") as "local" | "prod";
+  const env = envArg("local", argv);
   if (env !== "local" && env !== "prod") return { env: "local", limit: 0, error: `--env must be local|prod (got ${env})` };
-  const limit = Number(argOf(argv, "limit") ?? 5000);
-  if (!Number.isFinite(limit) || limit < 1) return { env, limit: 0, error: `--limit must be a positive integer (got ${argOf(argv, "limit")})` };
+  const limit = Number(argOf("limit", argv) ?? 5000);
+  if (!Number.isFinite(limit) || limit < 1) return { env, limit: 0, error: `--limit must be a positive integer (got ${argOf("limit", argv)})` };
   return { env, limit };
 }
 
