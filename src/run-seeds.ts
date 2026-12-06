@@ -424,7 +424,7 @@ export function capeOpenFloor(runAt: string): string {
 }
 
 /** Cron-path F7 CAPE seed (display card; ECY reads the live CAPE fetch, stored F7 on a failed fetch); twin of scripts/backfill.ts `backfillCape`. Rows dated in or past the
- *  run clock's UTC month are stored `estimated`, replaced every run; closed months insert-missing + `F7_REPAIR_MONTHS` value repair.
+ *  run clock's UTC month, or fetched `estimated`, are stored `estimated`, replaced every run; closed months insert-missing + `F7_REPAIR_MONTHS` value repair.
  *  ⚠ Plain try/catch, NOT `degrade`: post-`drainDegradeLog()`, a degrade event here never persists (`logDegrade` prints it via console.error). */
 export async function backfillCapeOnCron(store: Store, clock: Clock, fetchCape: FeedPorts["fetchCape"] = realFeeds.fetchCape, signal?: AbortSignal): Promise<void> {
   try {
@@ -432,9 +432,10 @@ export async function backfillCapeOnCron(store: Store, clock: Clock, fetchCape: 
     const now = new Date(runAt);
     const openFloor = capeOpenFloor(runAt);
     const repairFloor = isoDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - F7_REPAIR_MONTHS, 1)));
-    const raw = priceLegReadingSeries("F7", await fetchCape());
+    const cape = await fetchCape();
+    const raw = priceLegReadingSeries("F7", cape);
     if (raw.length === 0) return;
-    const rows = stampEstimated(raw, new Set(raw.filter((r) => r.date >= openFloor).map((r) => r.date)));
+    const rows = stampEstimated(raw, new Set(cape.filter((o) => o.estimated === true || o.date >= openFloor).map((o) => o.date)));
     const stored = await store.getSeries("F7", CAPE_PROBE_LIMIT);
     const final = finalDates(stored, "F7");
     const missing = rows.filter((r) => r.estimated === true || !final.has(r.date)); // an open-month row is rewritten every run
