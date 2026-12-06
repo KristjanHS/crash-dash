@@ -13,7 +13,6 @@ const alias = (): string => prodBaseUrl();
 const TIMEOUT_MS = 20_000;
 
 const say = (s = "") => console.log(s ? `[diag:prod] ${s}` : "");
-const pad = (s: string, n: number) => s.padEnd(n);
 
 async function get(path: string): Promise<{ res: Response; body: string } | { err: string }> {
   try {
@@ -121,11 +120,11 @@ const disagree: string[] = [];
 for (const [id, l] of L) {
   const s = S.get(id);
   if (!s) {
-    disagree.push(`${pad(id, 16)} lab notes it, status roster has NO row`);
+    disagree.push(`${id.padEnd(16)} lab notes it, status roster has NO row`);
     continue;
   }
   if ((s.age ?? null) !== (l.age ?? null))
-    disagree.push(`${pad(id, 16)} age  status=${String(s.age)}  lab=${String(l.age)}`);
+    disagree.push(`${id.padEnd(16)} age  status=${String(s.age)}  lab=${String(l.age)}`);
 }
 if (L.size === 0) say("  lab served no notes — nothing to cross-check against the roster.");
 else if (disagree.length === 0) say("  every lab note AGREES with its status roster row on age.");

@@ -191,26 +191,24 @@ const MIN_YEARS = 1;
  */
 const excludedBecause = (r: Row): string =>
   r.closes <= 1 ? "same-day fold (no confirm to bypass)" : r.years < MIN_YEARS ? "span < 1y" : "";
-const pad = (s: string, w: number): string => s.padEnd(w);
-const padL = (s: string, w: number): string => s.padStart(w);
 
 function printTable(title: string, rows: Row[], gate: number): void {
   console.log(`\n=== ${title} ===`);
   console.log(
-    `${pad("id", 8)}${padL("cls", 4)}${padL("rows", 6)}  ${pad("span", 24)}${padL("yrs", 6)}` +
-      `${padL("falseEp", 8)}${padL("/yr", 7)}${padL("falseDy", 8)}${padL("dy/yr", 7)}` +
-      `${padL("preempt", 8)}${padL("lead", 6)}${padL("supp", 6)}${padL("dis", 5)}`,
+    `${"id".padEnd(8)}${"cls".padStart(4)}${"rows".padStart(6)}  ${"span".padEnd(24)}${"yrs".padStart(6)}` +
+      `${"falseEp".padStart(8)}${"/yr".padStart(7)}${"falseDy".padStart(8)}${"dy/yr".padStart(7)}` +
+      `${"preempt".padStart(8)}${"lead".padStart(6)}${"supp".padStart(6)}${"dis".padStart(5)}`,
   );
   for (const r of rows) {
     const epr = rate(r.falseEpisodes, r.years);
     const dyr = rate(r.falseDays, r.years);
     console.log(
-      `${pad(r.id, 8)}${padL(String(r.closes), 4)}${padL(String(r.n), 6)}  ` +
-        `${pad(`${r.first}..${r.last}`, 24)}${padL(r.years.toFixed(2), 6)}` +
-        `${padL(String(r.falseEpisodes), 8)}${padL(epr.toFixed(1), 7)}` +
-        `${padL(String(r.falseDays), 8)}${padL(dyr.toFixed(1), 7)}` +
-        `${padL(String(r.preempted), 8)}${padL(r.meanLead.toFixed(2), 6)}` +
-        `${padL(String(r.suppressed), 6)}${padL(String(r.disagree), 5)}  ${excludedBecause(r)}`,
+      `${r.id.padEnd(8)}${String(r.closes).padStart(4)}${String(r.n).padStart(6)}  ` +
+        `${`${r.first}..${r.last}`.padEnd(24)}${r.years.toFixed(2).padStart(6)}` +
+        `${String(r.falseEpisodes).padStart(8)}${epr.toFixed(1).padStart(7)}` +
+        `${String(r.falseDays).padStart(8)}${dyr.toFixed(1).padStart(7)}` +
+        `${String(r.preempted).padStart(8)}${r.meanLead.toFixed(2).padStart(6)}` +
+        `${String(r.suppressed).padStart(6)}${String(r.disagree).padStart(5)}  ${excludedBecause(r)}`,
     );
   }
   const eligible = rows.filter((r) => excludedBecause(r) === "");

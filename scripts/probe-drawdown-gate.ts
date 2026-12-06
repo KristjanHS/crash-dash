@@ -257,8 +257,6 @@ function summarize(label: string, rows: Row[]): Summary {
   };
 }
 
-const pad = (s: string, n: number) => s.padEnd(n);
-const rpad = (s: string, n: number) => s.padStart(n);
 /** Stays local: the argument is ALREADY scaled to 0–100 (`Summary.pct` is `100 * fires / rows`),
  *  whereas `lib/stats.js`'s `pct` takes a 0–1 share and multiplies by 100 itself. */
 const pct = (n: number) => `${n.toFixed(1)}%`;
@@ -266,28 +264,28 @@ const pct = (n: number) => `${n.toFixed(1)}%`;
 function formatTable(title: string, rows: Summary[]): string {
   const out = [title, ""];
   out.push(
-    pad("scope", 30) +
-      rpad("closes", 8) +
-      rpad("nominal", 10) +
-      rpad("%", 8) +
-      rpad("run", 6) +
-      rpad("clipQual", 10) +
-      rpad("%", 8) +
-      rpad("run", 6) +
-      rpad("gap", 6),
+    "scope".padEnd(30) +
+      "closes".padStart(8) +
+      "nominal".padStart(10) +
+      "%".padStart(8) +
+      "run".padStart(6) +
+      "clipQual".padStart(10) +
+      "%".padStart(8) +
+      "run".padStart(6) +
+      "gap".padStart(6),
   );
   out.push("-".repeat(92));
   for (const s of rows) {
     out.push(
-      pad(s.label, 30) +
-        rpad(String(s.total), 8) +
-        rpad(String(s.nominal.fires), 10) +
-        rpad(pct(s.nominal.pct), 8) +
-        rpad(String(s.nominal.longestRun), 6) +
-        rpad(String(s.clipQualified.fires), 10) +
-        rpad(pct(s.clipQualified.pct), 8) +
-        rpad(String(s.clipQualified.longestRun), 6) +
-        rpad(String(s.gap), 6),
+      s.label.padEnd(30) +
+        String(s.total).padStart(8) +
+        String(s.nominal.fires).padStart(10) +
+        pct(s.nominal.pct).padStart(8) +
+        String(s.nominal.longestRun).padStart(6) +
+        String(s.clipQualified.fires).padStart(10) +
+        pct(s.clipQualified.pct).padStart(8) +
+        String(s.clipQualified.longestRun).padStart(6) +
+        String(s.gap).padStart(6),
     );
   }
   return out.join("\n");
@@ -301,22 +299,22 @@ function formatTable(title: string, rows: Summary[]): string {
 function formatFailOff(rows: Summary[]): string {
   const out = ["fail-OFF arm (the EXACT live gate boolean, production classifyFallShape)", ""];
   out.push(
-    pad("scope", 30) +
-      rpad("clipQual", 10) +
-      rpad("failOff", 10) +
-      rpad("%", 8) +
-      rpad("run", 6) +
-      rpad("gap↓", 6),
+    "scope".padEnd(30) +
+      "clipQual".padStart(10) +
+      "failOff".padStart(10) +
+      "%".padStart(8) +
+      "run".padStart(6) +
+      "gap↓".padStart(6),
   );
   out.push("-".repeat(92));
   for (const s of rows) {
     out.push(
-      pad(s.label, 30) +
-        rpad(String(s.clipQualified.fires), 10) +
-        rpad(String(s.failOff.fires), 10) +
-        rpad(pct(s.failOff.pct), 8) +
-        rpad(String(s.failOff.longestRun), 6) +
-        rpad(String(s.gapFailOff), 6),
+      s.label.padEnd(30) +
+        String(s.clipQualified.fires).padStart(10) +
+        String(s.failOff.fires).padStart(10) +
+        pct(s.failOff.pct).padStart(8) +
+        String(s.failOff.longestRun).padStart(6) +
+        String(s.gapFailOff).padStart(6),
     );
   }
   out.push("");

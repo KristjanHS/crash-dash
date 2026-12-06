@@ -117,7 +117,6 @@ const cell = (e: (typeof eps)[number], k: Key, lv: number) => {
   const off = f.i - e.pk;
   return (showDates ? eu[f.i]!.date : `${off > 0 ? "+" : ""}${off}`) + (f.atStart ? "*" : "");
 };
-const pad = (x: string, n: number) => x.padStart(n);
 const pctS = (x: number) => `${x.toFixed(1)}%`;
 
 const L = legs[legs.length - 1]!;
@@ -143,7 +142,7 @@ for (const c of GRID) {
     return f && f.i <= e.pk;
   }).length;
   const any = eps.filter((e) => first(e, "a", 0, c)).length;
-  console.log(`  ${c.toFixed(2)}    ${pad(pctS(share((l) => l.d >= c)), 6)}   ${pad(String(pre), 2)} / ${any}`);
+  console.log(`  ${c.toFixed(2)}    ${pctS(share((l) => l.d >= c)).padStart(6)}   ${String(pre).padStart(2)} / ${any}`);
 }
 console.log(
   `\nepisodes ≥${DD * 100}% (offset = EU-Fin trading days vs peak; A/R = first AMBER/RED in [peak−${PRE}, trough])`,
@@ -158,7 +157,7 @@ for (const e of eps) {
   const depth = (100 * (1 - eu[e.tr]!.value / eu[e.pk]!.value)).toFixed(0);
   const w = showDates ? 11 : 5;
   console.log(
-    `  ${eu[e.pk]!.date} ${eu[e.tr]!.date}${e.open ? "~" : " "} ${pad(`-${depth}%`, 5)}  ${pad(cell(e, "a", 1), w)} / ${pad(cell(e, "a", 2), w)}  ${pad(cell(e, "b", 1), w)}  ${pad(cell(e, "c", 2), w)}  ${pad(cell(e, "w", 1), w)} / ${pad(cell(e, "w", 2), w)}`,
+    `  ${eu[e.pk]!.date} ${eu[e.tr]!.date}${e.open ? "~" : " "} ${`-${depth}%`.padStart(5)}  ${cell(e, "a", 1).padStart(w)} / ${cell(e, "a", 2).padStart(w)}  ${cell(e, "b", 1).padStart(w)}  ${cell(e, "c", 2).padStart(w)}  ${cell(e, "w", 1).padStart(w)} / ${cell(e, "w", 2).padStart(w)}`,
   );
 }
 console.log(
