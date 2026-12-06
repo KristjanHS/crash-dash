@@ -166,6 +166,12 @@ describe("backfillCapeOnCron - open month `estimated`, closed months value-repai
     expect(f7Rows(s, "2026-12-01")).toEqual([{ value: 42.0, estimated: true }]);
   });
 
+  test("a row fetched `estimated` before the clock's month is stored `estimated`, never FINAL", async () => {
+    const s = new InMemoryStore();
+    await backfillCapeOnCron(s, at("2026-12-01T00:00:02.000Z"), async () => [{ date: "2026-10-01", value: 40.6 }, { date: "2026-11-01", value: 41.0, estimated: true }]);
+    expect(f7Rows(s, "2026-11-01")).toEqual([{ value: 41.0, estimated: true }]);
+  });
+
   test("a fetch missing the open month (head-row parse miss) keeps the stored open-month FINAL — the head does not regress", async () => {
     const s = new InMemoryStore();
     await s.recordReadings([makeStoredReading("F7", { date: "2026-11-01", value: 41.38 })], "2026-11-02T22:00:00.000Z");
