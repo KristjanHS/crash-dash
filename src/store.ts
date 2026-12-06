@@ -937,13 +937,14 @@ export class SupabaseStore implements Store {
     return row ? rowToAlert(row) : null;
   }
 
-  /** Newest value of an off-ladder band column, skipping degraded (col IS NULL) runs so a hiccup never
-   *  erases the last real band. Ordered by fired_at (most runs silent). Shared by slow+bottom baselines. */
-  private async lastNonNullBand(col: string, beforeTs?: string): Promise<string | null> {
+  /** Newest `alert_log` value of `expr` (selected as `select`, read back from `row[key]`), skipping degraded
+   *  (`expr IS NULL`) runs so a hiccup never erases the last real band. Ordered by fired_at (most runs silent).
+   *  `beforeTs` set → strictly earlier runs, any lineage; unset → originals only (the notify baseline). */
+  private async newestNonNull(expr: string, select: string, key: string, beforeTs?: string): Promise<string | null> {
     let query = this.client
       .from("alert_log")
-      .select(col)
-      .not(col, "is", null);
+      .select(select)
+      .not(expr, "is", null);
     if (beforeTs !== undefined) query = query.lt(ALERT_COLS.firedAt, beforeTs);
     else query = query.is(ALERT_COLS.rederivedFrom, null); // getLastBand = notify baseline: originals only
     const { data, error } = await query
@@ -951,25 +952,19 @@ export class SupabaseStore implements Store {
       .limit(1);
     if (error) throw new Error(`Supabase read alert_log failed: ${error.message}`);
     const row = data?.[0] as Record<string, unknown> | undefined;
-    return row ? (row[col] as string) : null;
+    return row ? (row[key] as string) : null;
+  }
+
+  /** Newest value of an off-ladder band column (shared by slow+bottom baselines and `dial_band`). */
+  private lastNonNullBand(col: string, beforeTs?: string): Promise<string | null> {
+    return this.newestNonNull(col, col, col, beforeTs);
   }
 
   /** Newest run whose `tier_state.<key>` is set, skipping degraded (absent-key) rows — the jsonb analog of
    *  lastNonNullBand (bands moved to tier_state, Stage 3). `->>` yields TEXT; aliased `val:` pins the key. */
-  private async lastNonNullTier(jsonKey: string, beforeTs?: string): Promise<string | null> {
+  private lastNonNullTier(jsonKey: string, beforeTs?: string): Promise<string | null> {
     const path = `tier_state->>${jsonKey}`;
-    let query = this.client
-      .from("alert_log")
-      .select(`val:${path}`)
-      .not(path, "is", null);
-    if (beforeTs !== undefined) query = query.lt(ALERT_COLS.firedAt, beforeTs);
-    else query = query.is(ALERT_COLS.rederivedFrom, null); // getLastBand = notify baseline: originals only
-    const { data, error } = await query
-      .order(ALERT_COLS.firedAt, { ascending: false })
-      .limit(1);
-    if (error) throw new Error(`Supabase read alert_log failed: ${error.message}`);
-    const row = data?.[0] as Record<string, unknown> | undefined;
-    return row ? (row.val as string) : null;
+    return this.newestNonNull(path, `val:${path}`, "val", beforeTs);
   }
 
   async getLastBand(field: LastBandField): Promise<string | null> {
