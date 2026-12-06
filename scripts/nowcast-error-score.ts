@@ -4,6 +4,7 @@
  */
 import type { Observation } from "../src/domain-types.js";
 import { isoDay } from "../src/dates.js";
+import { mean } from "./lib/stats.js";
 
 /** E6 bar, pre-registered 2026-10-03 — the ONE place these values live. */
 export const NOWCAST_BAR_MIN_N = 120;
@@ -21,8 +22,6 @@ export interface ArmScore {
   /** The E6 clauses that failed, empty on a pass. */
   fails: string[];
 }
-
-const mean = (xs: readonly number[]): number => (xs.length === 0 ? NaN : xs.reduce((a, x) => a + x, 0) / xs.length);
 
 /** Nearest-rank p95 of |x|: the ceil(0.95·n)-th smallest. NaN on an empty sample. */
 export function p95Abs(xs: readonly number[]): number {

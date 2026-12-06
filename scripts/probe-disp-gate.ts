@@ -24,6 +24,7 @@ import { DISP_CORR, DISP_BASKET_RED } from "../src/family-descriptor-rows.js";
 import { DISP } from "../src/registry-composite.js";
 import { alignByDates } from "../src/scorers-core.js";
 import { argOf } from "./lib/cli.js";
+import { mean, sd } from "./lib/stats.js";
 import { readEnv } from "../src/config.js";
 
 const YEARS = Number(argOf("years") ?? 10);
@@ -34,11 +35,6 @@ const HORIZONS = [5, 20, 60];
 const pct = (xs: number[], p: number) => {
   const s = [...xs].sort((a, b) => a - b);
   return s[Math.min(s.length - 1, Math.max(0, Math.round((p / 100) * (s.length - 1))))]!;
-};
-const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
-const sd = (xs: number[]) => {
-  const m = mean(xs);
-  return Math.sqrt(mean(xs.map((x) => (x - m) ** 2)));
 };
 const f2 = (n: number) => (Number.isFinite(n) ? n.toFixed(2) : "  n/a");
 const fpc = (n: number) => (Number.isFinite(n) ? `${(n * 100).toFixed(2)}%` : "  n/a");
