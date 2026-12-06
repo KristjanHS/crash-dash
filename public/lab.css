@@ -1364,8 +1364,8 @@
          three unrelated vocabularies. It is now (a) a disclosure toggle in `.df-head`, (b) grouped
          cards, (c) height-capped so opening it can never push the table off screen.
 
-         `.df-legend-toggle` clones `.bp-note-toggle`'s type treatment (styles.css) MINUS its
-         `position: absolute`: the band panel needed to ride its own padding because its head had no
+         `.df-legend-toggle` shares `.bp-note-toggle`'s type treatment (the grouped rule in styles.css)
+         MINUS its `position: absolute`: the band panel needed to ride its own padding because its head had no
          flex row; `.df-head` IS a flex row with `.df-note` at `margin-left: auto`, so the toggle is
          a normal last child and lands top-right for free. ZERO-GROWTH still binds — 0.55rem at
          `line-height: 1` is a strictly smaller line box than `.df-title`'s 1rem/680, which sets the
@@ -1373,24 +1373,9 @@
       .df-legend-toggle {
         margin-left: 0;
         padding: 2px 0 2px 4px;
-        font: inherit;
-        font-size: 0.55rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        line-height: 1;
-        color: var(--faint);
-        background: none;
-        border: 0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
       }
-      .df-legend-toggle:hover,
-      .df-legend-toggle:active,
-      .df-legend-toggle[aria-expanded="true"] {
-        color: var(--ink);
-      }
-      .df-legend-toggle:focus-visible {
+      .df-legend-toggle:focus-visible,
+      .df-below-toggle:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 1px;
       }
@@ -2712,34 +2697,14 @@
       /* ── The UNDER-TABLE disclosure ([USER] 2026-08-29). Everything below the ledger grid — the
          held-leg trajectory log (`#heldPathHost`) and the footer sentence (`#dfFoot`) — ships
          COLLAPSED behind `DETAIL ▸`. The grid is the answer; the prose under it is drill-down.
-         `.df-below-toggle` clones `.df-legend-toggle`'s type treatment but sits IN FLOW under the
-         grid (left-aligned), and its small negative top margin eats part of the grid's trailing gap
+         `.df-below-toggle` shares `.df-legend-toggle`'s type treatment (styles.css) and focus ring
+         (above) but sits IN FLOW under the grid (left-aligned),
          so a closed ledger is barely taller than the table alone. Both hosts stay in the skeleton
          inside `.df-below`, so the per-board writes into them are unaffected by the collapse. */
       .df-below-toggle {
         display: inline-block;
         margin: 8px 0 0;
         padding: 4px 6px 6px 0;
-        font: inherit;
-        font-size: 0.55rem;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        line-height: 1;
-        color: var(--faint);
-        background: none;
-        border: 0;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .df-below-toggle:hover,
-      .df-below-toggle:active,
-      .df-below-toggle[aria-expanded="true"] {
-        color: var(--ink);
-      }
-      .df-below-toggle:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
       }
 
       .df-foot {

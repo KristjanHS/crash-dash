@@ -410,25 +410,31 @@ body {
   border-left-color: #2f9e8f;
 }
 
-.bottom-panel {
+/* The VIX-bottom and bubble-state (`.slow-*`, below) panels share one skeleton
+   (off-ladder-panel.js renderOffLadderPanel), so they share its type + layout rules here. */
+.bottom-panel,
+.slow-panel {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.bottom-head {
+.bottom-head,
+.slow-head {
   display: flex;
   align-items: baseline;
   gap: 12px;
   flex-wrap: wrap;
 }
 
-.bottom-label {
+.bottom-label,
+.slow-label {
   font-weight: 700;
   font-size: 16px;
 }
 
-.bottom-frame {
+.bottom-frame,
+.slow-frame {
   font-weight: 600;
   color: var(--state-amber);
 }
@@ -436,12 +442,14 @@ body {
   color: #4fc7b6;
 }
 
-.bottom-sub {
+.bottom-sub,
+.slow-sub {
   color: var(--ink-dim);
   font-size: 14px;
 }
 
-.bottom-muted .bottom-label {
+.bottom-muted .bottom-label,
+.slow-muted .slow-label {
   color: var(--ink-dim);
   font-weight: 600;
 }
@@ -459,40 +467,8 @@ body {
   border-left-color: var(--state-red);
 }
 
-.slow-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.slow-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.slow-label {
-  font-weight: 700;
-  font-size: 16px;
-}
-
-.slow-frame {
-  font-weight: 600;
-  color: var(--state-amber);
-}
 .slow-derisk .slow-frame {
   color: var(--state-red);
-}
-
-.slow-sub {
-  color: var(--ink-dim);
-  font-size: 14px;
-}
-
-.slow-muted .slow-label {
-  color: var(--ink-dim);
-  font-weight: 600;
 }
 
 .slow-score {
@@ -1851,10 +1827,18 @@ body {
   line-height: 1;
   color: var(--ink);
 }
-.bp-floors-toggle {
-  display: inline-block;
-  margin: 0;
-  padding: 4px 6px 6px 0;
+/* ONE micro-label type treatment for the panel's two toggles and /lab's two ledger toggles
+ * (`.df-*`, boxes in lab.css). The ledger pair takes the page font — `font: inherit` sits in its
+ * own EARLIER rule so the shorthand cannot reset the shared sizes; the `.bp-*` pair keeps the UA
+ * button family. Each toggle's box (display/margin/padding/position) stays in its own rule. */
+.df-legend-toggle,
+.df-below-toggle {
+  font: inherit;
+}
+.bp-floors-toggle,
+.bp-note-toggle,
+.df-legend-toggle,
+.df-below-toggle {
   font-size: 0.55rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1868,8 +1852,22 @@ body {
 }
 .bp-floors-toggle:hover,
 .bp-floors-toggle:active,
-.bp-floors-toggle[aria-expanded="true"] {
+.bp-floors-toggle[aria-expanded="true"],
+.bp-note-toggle:hover,
+.bp-note-toggle:active,
+.bp-note-toggle[aria-expanded="true"],
+.df-legend-toggle:hover,
+.df-legend-toggle:active,
+.df-legend-toggle[aria-expanded="true"],
+.df-below-toggle:hover,
+.df-below-toggle:active,
+.df-below-toggle[aria-expanded="true"] {
   color: var(--ink);
+}
+.bp-floors-toggle {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 6px 6px 0;
 }
 /* The revealed body. The escalation sentence keeps its prose treatment but loses the pull-up margin
    that used to tuck it under the chain strip — inside the disclosure it is the first line, not a
@@ -1898,21 +1896,6 @@ body {
   top: 0;
   right: 8px;
   padding: 4px 6px 12px;
-  font-size: 0.55rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1;
-  color: var(--faint);
-  background: none;
-  border: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.bp-note-toggle:hover,
-.bp-note-toggle:active,
-.bp-note-toggle[aria-expanded="true"] {
-  color: var(--ink);
 }
 /* The two-list footnote under the floors (NF-2, [USER] 2026-07-26): what raises the ALERT LEVEL vs
  * what moves the POSITION. Sits below the floor row, quieter than the member rows — it is reference
