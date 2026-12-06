@@ -96,13 +96,17 @@ describe("a refused FRED id is skipped by every backfill pass, never a failure",
     expect(res.seeded.F4).toBeGreaterThan(0);
   });
 
-  it("inputs + bottom: the pass resolves, the refused id seeds 0 and a later one still seeds", async () => {
+  it("inputs + bottom: the pass resolves, the refused id seeds 0 and a later one is still fetched", async () => {
     const inputs = await backfillInputSeries(new InMemoryStore(), { fetchFred: refusing(feed), fetchPrices: feed, fetchNtfs: feed }, { now: NOW });
     expect(inputs.perLeg.BAA10Y).toBe(0);
     expect(inputs.perLeg.AAA10Y).toBe(N); // after BAA10Y in the roster
-    const bottom = await backfillBottom(new InMemoryStore(), { fetchFred: refusing(feed) }, { now: NOW, years: 100 });
+    const asked: string[] = [];
+    const recording = refusing(async (s) => (asked.push(s), feed()));
+    const bottom = await backfillBottom(new InMemoryStore(), { fetchFred: recording }, { now: NOW, years: 100 });
     expect(bottom.perLeg[VIX.id]).toBe(0);
-    expect(bottom.perLeg[BOTTOM_INDICATORS[1]!.id]).toBeGreaterThan(0);
+    // VIX3M is still fetched, then seeds 0: the bottom join (backfill.ts backfillBottom) needs VIX dates.
+    expect(asked).toContain(BOTTOM_INDICATORS[1]!.series);
+    expect(bottom.perLeg[BOTTOM_INDICATORS[1]!.id]).toBe(0);
   });
 
   it("strictSources: indicators report the refused id as a failure; inputs + bottom reject", async () => {
