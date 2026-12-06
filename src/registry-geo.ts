@@ -18,6 +18,20 @@ import {
 } from "./family-descriptor-rows.js";
 import { withMultipliedThresholds } from "./registry-fred.js";
 
+/** The fields G1, BRENT and NG share verbatim: one EIA spot-price feed shape.
+ *  EIA spot prices publish weekly on Wednesdays over a daily business-day observation grid ⇒
+ *  structural max ~9d (Stage-1 measured maxAge 6 for G1 and BRENT).
+ *  ⚠ RELEASE ≠ OBSERVATION, exactly as for F9/F11: the weekly publish sits over the BUSINESS-DAY
+ *  grid named on each `series`, so the 20-observation return in each `derived` spans TRADING DAYS.
+ *  Without `obsCadence` every velocity caption resolving `obsCadence ?? cadence` would say
+ *  "20 weeks" — a ~5× overstatement of the span. See the field's docblock (`domain-types.ts`). */
+const EIA_OIL_COMMON = {
+  unit: "",
+  cadence: "weekly",
+  lagAfterDays: 11,
+  obsCadence: "daily",
+} as const satisfies Partial<Indicator>;
+
 export const G1: Indicator = withMultipliedThresholds({
   id: "G1",
   // `beta` = the oil-nowcast hold-out fit (G1 target) — re-fit and re-pin by hand on basis drift;
@@ -29,17 +43,7 @@ export const G1: Indicator = withMultipliedThresholds({
   channel: "GEO",
   geoFactor: "oil", // WTI crude — the oil factor itself (see `geoFactor`)
   thresholds: {}, // bespoke level-gate AND percent-velocity scorer (scoreOil), not classify()
-  unit: "",
-  // EIA spot prices publish weekly on Wednesdays over a daily observation grid ⇒ structural max ~9d.
-  // Stage-1 measured maxAge 6.
-  cadence: "weekly",
-  lagAfterDays: 11,
-  // ⚠ RELEASE ≠ OBSERVATION, exactly as for F9/F11: the weekly publish above sits over the
-  // BUSINESS-DAY `DCOILWTICO` grid named on `series`, so the 20-observation return below spans
-  // TRADING DAYS. Without this field every velocity caption resolving `obsCadence ?? cadence`
-  // would say "20 weeks" — a ~5× overstatement of the span. See the field's docblock
-  // (`domain-types.ts`).
-  obsCadence: "daily",
+  ...EIA_OIL_COMMON,
   // scoreOil bases its return on VELOCITY_WINDOW (20); there is no G1_RET_WINDOW. Its LEVEL leg
   // is windowed by `G1_DESCRIPTOR`'s `levelWindow`, which has no `derived`-block expression —
   // it is DRAWN instead as `GATES.G1.atTrailingPeak` (rule `atOrAboveRollingMax`, R5; the RED
@@ -71,15 +75,8 @@ export const BRENT: Indicator = withMultipliedThresholds({
   channel: "GEO",
   geoFactor: "oil", // Brent crude — G1's benchmark twin, the same oil factor (see `geoFactor`)
   thresholds: {}, // bespoke level-gate AND ROC scorer (scoreOil), not classify()
-  unit: "",
+  ...EIA_OIL_COMMON,
   provisional: true,
-  // Same EIA weekly-Wednesday release as G1 over a daily observation grid ⇒ structural max ~9d.
-  // Stage-1 measured maxAge 6.
-  cadence: "weekly",
-  lagAfterDays: 11,
-  // ⚠ Same RELEASE ≠ OBSERVATION split as G1: `DCOILBRENTEU` returns business-day rows, so the
-  // 20-observation ROC below spans TRADING DAYS and the caption word must not come off `cadence`.
-  obsCadence: "daily",
   // scoreOil bases BRENT's ROC on VELOCITY_WINDOW (20), like G1's — no BRENT_ROC_WINDOW.
   derived: {
     kind: "return",
@@ -102,10 +99,7 @@ export const NG: Indicator = withMultipliedThresholds({
   series: "DHHNGSP", // keyless FRED, daily business-day observation grid
   channel: "CONTEXT",
   thresholds: {}, // bespoke scoreOil (20d return + trailing-peak level), not classify()
-  unit: "",
-  cadence: "weekly",
-  lagAfterDays: 11,
-  obsCadence: "daily",
+  ...EIA_OIL_COMMON,
   derived: {
     kind: "return",
     window: VELOCITY_WINDOW,
