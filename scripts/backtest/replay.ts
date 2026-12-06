@@ -1,8 +1,7 @@
 /**
  * Fire-list replay (run via `npx tsx scripts/backtest/replay.ts`): feeds the committed
  * fixtures through the REAL production scorers (`rawStateSeries` / `derivedRawStateSeries` /
- * `deriveConfirmedState`) — never a reimplementation; the streaming fold self-checks
- * against `deriveConfirmedState` on every run. The legacy verdict-track spine
+ * the `confirmedSeries` fold) — never a reimplementation. The legacy verdict-track spine
  * (legacyVerdict / kiley / alert_track.json / d2_fires.json / counterfactual.json /
  * p1_fin_crit.json) was deleted 2026-08-15 with legacy-ladder.ts + kiley.ts; the committed
  * data/ copies of those artifacts are frozen vintages.
@@ -32,7 +31,6 @@ import {
 } from "../../src/domain-types.js";
 import {
   rawStateSeries,
-  deriveConfirmedState,
   confirmedSeries as foldConfirmed,
 } from "../../src/domain-fold.js";
 import { derivedRawStateSeries, alignByDate } from "../../src/scorers-core.js";
@@ -101,36 +99,6 @@ function loadCsv(name: string): Observation[] {
     const value = Number(raw);
     if (!date || !Number.isFinite(value)) continue;
     out.push({ date, value });
-  }
-  return out;
-}
-
-/**
- * Streaming version of `deriveConfirmedState`: the confirmed state AFTER each raw
- * close (same forward scan, emitting at every step instead of only the last). Its
- * final element MUST equal `deriveConfirmedState(rawStates, closes)` — asserted
- * below as a per-indicator fidelity guard against this fold drifting from the
- * production one.
- */
-function confirmedSeries(rawStates: State[], closes: number): State[] {
-  if (rawStates.length === 0) return [];
-  let confirmed = rawStates[0]!;
-  const out: State[] = [];
-  for (let i = 0; i < rawStates.length; i++) {
-    if (i >= closes - 1) {
-      const candidate = rawStates[i]!;
-      if (candidate !== confirmed) {
-        let held = true;
-        for (let j = i - closes + 1; j <= i; j++) {
-          if (rawStates[j] !== candidate) {
-            held = false;
-            break;
-          }
-        }
-        if (held) confirmed = candidate;
-      }
-    }
-    out.push(confirmed);
   }
   return out;
 }
@@ -274,12 +242,7 @@ function confirmedByDate(ch: Channel): { dates: string[]; state: Map<string, Sta
     : ch.oil
       ? derivedRawStateSeries(G1, obs)
       : rawStateSeries(ch.indicator, obs);
-  const confirmed = confirmedSeries(raw, CONFIRM_CLOSES);
-
-  // Fidelity guard: the streaming fold's tail must equal the production function.
-  if (raw.length > 0 && confirmed[confirmed.length - 1] !== deriveConfirmedState(raw, CONFIRM_CLOSES)) {
-    throw new Error(`[${ch.indicator.id}] confirmedSeries drifted from deriveConfirmedState`);
-  }
+  const confirmed = foldConfirmed(raw, CONFIRM_CLOSES);
 
   // raw/confirmed index k aligns to observation index VELOCITY_WINDOW + k. Valid for
   // all three branches: rawStateSeries, derivedRawStateSeries(G1), and creditProxyRawStates
@@ -419,16 +382,12 @@ export function copperGoldConfirmedByDate(): { dates: string[]; state: Map<strin
 /**
  * Slow-calm default confirmed-state series keyed by date. Unlike `confirmedByDate` (which aligns
  * raw[k] → obs[VELOCITY_WINDOW + k]), `durationOfCalmRawStateSeries` emits from index 0 (one state
- * per VIX close, no velocity offset), so raw/confirmed index k maps to `vix[k].date` directly. Runs
- * the same per-indicator fidelity guard as `confirmedByDate` (streaming fold tail == production).
+ * per VIX close, no velocity offset), so raw/confirmed index k maps to `vix[k].date` directly.
  */
 export function slowCalmConfirmedByDate(): { dates: string[]; state: Map<string, State> } {
   const vix = loadCsv("vix");
   const raw = durationOfCalmRawStateSeries(vix);
-  const confirmed = confirmedSeries(raw, CONFIRM_CLOSES);
-  if (raw.length > 0 && confirmed[confirmed.length - 1] !== deriveConfirmedState(raw, CONFIRM_CLOSES)) {
-    throw new Error("[slow-calm] confirmedSeries drifted from deriveConfirmedState");
-  }
+  const confirmed = foldConfirmed(raw, CONFIRM_CLOSES);
   const state = new Map<string, State>();
   const dates: string[] = [];
   for (let k = 0; k < confirmed.length; k++) {
@@ -540,18 +499,15 @@ export const BWD_DIFF_IND: Indicator = {
 /**
  * Confirmed-state series keyed by date for a level-scored candidate that routes through the
  * REAL `rawStateSeries` (raw index k → obs[VELOCITY_WINDOW + k], the `confirmedByDate` alignment).
- * Folds CONFIRM_CLOSES via the streaming `confirmedSeries` and runs the same per-emitter fidelity
- * guard (tail == production `deriveConfirmedState`). Shared by the MOVE / T10Y2Y / DIFF builders.
+ * Folds CONFIRM_CLOSES via the production `confirmedSeries` fold. Shared by the MOVE / T10Y2Y / DIFF
+ * builders.
  */
 export function rawSeriesConfirmedByDate(
   indicator: Indicator,
   obs: Observation[],
 ): { dates: string[]; state: Map<string, State> } {
   const raw = rawStateSeries(indicator, obs);
-  const confirmed = confirmedSeries(raw, CONFIRM_CLOSES);
-  if (raw.length > 0 && confirmed[confirmed.length - 1] !== deriveConfirmedState(raw, CONFIRM_CLOSES)) {
-    throw new Error(`[${indicator.id}] confirmedSeries drifted from deriveConfirmedState`);
-  }
+  const confirmed = foldConfirmed(raw, CONFIRM_CLOSES);
   const state = new Map<string, State>();
   const dates: string[] = [];
   for (let k = 0; k < confirmed.length; k++) {
