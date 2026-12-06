@@ -356,6 +356,14 @@ function trailingMean(pts, w) {
   });
 }
 
+/** The frame every `s.window` hook below shares: `fn(p, i, w)` per point when the SERIES carries a usable
+ *  window (a number ≥ 1), else all-gap — so the window is never restated per hook. */
+function windowed(pts, s, fn) {
+  const w = s?.window;
+  if (!(typeof w === "number" && w >= 1)) return pts.map(() => null);
+  return pts.map((p, i) => fn(p, i, w));
+}
+
 /**
  * Whole-ARRAY compute hooks (spec `ChartSeries.compute`) — for windowed derives a
  * per-point hook can't express. `roc30` = the 30-day rate-of-change `v[i] − v[i−30]`
@@ -411,28 +419,19 @@ export const SERIES_HOOKS = {
   // The window rides the SERIES (`ChartSeries.window`), so it is never restated here; an
   // absent/invalid window ⇒ all-gap. Needs `window` prior points to be warm at the visible edge —
   // on F13 the client's date-anchor PAD supplies them (`DETAIL_FROM_PAD_DAYS`, app.js).
-  trailingReturn: (pts, s) => {
-    const w = s?.window;
-    if (!(typeof w === "number" && w >= 1)) return pts.map(() => null);
-    return pts.map((p, i) => {
+  trailingReturn: (pts, s) =>
+    windowed(pts, s, (p, i, w) => {
       if (i < w || p.value == null) return null;
       const base = pts[i - w]?.value;
       return typeof base === "number" && base > 0 && Number.isFinite(base) ? p.value / base - 1 : null;
-    });
-  },
+    }),
   // `delta` = `v[i] − v[i−s.window]`, the level difference (the display-only Δ5 line, `DELTA5_OVERLAY`
   // in chart-rail.ts) — `roc30`'s expression with the window off the SERIES. Null across a gap / before warm.
-  delta: (pts, s) => {
-    const w = s?.window;
-    if (!(typeof w === "number" && w >= 1)) return pts.map(() => null);
-    return pts.map((p, i) => (i >= w && p.value != null && pts[i - w]?.value != null ? p.value - pts[i - w].value : null));
-  },
+  delta: (pts, s) => windowed(pts, s, (p, i, w) => (i >= w && p.value != null && pts[i - w]?.value != null ? p.value - pts[i - w].value : null)),
   // `offHigh` = `v[i] / max(v over the inclusive `s.window` closes ending at i) − 1` — `offHigh` in
   // src/ladder-jobs.ts (spit's yen gate, F17's display-only secondary line). Null before warm / across a gap.
-  offHigh: (pts, s) => {
-    const w = s?.window;
-    if (!(typeof w === "number" && w >= 1)) return pts.map(() => null);
-    return pts.map((p, i) => {
+  offHigh: (pts, s) =>
+    windowed(pts, s, (p, i, w) => {
       if (i < w - 1 || p.value == null) return null;
       let hi = -Infinity;
       for (let k = i - w + 1; k <= i; k++) {
@@ -441,14 +440,11 @@ export const SERIES_HOOKS = {
         if (v > hi) hi = v;
       }
       return hi > 0 ? p.value / hi - 1 : null;
-    });
-  },
+    }),
   // `median` = the median of `value` over the inclusive `s.window` closes ending at i (even ⇒ mean of the two
   // middles). Null before warm / across a gap; absent window ⇒ all-gap.
-  median: (pts, s) => {
-    const w = s?.window;
-    if (!(typeof w === "number" && w >= 1)) return pts.map(() => null);
-    return pts.map((_p, i) => {
+  median: (pts, s) =>
+    windowed(pts, s, (_p, i, w) => {
       if (i < w - 1) return null;
       const win = [];
       for (let k = i - w + 1; k <= i; k++) {
@@ -458,12 +454,9 @@ export const SERIES_HOOKS = {
       }
       win.sort((a, b) => a - b);
       return w % 2 ? win[(w - 1) / 2] : (win[w / 2 - 1] + win[w / 2]) / 2;
-    });
-  },
-  lowRise: (pts, s) => {
-    const w = s?.window;
-    if (!(typeof w === "number" && w >= 1)) return pts.map(() => null);
-    return pts.map((p, i) => {
+    }),
+  lowRise: (pts, s) =>
+    windowed(pts, s, (p, i, w) => {
       if (i < w - 1 || p.value == null) return null;
       let min = Infinity;
       for (let k = i - w + 1; k <= i; k++) {
@@ -472,8 +465,7 @@ export const SERIES_HOOKS = {
         if (v < min) min = v;
       }
       return p.value - min;
-    });
-  },
+    }),
 };
 
 /** Legend/readout name per primary-overlay compute hook — the fallback when the spec's

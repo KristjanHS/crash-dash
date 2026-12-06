@@ -247,72 +247,92 @@ function buildReplay(_d) {
   box.addEventListener("click", onReplayClick);
   box.addEventListener("change", onReplayChange);
   box.addEventListener("pointermove", onReplayScrub);
-  box.addEventListener("pointerleave", rpHideHover);
-  box.addEventListener("pointercancel", rpHideHover);
+  box.addEventListener("pointerleave", rpHover.hide);
+  box.addEventListener("pointercancel", rpHover.hide);
 }
 
-// Pointer-driven crosshair on the mode-2b replay leg-path (the erp scrub idiom, re-derived
-// for the rp frame): replay-chart.js embeds per-day {x, y, readout} + the frame in data-hover;
-// this handler only maps pointer x → trading-day band and positions the layer. Parsed payload
-// cached on the svg node (renderReplay repaints #replayCard, so each render yields a fresh node).
-function rpHideHover() {
-  const box = document.getElementById("replayCard");
-  if (!box) return;
-  for (const layer of box.querySelectorAll(".hover-layer")) layer.setAttribute("visibility", "hidden");
-}
-/** Parse-and-cache the replay chart's data-hover payload on its (re-render-fresh) svg node. */
-function rpHoverPayload(svg) {
-  if (!svg.dataset.hover) return null;
-  if (!svg.__rpHover) {
-    try {
-      svg.__rpHover = JSON.parse(svg.dataset.hover);
-    } catch {
+/**
+ * Pointer-driven crosshair over the `chartSel` charts inside #hostId (the app.js onScrub idiom,
+ * re-derived per frame): the chart builder embeds per-day {x, y, readout} + the frame in data-hover;
+ * this only maps pointer x → trading-day band and positions a chart's layer. Parsed payload cached
+ * on the svg node (each re-render of the host yields a fresh node).
+ *  · `hide()` — hide every hover layer in the host (pointerleave / pointercancel / off-chart).
+ *  · `dayAt(e)` — the hovered `{ svg, i }`, or null (layers hidden) off a chart or on one with no days.
+ *  · `position(svg, i)` — paint that chart's layer at trading-day index i.
+ */
+function hoverController(hostId, chartSel) {
+  function hide() {
+    const host = document.getElementById(hostId);
+    if (!host) return;
+    for (const layer of host.querySelectorAll(".hover-layer")) layer.setAttribute("visibility", "hidden");
+  }
+  /** Parse-and-cache one chart's data-hover payload on its (re-render-fresh) svg node. */
+  function payload(svg) {
+    if (!svg.dataset.hover) return null;
+    if (!svg.__hover) {
+      try {
+        svg.__hover = JSON.parse(svg.dataset.hover);
+      } catch {
+        return null;
+      }
+    }
+    return svg.__hover;
+  }
+  /** Crosshair + dot + readout at day i. Days with no drawable y hide the dot but still show the readout. */
+  function position(svg, i) {
+    const layer = svg.querySelector(".hover-layer");
+    const hv = payload(svg);
+    const d = hv && hv.days[i];
+    if (!layer || !d) return;
+    layer.querySelector(".xhair").setAttribute("x1", d.x);
+    layer.querySelector(".xhair").setAttribute("x2", d.x);
+    const dot = layer.querySelector(".hover-dot");
+    if (d.y == null) {
+      dot.setAttribute("visibility", "hidden");
+    } else {
+      dot.removeAttribute("visibility");
+      dot.setAttribute("cx", d.x);
+      dot.setAttribute("cy", d.y);
+    }
+    const text = layer.querySelector(".hover-read");
+    text.textContent = d.r;
+    const bg = layer.querySelector(".hover-read-bg");
+    const bbox = text.getBBox();
+    bg.setAttribute("x", bbox.x - 2);
+    bg.setAttribute("y", bbox.y - 1);
+    bg.setAttribute("width", bbox.width + 4);
+    bg.setAttribute("height", bbox.height + 2);
+    layer.setAttribute("visibility", "visible");
+  }
+  function dayAt(e) {
+    const svg = e.target.closest(chartSel);
+    if (!svg) {
+      hide();
       return null;
     }
+    const hv = payload(svg);
+    const n = hv ? hv.days.length : 0;
+    if (!n) {
+      hide();
+      return null;
+    }
+    // Letterbox-corrected client x → SVG user x (the scrubIndex idiom on this frame),
+    // then band mapping: one x-step per trading day, floor not round (bands, not samples).
+    const rect = svg.getBoundingClientRect();
+    const drawnW = Math.min(rect.width, rect.height * (hv.w / hv.h));
+    const xPad = (rect.width - drawnW) / 2;
+    const userX = ((e.clientX - rect.left - xPad) / drawnW) * hv.w;
+    return { svg, i: Math.max(0, Math.min(n - 1, Math.floor(((userX - hv.ml) / hv.pw) * n))) };
   }
-  return svg.__rpHover;
+  return { hide, dayAt, position };
 }
-/** Position the replay chart's hover layer at trading-day index i (crosshair + held-leg dot
- *  + date/held-leg readout). Days with no drawable y hide the dot but still show the readout. */
-function rpPositionHover(svg, i) {
-  const layer = svg.querySelector(".hover-layer");
-  const hv = rpHoverPayload(svg);
-  const d = hv && hv.days[i];
-  if (!layer || !d) return;
-  layer.querySelector(".xhair").setAttribute("x1", d.x);
-  layer.querySelector(".xhair").setAttribute("x2", d.x);
-  const dot = layer.querySelector(".hover-dot");
-  if (d.y == null) {
-    dot.setAttribute("visibility", "hidden");
-  } else {
-    dot.removeAttribute("visibility");
-    dot.setAttribute("cx", d.x);
-    dot.setAttribute("cy", d.y);
-  }
-  const text = layer.querySelector(".hover-read");
-  text.textContent = d.r;
-  const bg = layer.querySelector(".hover-read-bg");
-  const bbox = text.getBBox();
-  bg.setAttribute("x", bbox.x - 2);
-  bg.setAttribute("y", bbox.y - 1);
-  bg.setAttribute("width", bbox.width + 4);
-  bg.setAttribute("height", bbox.height + 2);
-  layer.setAttribute("visibility", "visible");
-}
+
+// The mode-2b replay leg-path (replay-chart.js; renderReplay repaints #replayCard): the held-leg
+// dot + date/held-leg readout follow the ONE hovered chart.
+const rpHover = hoverController("replayCard", "svg.rp-chart");
 function onReplayScrub(e) {
-  const svg = e.target.closest("svg.rp-chart");
-  if (!svg) return rpHideHover();
-  const hv = rpHoverPayload(svg);
-  const n = hv ? hv.days.length : 0;
-  if (!n) return rpHideHover();
-  // Letterbox-corrected client x → SVG user x (the scrubIndex idiom on the rp frame),
-  // then band mapping: one x-step per trading day, floor not round (bands, not samples).
-  const rect = svg.getBoundingClientRect();
-  const drawnW = Math.min(rect.width, rect.height * (hv.w / hv.h));
-  const xPad = (rect.width - drawnW) / 2;
-  const userX = ((e.clientX - rect.left - xPad) / drawnW) * hv.w;
-  const i = Math.max(0, Math.min(n - 1, Math.floor(((userX - hv.ml) / hv.pw) * n)));
-  rpPositionHover(svg, i);
+  const hit = rpHover.dayAt(e);
+  if (hit) rpHover.position(hit.svg, hit.i);
 }
 
 /** The range control: preset chips (1y/3y/5y/10y) + custom start/end date inputs, reflecting
@@ -1181,71 +1201,16 @@ function onEpisodeReplayClick(e) {
   replayEpisodeSelected = chip.dataset.episode;
   renderEpisodeReplay();
 }
-// Pointer-driven crosshair on the episode-replay price panel (the app.js onScrub idiom,
-// re-derived for the erp frame): the builder embeds per-day {x, y, readout} + the frame
-// in data-hover; this handler only maps pointer x → trading-day band and positions the
-// layer. Parsed payload cached on the svg node (each re-render creates a fresh node).
-function erpHideHover() {
-  const host = document.getElementById("episodeReplay");
-  if (!host) return;
-  for (const layer of host.querySelectorAll(".hover-layer")) layer.setAttribute("visibility", "hidden");
-}
-/** Parse-and-cache one chart's data-hover payload on its (re-render-fresh) svg node. */
-function erpHoverPayload(svg) {
-  if (!svg.dataset.hover) return null;
-  if (!svg.__erpHover) {
-    try {
-      svg.__erpHover = JSON.parse(svg.dataset.hover);
-    } catch {
-      return null;
-    }
-  }
-  return svg.__erpHover;
-}
-/** Position ONE chart's hover layer at trading-day index i (both charts embed one
- *  entry per episode trading day, so the same i is valid on each). */
-function erpPositionHover(svg, i) {
-  const layer = svg.querySelector(".hover-layer");
-  const hv = erpHoverPayload(svg);
-  const d = hv && hv.days[i];
-  if (!layer || !d) return;
-  layer.querySelector(".xhair").setAttribute("x1", d.x);
-  layer.querySelector(".xhair").setAttribute("x2", d.x);
-  const dot = layer.querySelector(".hover-dot");
-  if (d.y == null) {
-    dot.setAttribute("visibility", "hidden");
-  } else {
-    dot.removeAttribute("visibility");
-    dot.setAttribute("cx", d.x);
-    dot.setAttribute("cy", d.y);
-  }
-  const text = layer.querySelector(".hover-read");
-  text.textContent = d.r;
-  const bg = layer.querySelector(".hover-read-bg");
-  const box = text.getBBox();
-  bg.setAttribute("x", box.x - 2);
-  bg.setAttribute("y", box.y - 1);
-  bg.setAttribute("width", box.width + 4);
-  bg.setAttribute("height", box.height + 2);
-  layer.setAttribute("visibility", "visible");
-}
+// The episode-replay price panel (`hoverController`): every erp chart embeds one entry per
+// episode trading day, so the hovered day index is valid on each.
+const erpHover = hoverController("episodeReplay", "svg.erp-chart");
 function onEpisodeReplayScrub(e) {
-  const svg = e.target.closest("svg.erp-chart");
-  if (!svg) return erpHideHover();
-  const hv = erpHoverPayload(svg);
-  const n = hv ? hv.days.length : 0;
-  if (!n) return erpHideHover();
-  // Letterbox-corrected client x → SVG user x (the scrubIndex idiom on the erp frame),
-  // then band mapping: one x-step per trading day, floor not round (bands, not samples).
-  const rect = svg.getBoundingClientRect();
-  const drawnW = Math.min(rect.width, rect.height * (hv.w / hv.h));
-  const xPad = (rect.width - drawnW) / 2;
-  const userX = ((e.clientX - rect.left - xPad) / drawnW) * hv.w;
-  const i = Math.max(0, Math.min(n - 1, Math.floor(((userX - hv.ml) / hv.pw) * n)));
+  const hit = erpHover.dayAt(e);
+  if (!hit) return;
   // The same day index positions every erp chart's layer (the companion overlay lives
   // ON the replay chart, so this loop normally sees one svg).
   const host = document.getElementById("episodeReplay");
-  for (const s of host.querySelectorAll("svg.erp-chart")) erpPositionHover(s, i);
+  for (const s of host.querySelectorAll("svg.erp-chart")) erpHover.position(s, hit.i);
 }
 // Show one section-cluster, hide the other (the .is-hidden wrapper idiom). Families cluster
 // = #lab bench + its overlay + the families-only mode/visibility bars; episodes cluster =
@@ -1301,8 +1266,8 @@ document.getElementById("sectionStrip").addEventListener("click", onSectionStrip
 document.getElementById("episodeReplay").addEventListener("click", onEpisodeReplayClick);
 document.getElementById("episodeReplay").addEventListener("change", onEpisodeReplayChange);
 document.getElementById("episodeReplay").addEventListener("pointermove", onEpisodeReplayScrub);
-document.getElementById("episodeReplay").addEventListener("pointerleave", erpHideHover);
-document.getElementById("episodeReplay").addEventListener("pointercancel", erpHideHover);
+document.getElementById("episodeReplay").addEventListener("pointerleave", erpHover.hide);
+document.getElementById("episodeReplay").addEventListener("pointercancel", erpHover.hide);
 // Wire the shared #help-bar once: the capture-phase glyph handler stops a ⓘ tap
 // from also cycling the tile (the delegated onClick above is a bubble listener).
 // Families-board chip → Indicator detail: /lab has no Zone D, so the sheet's action row deep-links
