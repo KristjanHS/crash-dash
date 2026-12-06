@@ -88,6 +88,21 @@ export async function pushBand(
   }
 }
 
+/**
+ * One log-only tail send (track tiers + exposure): a throw is caught and logged, never rethrown. A suppressed
+ * send (blank NTFY_TOPIC off-prod) returns normally, so the `Pushed …` claim is guarded (see the band-push site).
+ */
+async function sendNtfy(ctx: RunBase, msg: NtfyMessage, label: string): Promise<void> {
+  try {
+    await ctx.notify.pushNtfy(msg, { env: ctx.env });
+    if (ctx.notify.ntfyPushEnabled(ctx.env)) {
+      console.log(`Pushed ${label} alert to ntfy topic "${ntfyTopic(ctx.env)}": ${msg.title}`);
+    }
+  } catch (err) {
+    console.error(`[ntfy] ${label} push failed: ${errMsg(err)}`);
+  }
+}
+
 export async function pushTail(
   ctx: RunBase,
   scored: readonly ScoredTrack[],
@@ -104,18 +119,8 @@ export async function pushTail(
   };
   for (const s of scored) {
     const n = trackPushes[s.baselineField];
-    if (n.push && n.message) {
-      // Isolated: a failure logs but never aborts a sibling push or the run (no pushed_at column — console only).
-      try {
-        await ctx.notify.pushNtfy(n.message, { env: ctx.env });
-        // Log-only, but a suppressed send returns normally — guard the claim (see the band-push site).
-        if (ctx.notify.ntfyPushEnabled(ctx.env)) {
-          console.log(`Pushed ${PUSH_LABEL[s.baselineField]} alert to ntfy topic "${ntfyTopic(ctx.env)}": ${n.message.title}`);
-        }
-      } catch (err) {
-        console.error(`[ntfy] ${PUSH_LABEL[s.baselineField]} push failed: ${errMsg(err)}`);
-      }
-    }
+    // Isolated: a failure logs but never aborts a sibling push or the run (no pushed_at column — console only).
+    if (n.push && n.message) await sendNtfy(ctx, n.message, PUSH_LABEL[s.baselineField]);
   }
 
   // Exposure dial — the SEND only: REUSES the values `runScoringCycle`'s fetch/compute/comparator produced, never
@@ -127,17 +132,7 @@ export async function pushTail(
     const { curr, prev } = exposurePush;
     const n = decideExposureNotify(curr, prev);
     console.log(`Exposure: ${curr.posture ?? "insufficient data"} - ${curr.summary}`);
-    if (n.push && n.message) {
-      // Isolated: an uncaught pushNtfy throw would abort the tail. Catch + log as a DELIVERY failure (never a feed outage).
-      try {
-        await ctx.notify.pushNtfy(n.message, { env: ctx.env });
-        // Log-only, same truthfulness guard as the band/track push sites.
-        if (ctx.notify.ntfyPushEnabled(ctx.env)) {
-          console.log(`Pushed exposure alert to ntfy topic "${ntfyTopic(ctx.env)}": ${n.message.title}`);
-        }
-      } catch (err) {
-        console.error(`[ntfy] exposure push failed: ${errMsg(err)}`);
-      }
-    }
+    // Isolated: an uncaught pushNtfy throw would abort the tail. Caught + logged as a DELIVERY failure (never a feed outage).
+    if (n.push && n.message) await sendNtfy(ctx, n.message, "exposure");
   }
 }
