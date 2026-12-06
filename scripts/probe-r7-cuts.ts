@@ -44,6 +44,7 @@ import type { State } from "../src/domain-types.js";
 import { expandingPercentile, rollingPercentile } from "../src/percentile.js";
 import { BULL_MIN_OBS } from "../src/family-descriptor-rows.js";
 import { readEnv } from "../src/config.js";
+import { pct2 } from "./lib/stats.js";
 
 /** First stored R7 obs_date in prod (measured 2026-08-14 via `/api/series?id=R7`). The store's own
  *  left edge, used to reproduce the stored span without a DB read — this probe is feed-only. */
@@ -324,7 +325,7 @@ async function main(): Promise<void> {
     if (now !== "GREEN" && prev === "GREEN") nonGreenEpisodes++;
     prev = now;
   }
-  const pct = (x: number) => `${((x / eN) * 100).toFixed(2)}%`;
+  const pct = (x: number) => pct2(x / eN);
   console.log(`\nE. SHIPPED PACKAGE — rolling${W} p${AP * 100}/p${RP * 100}, minObs ${MO}, combine "or" (${eN} rows)`);
   console.log(`   before  AMBER ${before.AMBER} (${pct(before.AMBER)})  RED ${before.RED} (${pct(before.RED)})  non-GREEN ${pct(before.AMBER + before.RED)}`);
   console.log(`   after   AMBER ${census.AMBER} (${pct(census.AMBER)})  RED ${census.RED} (${pct(census.RED)})  non-GREEN ${pct(census.AMBER + census.RED)}`);
