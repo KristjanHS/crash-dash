@@ -239,7 +239,7 @@ describe("runSeedTail - G0 growth-RS cron seed (Stage 0.2)", () => {
   );
 
   // Per-leg pre-seed history with DISTINCT drift + a deterministic wobble, so the cross-section is
-  // non-degenerate (sd > 0) AND dailyVol > 0 (a perfectly geometric series has zero return variance
+  // non-degenerate (sd > 0) AND logReturnStdev > 0 (a perfectly geometric series has zero return variance
   // and computeLegRs would drop every leg). Values need not be realistic — only distinct.
   const legHistoryRows = (i: number): StoredReading[] =>
     histDates.map((date, t) =>

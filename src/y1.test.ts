@@ -109,7 +109,7 @@ describe("computeLegRs - cross-section floor (Y1_MIN_LEGS)", () => {
     // Reaches the PER-LOOKBACK drop (`scores.size < Y1_MIN_LEGS`), which the test above never
     // executes — it returns at the earlier `eligible.length` guard. All nine legs are eligible by
     // row count here; they simply cannot all be SCORED on the 63-day window, because seven of them
-    // are perfectly FLAT across it (zero variance ⇒ `dailyVol` is 0 ⇒ the leg is skipped). The 126
+    // are perfectly FLAT across it (zero variance ⇒ `logReturnStdev` is 0 ⇒ the leg is skipped). The 126
     // and 252 windows reach back into the varying stretch, so all nine score there.
     const offsets = range(260);
     const flatFrom = 260 - (Math.min(...Y1_LOOKBACKS) + 1); // first index of the 63-lookback window
@@ -153,7 +153,7 @@ describe("computeLegRs - axis lag gate (Y1_MAX_SPAN_DAYS)", () => {
 
   it("a short axis is gated pro-rata - 64 dates over 500 days degrades", () => {
     // A near-dead feed: only 64 shared dates (just enough for the 63-lookback) smeared over 500
-    // calendar days — ~8 days per "daily" close, so `dailyVol` would read 8-day moves as daily
+    // calendar days — ~8 days per "daily" close, so `logReturnStdev` would read 8-day moves as daily
     // returns. Under a FLAT 520-day bound this passes (500 <= 520) and Y1 paints a live pick with no
     // degrade marker; under the pro-rata bound (520 * 64 / 253 ≈ 131.5) it degrades.
     const n = Math.min(...Y1_LOOKBACKS) + 1;
@@ -373,7 +373,7 @@ describe("computeVolAdjMom - cross-sectional standardization", () => {
 
   it("a zero realized-vol leg ⇒ null, others still score", () => {
     const legs = buildLegs(range(200));
-    legs.set(SEMIS, flatLeg(200)); // flat ⇒ dailyVol 0 ⇒ excluded
+    legs.set(SEMIS, flatLeg(200)); // flat ⇒ logReturnStdev 0 ⇒ excluded
     const out = computeVolAdjMom(legs);
     expect(out.mom.get(SEMIS)).toBeNull();
     const others = LADDER.filter((sleeve) => sleeve !== SEMIS);

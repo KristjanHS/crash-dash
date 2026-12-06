@@ -41,6 +41,7 @@
  * pinned by `r5.test.ts`.
  */
 
+import { logReturnStdev } from "./series-math.js";
 import type { SeriesPoint } from "./store.js";
 
 /** Lookback windows, in OBSERVATIONS (closes), evaluated as an ensemble and reduced by `max` — never
@@ -114,26 +115,13 @@ interface R5Result {
 }
 
 /**
- * Annualized sample stdev of the daily log returns implied by `closes`.
- *
- * Returns null when the input cannot support a stdev — fewer than two returns, or any non-finite /
- * non-positive close (a log return is undefined there, and silently dropping such a point would
- * splice two non-adjacent dates into one bogus return).
+ * Annualized sample stdev of the daily log returns implied by `closes`: `logReturnStdev` scaled by
+ * √`TRADING_DAYS`, null exactly where `logReturnStdev` is null (see its docblock).
  */
 function annualizedVol(closes: number[]): number | null {
-  if (closes.length < 3) return null; // need ≥2 returns for a sample stdev
-  const returns: number[] = [];
-  for (let i = 1; i < closes.length; i++) {
-    const prev = closes[i - 1] as number;
-    const curr = closes[i] as number;
-    if (!(prev > 0) || !(curr > 0) || !Number.isFinite(prev) || !Number.isFinite(curr)) return null;
-    returns.push(Math.log(curr / prev));
-  }
-  const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
-  const variance =
-    returns.reduce((acc, r) => acc + (r - mean) * (r - mean), 0) / (returns.length - 1);
-  if (!Number.isFinite(variance) || variance < 0) return null;
-  return Math.sqrt(variance) * Math.sqrt(TRADING_DAYS);
+  const stdev = logReturnStdev(closes);
+  if (stdev === null) return null;
+  return stdev * Math.sqrt(TRADING_DAYS);
 }
 
 /** Quantize onto the `R5_GROSS_STEP` grid. Applied AFTER the clamp, and both bounds are exact

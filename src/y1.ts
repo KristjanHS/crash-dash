@@ -69,6 +69,7 @@
 
 import { LADDER } from "./families.js";
 import { R1_FLOOR_RUNG } from "./r1.js";
+import { logReturnStdev } from "./series-math.js";
 import type { SeriesPoint } from "./store.js";
 
 /** A ladder sleeve name; its rung is `LADDER.indexOf(sleeve) + 1` (1-based, HIGHER = MORE defensive,
@@ -127,10 +128,10 @@ export const Y1_PERSIST = 5;
  *  gated window is `axis.slice(-Y1_MIN_OBS)`, which on a short axis is the whole axis. Without the
  *  pro-rata scaling the gate does not bind at all below 253 dates: a 64-date axis spanning 500
  *  calendar days (~8 days per "daily" close — a near-dead feed after a starved-cron stretch) would
- *  pass at `500 <= 520`, the 63-lookback would run, and `dailyVol` would read 8-day moves as daily
+ *  pass at `500 <= 520`, the 63-lookback would run, and `logReturnStdev` would read 8-day moves as daily
  *  returns while Y1 painted a live pick with NO degrade marker — exactly what this gate exists to
  *  prevent. ASYMMETRY WITH R5, deliberate: `r5.ts` needs no such scaling because it FLOORS FIRST
- *  (returns warming-up below `R5_MIN_OBS` at `r5.ts:163`, before the span check at `:187`), so its
+ *  (returns warming-up below `R5_MIN_OBS` at `r5.ts:151`, before the span check at `:175`), so its
  *  gate always sees exactly `R5_MIN_OBS` closes. Y1 cannot floor first — it ranks off whatever
  *  lookbacks the axis supports, so its gated window is variable-length and the bound must scale with
  *  it. Same rationale as
@@ -159,30 +160,6 @@ function spanDays(first: string, last: string): number | null {
   const b = Date.parse(`${last}T00:00:00Z`);
   if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
   return (b - a) / MS_PER_DAY;
-}
-
-/**
- * Sample stdev of the daily log returns implied by `closes` — NOT annualized. The cross-sectional
- * standardization downstream makes any constant scale factor cancel, so annualizing would be noise.
- *
- * Returns null when the input cannot support a stdev: fewer than two returns, or any non-finite /
- * non-positive close (a log return is undefined there, and dropping such a point would splice two
- * non-adjacent dates into one bogus return).
- */
-function dailyVol(closes: number[]): number | null {
-  if (closes.length < 3) return null; // need ≥2 returns for a sample stdev
-  const returns: number[] = [];
-  for (let i = 1; i < closes.length; i++) {
-    const prev = closes[i - 1] as number;
-    const curr = closes[i] as number;
-    if (!(prev > 0) || !(curr > 0) || !Number.isFinite(prev) || !Number.isFinite(curr)) return null;
-    returns.push(Math.log(curr / prev));
-  }
-  const mean = returns.reduce((a, b) => a + b, 0) / returns.length;
-  const variance =
-    returns.reduce((acc, r) => acc + (r - mean) * (r - mean), 0) / (returns.length - 1);
-  if (!Number.isFinite(variance) || variance < 0) return null;
-  return Math.sqrt(variance);
 }
 
 export interface LegRsResult {
@@ -263,7 +240,7 @@ export function computeLegRs(legSeries: Map<Sleeve, SeriesPoint[]>): LegRsResult
       const closes = window.map((d) => m.get(d) as number);
       const start = closes[0] as number;
       const end = closes[closes.length - 1] as number;
-      const vol = dailyVol(closes);
+      const vol = logReturnStdev(closes);
       if (vol == null || !(vol > 0) || !(start > 0)) continue;
       const scaled = (end / start - 1) / vol;
       if (Number.isFinite(scaled)) scores.set(sleeve, scaled);
@@ -333,7 +310,8 @@ interface VolAdjMomResult {
  *   1. `mom = close[t − VAM_SKIP] / close[t − VAM_SKIP − VAM_LOOKBACK] − 1` — a fast return skipping
  *      the most recent `VAM_SKIP` days; a leg with < `VAM_MIN_OBS` closes → `null`;
  *   2. `realizedVol` = sample stdev of daily log returns over the same `VAM_LOOKBACK`-day window
- *      (`dailyVol`); zero / non-finite realized vol → `null`;
+ *      (`logReturnStdev`, NOT annualized — the cross-sectional standardization below cancels any
+ *      constant scale factor); zero / non-finite realized vol → `null`;
  *   3. `volAdjMom = mom / realizedVol`.
  * Then cross-sectionally standardize the defined `volAdjMom` values to mean 0 / sd 1 (the same idiom
  * as `computeLegRs`); `null` legs are excluded from the mean/sd and stay `null`. Fewer than
@@ -362,7 +340,7 @@ export function computeVolAdjMom(legSeries: Map<Sleeve, SeriesPoint[]>): VolAdjM
 
     // Realized vol over the SAME window: the VAM_LOOKBACK+1 closes spanning the momentum measurement.
     const window = closes.slice(startIdx, endIdx + 1);
-    const vol = dailyVol(window);
+    const vol = logReturnStdev(window);
     if (vol == null || !(vol > 0)) continue; // degenerate realized vol ⇒ null (excluded)
 
     const volAdjMom = (end / start - 1) / vol;
