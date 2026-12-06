@@ -114,37 +114,88 @@ export interface PensionBackfillResult {
   perLeg: Record<string, number>;
 }
 
-/** Seed the PENSION legs as raw series: trim to `BACKFILL_YEARS`, insert only dates a `DEEP_PROBE` read lacks. */
-export async function backfillPension(
-  store: Store,
-  deps: PensionBackfillDeps,
-  opts: { years?: number; probe?: number; now?: Date; reshadowAll?: readonly string[] } = {},
-): Promise<PensionBackfillResult> {
+/** Raw-leg job opts; the untrimmed jobs `Omit` `years`. */
+type RawOpts = { years?: number; probe?: number; now?: Date; reshadowAll?: readonly string[] };
+type LegPlan = Exclude<FetchPlan, { mode: "skip" }>;
+
+/** Run defaults of the `BACKFILL_YEARS`-trimmed jobs. */
+function trimmedRun(opts: Omit<RawOpts, "reshadowAll">): { now: Date; probe: number; cutoff: string } {
   const now = opts.now ?? new Date();
-  const probe = opts.probe ?? DEEP_PROBE;
-  const cutoff = isoCutoff(now, opts.years ?? BACKFILL_YEARS);
-  const runAt = now.toISOString();
-  const reshadowAll = reshadowAllSet(opts.reshadowAll, PENSION_LEGS.map((l) => l.id), "pension leg");
+  return { now, probe: opts.probe ?? DEEP_PROBE, cutoff: isoCutoff(now, opts.years ?? BACKFILL_YEARS) };
+}
+
+/** `full` when forced (reshadow-all / restate), else `planFetch` off the id's newest stored date. */
+async function legPlan(store: Store, id: string, full: boolean, warmupDays: number, now: Date, revises: boolean): Promise<FetchPlan> {
+  return full ? { mode: "full" } : planFetch(await latestStoredDate(store, [id]), warmupDays, now, revises);
+}
+
+/** Insert-missing write of one raw leg against its `stored` read; returns the rows written. */
+async function insertMissing(
+  store: Store,
+  id: string,
+  rows: StoredReading[],
+  stored: Awaited<ReturnType<Store["getSeries"]>>,
+  now: Date,
+  tailDays: number | undefined,
+  full: boolean,
+): Promise<number> {
+  const missing = writeSet(rows, finalDates(stored, id), now, tailDays, full);
+  if (missing.length > 0) await store.recordReadings(missing, now.toISOString());
+  return missing.length;
+}
+
+/** One raw-series job: per leg plan → fetch → insert-missing. */
+interface SourceSpec<L extends { id: string }> {
+  legs: readonly L[];
+  label: string;
+  now: Date;
+  probe: number;
+  reshadowAll: readonly string[] | undefined;
+  warmupDays?: number;
+  revises(id: string): boolean;
+  /** Never planned: fetched as `full` without the stored-date read. */
+  unplanned?(leg: L): boolean;
+  /** null = skipped this run (no free source) ⇒ 0 for that leg. */
+  fetch(leg: L, plan: LegPlan): Promise<Observation[] | null>;
+  rows?(id: string, obs: Observation[]): StoredReading[];
+}
+
+async function backfillSource<L extends { id: string }>(store: Store, spec: SourceSpec<L>): Promise<PensionBackfillResult> {
+  const { now, probe } = spec;
+  const reshadowAll = reshadowAllSet(spec.reshadowAll, spec.legs.map((l) => l.id), spec.label);
   const perLeg: Record<string, number> = {};
   let inserted = 0;
-  for (const leg of PENSION_LEGS) {
+  for (const leg of spec.legs) {
     // A reshadow-all id forces the FULL fetch — a skip/since plan strands the old rows.
     const full = reshadowAll.has(leg.id);
-    const plan: FetchPlan = full
+    const plan: FetchPlan = spec.unplanned?.(leg)
       ? { mode: "full" }
-      : planFetch(await latestStoredDate(store, [leg.id]), RAW_WARMUP_DAYS, now, !SKIP_SAFE_IDS.has(leg.id));
-    if (plan.mode === "skip") {
+      : await legPlan(store, leg.id, full, spec.warmupDays ?? RAW_WARMUP_DAYS, now, spec.revises(leg.id));
+    const obs = plan.mode === "skip" ? null : await spec.fetch(leg, plan);
+    if (plan.mode === "skip" || obs === null) {
       perLeg[leg.id] = 0;
       continue;
     }
-    const rows = priceLegReadingSeries(leg.id, trim(await leg.fetch(deps, priceOpts(plan)), cutoff));
-    const existing = finalDates(await store.getSeries(leg.id, probe), leg.id);
-    const missing = writeSet(rows, existing, now, reshadowDays(plan), full);
-    if (missing.length > 0) await store.recordReadings(missing, runAt);
-    perLeg[leg.id] = missing.length;
-    inserted += missing.length;
+    const rows = (spec.rows ?? priceLegReadingSeries)(leg.id, obs);
+    const n = await insertMissing(store, leg.id, rows, await store.getSeries(leg.id, probe), now, reshadowDays(plan), full);
+    perLeg[leg.id] = n;
+    inserted += n;
   }
   return { inserted, perLeg };
+}
+
+/** Seed the PENSION legs as raw series: trim to `BACKFILL_YEARS`, insert only dates a `DEEP_PROBE` read lacks. */
+export async function backfillPension(store: Store, deps: PensionBackfillDeps, opts: RawOpts = {}): Promise<PensionBackfillResult> {
+  const { now, probe, cutoff } = trimmedRun(opts);
+  return backfillSource(store, {
+    legs: PENSION_LEGS,
+    label: "pension leg",
+    now,
+    probe,
+    reshadowAll: opts.reshadowAll,
+    revises: (id) => !SKIP_SAFE_IDS.has(id),
+    fetch: async (leg, plan) => trim(await leg.fetch(deps, priceOpts(plan)), cutoff),
+  });
 }
 
 // --- FXH haven-leg components (CMP_FXH_*) ------------------------------------
@@ -172,35 +223,20 @@ const FXH_CMP_LEGS: { id: string; symbol: string }[] = (COMPOSITE_COMPONENTS["FX
 export async function backfillFxhCmp(
   store: Store,
   deps: FxhCmpBackfillDeps,
-  opts: { probe?: number; now?: Date; reshadowAll?: readonly string[] } = {},
+  opts: Omit<RawOpts, "years"> = {},
 ): Promise<PensionBackfillResult> {
-  const now = opts.now ?? new Date();
-  const probe = opts.probe ?? DEEP_PROBE;
-  const runAt = now.toISOString();
-  const reshadowAll = reshadowAllSet(opts.reshadowAll, FXH_CMP_LEGS.map((l) => l.id), "FXH component");
-  const perLeg: Record<string, number> = {};
-  let inserted = 0;
-  for (const leg of FXH_CMP_LEGS) {
-    const full = reshadowAll.has(leg.id);
-    const plan: FetchPlan = full
-      ? { mode: "full" }
-      : planFetch(await latestStoredDate(store, [leg.id]), RAW_WARMUP_DAYS, now, true);
-    if (plan.mode === "skip") {
-      perLeg[leg.id] = 0;
-      continue;
-    }
-    const lookbackDays = Math.min(
-      plan.mode === "since" ? plan.lookbackDays : FXH_CMP_LOOKBACK_DAYS,
-      FXH_CMP_LOOKBACK_DAYS,
-    );
-    const rows = priceLegReadingSeries(leg.id, await deps.fetchPrices(leg.symbol, { deep: true, lookbackDays }));
-    const existing = finalDates(await store.getSeries(leg.id, probe), leg.id);
-    const missing = writeSet(rows, existing, now, reshadowDays(plan), full);
-    if (missing.length > 0) await store.recordReadings(missing, runAt);
-    perLeg[leg.id] = missing.length;
-    inserted += missing.length;
-  }
-  return { inserted, perLeg };
+  return backfillSource(store, {
+    legs: FXH_CMP_LEGS,
+    label: "FXH component",
+    now: opts.now ?? new Date(),
+    probe: opts.probe ?? DEEP_PROBE,
+    reshadowAll: opts.reshadowAll,
+    revises: () => true,
+    fetch: (leg, plan) => {
+      const lookbackDays = Math.min(plan.mode === "since" ? plan.lookbackDays : FXH_CMP_LOOKBACK_DAYS, FXH_CMP_LOOKBACK_DAYS);
+      return deps.fetchPrices(leg.symbol, { deep: true, lookbackDays });
+    },
+  });
 }
 
 /** DEEP seed of CMP_FXH_* via backfillHistory; by-name only (BY_NAME_ONLY_JOBS — free-tier price feed).
@@ -261,21 +297,16 @@ const BOTTOM_LEGS: { id: string; fetch: (deps: BottomBackfillDeps, opts: FredFet
 export async function backfillBottom(
   store: Store,
   deps: BottomBackfillDeps,
-  opts: { years?: number; probe?: number; now?: Date; reshadowAll?: readonly string[]; strictSources?: boolean } = {},
+  opts: RawOpts & { strictSources?: boolean } = {},
 ): Promise<PensionBackfillResult> {
-  const now = opts.now ?? new Date();
-  const probe = opts.probe ?? DEEP_PROBE;
-  const cutoff = isoCutoff(now, opts.years ?? BACKFILL_YEARS);
-  const runAt = now.toISOString();
+  const { now, probe, cutoff } = trimmedRun(opts);
   const reshadowAll = reshadowAllSet(opts.reshadowAll, BOTTOM_LEGS.map((l) => l.id), "bottom leg");
   const perLeg: Record<string, number> = {};
   let inserted = 0;
-  const legs: { id: string; full: boolean; plan: Exclude<FetchPlan, { mode: "skip" }> | null; fetched: Observation[] | null; stored: Awaited<ReturnType<Store["getSeries"]>>; dates: Set<string> }[] = [];
+  const legs: { id: string; full: boolean; plan: LegPlan | null; fetched: Observation[] | null; stored: Awaited<ReturnType<Store["getSeries"]>>; dates: Set<string> }[] = [];
   for (const leg of BOTTOM_LEGS) {
     const full = reshadowAll.has(leg.id);
-    const fp: FetchPlan = full
-      ? { mode: "full" }
-      : planFetch(await latestStoredDate(store, [leg.id]), RAW_WARMUP_DAYS, now, !SKIP_SAFE_IDS.has(leg.id));
+    const fp = await legPlan(store, leg.id, full, RAW_WARMUP_DAYS, now, !SKIP_SAFE_IDS.has(leg.id));
     const plan = fp.mode === "skip" ? null : fp;
     const fetched = plan === null ? null : await skipNoFreeSource(leg.id, () => leg.fetch(deps, fredOpts(plan)), opts.strictSources);
     const stored = await store.getSeries(leg.id, probe);
@@ -288,12 +319,9 @@ export async function backfillBottom(
       continue;
     }
     const paired = fetched.filter((o) => legs.every((other) => other.id === id || other.dates.has(o.date)));
-    const rows = priceLegReadingSeries(id, trim(paired, cutoff));
-    const existing = finalDates(stored, id);
-    const missing = writeSet(rows, existing, now, reshadowDays(plan), full);
-    if (missing.length > 0) await store.recordReadings(missing, runAt);
-    perLeg[id] = missing.length;
-    inserted += missing.length;
+    const n = await insertMissing(store, id, priceLegReadingSeries(id, trim(paired, cutoff)), stored, now, reshadowDays(plan), full);
+    perLeg[id] = n;
+    inserted += n;
   }
   return { inserted, perLeg };
 }
@@ -334,60 +362,35 @@ export async function backfillInputSeries(
   } = {},
 ): Promise<PensionBackfillResult> {
   const now = opts.now ?? new Date();
-  const probe = opts.probe ?? INPUT_SERIES_DEEP_PROBE;
-  const runAt = now.toISOString();
-  const series = opts.series ?? INPUT_SERIES;
   const archive = opts.archive ?? FRED_ARCHIVE;
-  const reshadowAll = reshadowAllSet(opts.reshadowAll, series.map((s) => s.id), "input series");
-  const perLeg: Record<string, number> = {};
-  let inserted = 0;
-  for (const spec of series) {
+  return backfillSource(store, {
+    legs: opts.series ?? INPUT_SERIES,
+    label: "input series",
+    now,
+    probe: opts.probe ?? INPUT_SERIES_DEEP_PROBE,
+    reshadowAll: opts.reshadowAll,
+    revises: () => true,
     // A snapshot-only feed serves no history: the cron seed writes it forward and its archive (fred-archive.ts), if any, is
     // the rest — insert-missing, cut at the run clock (a later-dated row would store provisional and re-insert every run).
-    if (spec.feed === "snapshot") {
-      const today = isoDay(now);
-      const rows = priceLegReadingSeries(spec.id, (archive[spec.id] ?? []).filter((o) => o.date < today));
-      const existing = finalDates(await store.getSeries(spec.id, probe), spec.id);
-      const missing = writeSet(rows, existing, now, undefined, reshadowAll.has(spec.id));
-      if (missing.length > 0) await store.recordReadings(missing, runAt);
-      perLeg[spec.id] = missing.length;
-      inserted += missing.length;
-      continue;
-    }
-    const full = reshadowAll.has(spec.id);
-    const plan: FetchPlan = full
-      ? { mode: "full" }
-      : planFetch(await latestStoredDate(store, [spec.id]), RAW_WARMUP_DAYS, now, true);
-    if (plan.mode === "skip") {
-      perLeg[spec.id] = 0;
-      continue;
-    }
-    const deepDays = inputDeepLookbackDays(spec, now);
-    const obs = await skipNoFreeSource(spec.id, () =>
-      spec.feed === "fred"
-        ? deps.fetchFred(spec.symbol ?? spec.id, fredOpts(plan))
-        : spec.feed === "ntfs"
-        ? deps.fetchNtfs()
-        : deps.fetchPrices(
-            spec.symbol ?? spec.id,
-            plan.mode === "full" && deepDays !== undefined
-              ? { deep: true, lookbackDays: deepDays }
-              : priceOpts(plan),
-          ),
-      opts.strictSources,
-    );
-    if (obs === null) {
-      perLeg[spec.id] = 0;
-      continue;
-    }
-    const rows = priceLegReadingSeries(spec.id, obs);
-    const existing = finalDates(await store.getSeries(spec.id, probe), spec.id);
-    const missing = writeSet(rows, existing, now, reshadowDays(plan), full);
-    if (missing.length > 0) await store.recordReadings(missing, runAt);
-    perLeg[spec.id] = missing.length;
-    inserted += missing.length;
-  }
-  return { inserted, perLeg };
+    unplanned: (spec) => spec.feed === "snapshot",
+    fetch: async (spec, plan) => {
+      if (spec.feed === "snapshot") return (archive[spec.id] ?? []).filter((o) => o.date < isoDay(now));
+      const deepDays = inputDeepLookbackDays(spec, now);
+      return skipNoFreeSource(spec.id, () =>
+        spec.feed === "fred"
+          ? deps.fetchFred(spec.symbol ?? spec.id, fredOpts(plan))
+          : spec.feed === "ntfs"
+          ? deps.fetchNtfs()
+          : deps.fetchPrices(
+              spec.symbol ?? spec.id,
+              plan.mode === "full" && deepDays !== undefined
+                ? { deep: true, lookbackDays: deepDays }
+                : priceOpts(plan),
+            ),
+        opts.strictSources,
+      );
+    },
+  });
 }
 
 // --- CAPE valuation leg (F7): raw insert-missing via priceLegReadingSeries; only `value` is read ---
@@ -407,24 +410,25 @@ export const liveCapeDeps: CapeBackfillDeps = {
 export async function backfillCape(
   store: Store,
   deps: CapeBackfillDeps,
-  opts: { probe?: number; now?: Date; reshadowAll?: readonly string[] } = {},
+  opts: Omit<RawOpts, "years"> = {},
 ): Promise<PensionBackfillResult> {
   const now = opts.now ?? new Date();
-  const probe = opts.probe ?? DEEP_PROBE;
-  const runAt = now.toISOString();
-  const full = reshadowAllSet(opts.reshadowAll, ["F7"], "cape leg").has("F7");
-  // The CAPE source has no window API: planFetch decides only skip vs fetch; F7 is revision-prone, so it never skips.
-  const plan: FetchPlan = full
-    ? { mode: "full" }
-    : planFetch(await latestStoredDate(store, ["F7"]), 0, now, !SKIP_SAFE_IDS.has("F7"));
-  if (plan.mode === "skip") return { inserted: 0, perLeg: { F7: 0 } };
-  const raw = priceLegReadingSeries("F7", trim(await deps.fetchCape(), backfillSinceDate("F7", now)));
-  // The open month is `estimated`, as `backfillCapeOnCron` stores it — never FINAL until the month closes.
-  const rows = stampEstimated(raw, new Set(raw.filter((r) => r.date >= capeOpenFloor(runAt)).map((r) => r.date)));
-  const existing = finalDates(await store.getSeries("F7", probe), "F7");
-  const missing = writeSet(rows, existing, now, reshadowDays(plan), full);
-  if (missing.length > 0) await store.recordReadings(missing, runAt);
-  return { inserted: missing.length, perLeg: { F7: missing.length } };
+  return backfillSource(store, {
+    legs: [{ id: "F7" }],
+    label: "cape leg",
+    now,
+    probe: opts.probe ?? DEEP_PROBE,
+    reshadowAll: opts.reshadowAll,
+    // The CAPE source has no window API: planFetch decides only skip vs fetch; F7 is revision-prone, so it never skips.
+    warmupDays: 0,
+    revises: (id) => !SKIP_SAFE_IDS.has(id),
+    fetch: async () => trim(await deps.fetchCape(), backfillSinceDate("F7", now)),
+    // The open month is `estimated`, as `backfillCapeOnCron` stores it — never FINAL until the month closes.
+    rows: (id, obs) => {
+      const raw = priceLegReadingSeries(id, obs);
+      return stampEstimated(raw, new Set(raw.filter((r) => r.date >= capeOpenFloor(now.toISOString())).map((r) => r.date)));
+    },
+  });
 }
 
 // --- Downside-break detectors (DOWNSIDE_DETECTORS + RS_LEGS): SCORED via backfillHistory, never the raw-leg
@@ -435,12 +439,27 @@ export async function backfillCape(
 export async function backfillDownsideBreaks(
   store: Store,
   deps: PensionBackfillDeps,
-  opts: { years?: number; probe?: number; now?: Date; restate?: readonly string[]; only?: readonly string[] } = {},
+  opts: Omit<RawOpts, "reshadowAll"> & { restate?: readonly string[]; only?: readonly string[] } = {},
 ): Promise<PensionBackfillResult> {
-  const now = opts.now ?? new Date();
-  const probe = opts.probe ?? DEEP_PROBE;
-  const cutoff = isoCutoff(now, opts.years ?? BACKFILL_YEARS);
-  const known = new Set([...DOWNSIDE_DETECTORS.map((d) => d.indicator.id), ...RS_LEGS.map((l) => l.indicator.id)]);
+  const { now, probe, cutoff } = trimmedRun(opts);
+  // EW rel-strength legs (RS_SMH/RS_XLK) ride the same planner + restate semantics as the DB legs.
+  const legs: { id: string; load(plan: LegPlan): Promise<{ readings: Reading[]; est: string[] }> }[] = [
+    ...DOWNSIDE_DETECTORS.map((d) => ({
+      id: d.indicator.id,
+      load: async (plan: LegPlan) => {
+        const closes = trim(await deps.fetchPrices(d.symbol, priceOpts(plan)), cutoff);
+        return { readings: downsideBreakReadingSeries(d.indicator, closes), est: estimateDatesOf(closes) };
+      },
+    })),
+    ...RS_LEGS.map((l) => ({
+      id: l.indicator.id,
+      load: async (plan: LegPlan) => {
+        const [num, spy] = await Promise.all(l.symbols.map((sym) => deps.fetchPrices(sym, priceOpts(plan))));
+        return { readings: relStrengthBreakReadingSeries(l.indicator, trim(num!, cutoff), trim(spy!, cutoff)), est: estimateDatesOf(num, spy) };
+      },
+    })),
+  ];
+  const known = new Set(legs.map((l) => l.id));
   // Fail LOUD on a typo'd id — a no-op restate reporting success is the expensive failure.
   const unknown = (opts.restate ?? []).filter((id) => !known.has(id));
   if (unknown.length > 0) {
@@ -458,40 +477,19 @@ export async function backfillDownsideBreaks(
 
   // TWO PHASES: every fetch completes before the first write, so a feed throw leaves the DB untouched.
   const planned: { id: string; readings: Reading[]; reshadowFloor: string | undefined; est: string[] }[] = [];
-  for (const d of DOWNSIDE_DETECTORS) {
-    const id = d.indicator.id;
+  for (const { id, load } of legs) {
     if (!inPass(id)) continue;
     // SCORED leg ⇒ SCORED_WARMUP_DAYS; a restated id fetches FULL (a skip/since plan strands old rows).
-    const plan: FetchPlan = restate.has(id)
-      ? { mode: "full" }
-      : planFetch(await latestStoredDate(store, [id]), SCORED_WARMUP_DAYS, now, !SKIP_SAFE_IDS.has(id));
+    const plan = await legPlan(store, id, restate.has(id), SCORED_WARMUP_DAYS, now, !SKIP_SAFE_IDS.has(id));
     if (plan.mode === "skip") {
       perLeg[id] = 0;
       continue;
     }
-    const closes = trim(await deps.fetchPrices(d.symbol, priceOpts(plan)), cutoff);
-    const readings = downsideBreakReadingSeries(d.indicator, closes);
+    const { readings, est } = await load(plan);
     const rtd = reshadowDays(plan);
     // Restate floors the re-shadow at the trim cutoff, so the whole history re-writes.
     const reshadowFloor = restate.has(id) ? cutoff : rtd === undefined ? undefined : isoDaysBefore(now, rtd);
-    planned.push({ id, readings, reshadowFloor, est: estimateDatesOf(closes) });
-  }
-  // EW rel-strength legs (RS_SMH/RS_XLK): same planner + restate semantics as the DB loop.
-  for (const l of RS_LEGS) {
-    const id = l.indicator.id;
-    if (!inPass(id)) continue;
-    const plan: FetchPlan = restate.has(id)
-      ? { mode: "full" }
-      : planFetch(await latestStoredDate(store, [id]), SCORED_WARMUP_DAYS, now, !SKIP_SAFE_IDS.has(id));
-    if (plan.mode === "skip") {
-      perLeg[id] = 0;
-      continue;
-    }
-    const [num, spy] = await Promise.all(l.symbols.map((sym) => deps.fetchPrices(sym, priceOpts(plan))));
-    const readings = relStrengthBreakReadingSeries(l.indicator, trim(num!, cutoff), trim(spy!, cutoff));
-    const rtd = reshadowDays(plan);
-    const reshadowFloor = restate.has(id) ? cutoff : rtd === undefined ? undefined : isoDaysBefore(now, rtd);
-    planned.push({ id, readings, reshadowFloor, est: estimateDatesOf(num, spy) });
+    planned.push({ id, readings, reshadowFloor, est });
   }
   // A per-id restate refusal must not strand the ids after it half-restated: write every id, rethrow at the end.
   const refused: string[] = [];
@@ -530,11 +528,10 @@ export const liveLegsDeps: LegsBackfillDeps = {
 export async function backfillLegs(
   store: Store,
   deps: LegsBackfillDeps,
-  opts: { years?: number; probe?: number; now?: Date; reshadowAll?: readonly string[] } = {},
+  opts: RawOpts = {},
 ): Promise<PensionBackfillResult> {
   const now = opts.now ?? new Date();
   const probe = opts.probe ?? DEEP_PROBE;
-  const runAt = now.toISOString();
   // Per-leg depth: the shared default, deepened by a `LEG_BACKFILL_YEARS` row (LEGP_EUFIN) or by a proxy's join.
   const legYears = (id: string): number => Math.max(opts.years ?? BACKFILL_YEARS, LEG_BACKFILL_YEARS[id] ?? 0);
   const legCutoff = (id: string): string => {
@@ -660,11 +657,9 @@ export async function backfillLegs(
       }
       if (stale.length > 0) console.log(`[backfill] legs: ${id}: deleted ${await store.deleteReadingsOnDates(id, stale)} stale row(s) on ${stale.length} date(s)`);
     }
-    const existing = finalDates(stored, id);
-    const missing = writeSet(rows, existing, now, reshadowTailDays, reshadowAll.has(id));
-    if (missing.length > 0) await store.recordReadings(missing, runAt);
-    perLeg[id] = missing.length;
-    inserted += missing.length;
+    const n = await insertMissing(store, id, rows, stored, now, reshadowTailDays, reshadowAll.has(id));
+    perLeg[id] = n;
+    inserted += n;
   }
   if (refused.length > 0) throw new Error(refused.join("\n"));
   return { inserted, perLeg };
