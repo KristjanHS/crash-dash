@@ -11,46 +11,27 @@
 //   npm run preview:shot
 //
 // Requires the Playwright browser once:  npx playwright install chromium
-import { spawn } from "node:child_process";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { TOKEN_KEY, TOKEN_EXP_KEY } from "../../public/auth-session.js";
 import { DISMISS_KEY } from "../../public/disclaimer.js";
+import { loadChromium, spawnPreviewServer, waitReady } from "./boot-preview.mjs";
 
 const PORT = Number(process.env.PORT) || 4322;
 const OUT = fileURLToPath(new URL("./out/", import.meta.url));
-const serverPath = fileURLToPath(new URL("./server.mjs", import.meta.url));
 
-let chromium;
-try {
-  ({ chromium } = await import("playwright"));
-} catch {
-  console.error("Playwright not installed. Run: npm i -D playwright && npx playwright install chromium");
-  process.exit(1);
-}
+const chromium = await loadChromium();
 
 await mkdir(OUT, { recursive: true });
 
 // --- boot the preview server as a child, wait until it answers --------------
-// `--import tsx`: server.mjs → mock-data.mjs imports src/*.ts for its labels, which plain `node`
-// cannot resolve (`.js` specifiers, tsconfig is noEmit with no dist/). Mirrors `npm run preview`.
-const server = spawn(process.execPath, ["--import", "tsx", serverPath], { env: { ...process.env, PORT: String(PORT) }, stdio: "ignore" });
+const server = spawnPreviewServer(PORT);
 const base = `http://localhost:${PORT}`;
-async function waitReady(attempts = 50) {
-  for (let i = 0; i < attempts; i++) {
-    try {
-      const r = await fetch(`${base}/api/status`);
-      if (r.ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error("preview server did not become ready");
-}
 
 let browser;
 let exitCode = 0;
 try {
-  await waitReady();
+  await waitReady(base);
   try {
     browser = await chromium.launch();
   } catch (e) {
