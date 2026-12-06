@@ -79,7 +79,7 @@ import {
   VIX_LOW_PCTILE,
 } from "./slow.js";
 // F3's synth level percentile — the perPoint band LABEL single-sources it (never a literal `85`).
-import type { ChartAxis, ChartBand, ChartSeries, ChartSpec } from "./api/types.js";
+import type { ChartAxis, ChartBand, ChartBands, ChartSeries, ChartSpec } from "./api/types.js";
 import type { CurveDescriptor } from "./scorers-composite.js";
 
 /** The downside-break detector ids (registry DOWNSIDE_DETECTORS) — their detail charts plot
@@ -318,10 +318,18 @@ function buildBtpChart(i: Indicator): ChartSpec {
         ? [{ level: "red", axis: "primary", source: "threshold", metric: "level" } as ChartBand]
         : []),
       // Secondary-axis σ bounds LAST (legend order); both read off the id's own constants, never restated.
-      { level: "amber", axis: "secondary", source: "displayBand", value: zAmber, label: `amber ${+zAmber.toFixed(2)}σ` },
-      { level: "red", axis: "secondary", source: "displayBand", value: zRed, label: `red ${+zRed.toFixed(2)}σ` },
+      ...velocityZBands(zAmber, zRed),
     ],
   };
+}
+
+/** The flat zAmber/zRed velocity-z bounds on the SECONDARY axis — BONOS (`buildBtpChart`) and R6
+ *  (`buildMoveChart`) draw the identical pair, each off its own constants. */
+function velocityZBands(zAmber: number, zRed: number): ChartBand[] {
+  return [
+    { level: "amber", axis: "secondary", source: "displayBand", value: zAmber, label: `amber ${+zAmber.toFixed(2)}σ` },
+    { level: "red", axis: "secondary", source: "displayBand", value: zRed, label: `red ${+zRed.toFixed(2)}σ` },
+  ];
 }
 
 // BUND: `scoreCurve` is worst-of three legs, and the
@@ -399,8 +407,7 @@ function buildMoveChart(i: Indicator): ChartSpec {
         : []),
       // Secondary-axis bounds LAST — the renderer resolves the primary cuts first and the legend
       // prints them in this order. Both σ bounds read off the descriptor, never restated.
-      { level: "amber", axis: "secondary", source: "displayBand", value: zAmber, label: `amber ${+zAmber.toFixed(2)}σ` },
-      { level: "red", axis: "secondary", source: "displayBand", value: zRed, label: `red ${+zRed.toFixed(2)}σ` },
+      ...velocityZBands(zAmber, zRed),
     ],
   };
 }
@@ -533,8 +540,9 @@ function displayBandChart(
  * `detailChart` the indicator-detail tab uses (2026-09-02), so it reads its cuts off THIS spec.
  * The hand-mirrored `public/scoring-cuts.js` table it used to compose them from is deleted —
  * one source, and the two views of a leg cannot disagree by construction.
+ * `contextChart` and `contextOnlySpec` reuse the same one-primary-axis shape (the latter with the sentinel).
  */
-function slowLegChart(i: Indicator, bands: ChartBand[]): ChartSpec {
+function slowLegChart(i: Indicator, bands: ChartBands): ChartSpec {
   const unit = i.unit ?? "%"; // mirror the wire-edge unit materialization above
   return {
     axes: [{ id: "primary", side: "left", unit, format: "value" }],
@@ -893,7 +901,6 @@ export function contextChart(
   params: FamilyChartParams,
   capeCuts: CapeCardCuts | null,
 ): ChartSpec | undefined {
-  const unit = i.unit ?? "%"; // mirror the wire-edge unit materialization above
   const declared = params.displayBands ?? [];
   const bands: ChartBand[] = [];
   for (const b of declared) {
@@ -924,11 +931,7 @@ export function contextChart(
     }
   }
   if (bands.length === 0) return undefined;
-  return {
-    axes: [{ id: "primary", side: "left", unit, format: "value" }],
-    series: [{ axis: "primary", fromPoint: "value", style: "primary" }],
-    bands,
-  };
+  return slowLegChart(i, bands);
 }
 
 // DB_SMH / DB_XLK — downside-break detail graph (Part A, 2026-07-21; DB_XLK 2026-07-23).
@@ -1647,11 +1650,8 @@ function velocityBandsFor(t: Thresholds, axis: ChartBand["axis"] = "primary"): C
 // `genericThresholdChart`'s velocity branch carry — that is how the pension comparators reach 500d
 // (`family-descriptor-rows.ts` §comparators) while staying bandless.
 function contextOnlySpec(i: Indicator, params?: FamilyChartParams): ChartSpec {
-  const unit = i.unit ?? "%"; // mirror the wire-edge unit materialization above
   return {
-    axes: [{ id: "primary", side: "left", unit, format: "value" }],
-    series: [{ axis: "primary", fromPoint: "value", style: "primary" }],
-    bands: "context-only",
+    ...slowLegChart(i, "context-only"),
     ...(params?.window != null ? { window: params.window } : {}),
   };
 }
