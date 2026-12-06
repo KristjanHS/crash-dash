@@ -38,7 +38,7 @@ describe("at", () => {
   });
 });
 
-// `logReturnStdev()` is the daily log-return SAMPLE stdev R5 (annualized) and Y1 (raw) read realized
+// `logReturnStdev()` is the daily log-return SAMPLE stdev `r5.ts` (annualized) and `y1.ts` (raw) read realized
 // vol off — null wherever a stdev is undefined, never a fabricated number.
 describe("logReturnStdev", () => {
   it("uses the n − 1 divisor and does not annualize: ±a returns ⇒ a·√2", () => {

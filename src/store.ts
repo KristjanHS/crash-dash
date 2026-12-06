@@ -940,7 +940,7 @@ export class SupabaseStore implements Store {
   /** Newest `alert_log` value of `expr` (selected as `select`, read back from `row[key]`), skipping degraded
    *  (`expr IS NULL`) runs so a hiccup never erases the last real band. Ordered by fired_at (most runs silent).
    *  `beforeTs` set → strictly earlier runs, any lineage; unset → originals only (the notify baseline). */
-  private async newestNonNull(expr: string, select: string, key: string, beforeTs?: string): Promise<string | null> {
+  private async lastNonNull(expr: string, select: string, key: string, beforeTs?: string): Promise<string | null> {
     let query = this.client
       .from("alert_log")
       .select(select)
@@ -957,14 +957,14 @@ export class SupabaseStore implements Store {
 
   /** Newest value of an off-ladder band column (shared by slow+bottom baselines and `dial_band`). */
   private lastNonNullBand(col: string, beforeTs?: string): Promise<string | null> {
-    return this.newestNonNull(col, col, col, beforeTs);
+    return this.lastNonNull(col, col, col, beforeTs);
   }
 
   /** Newest run whose `tier_state.<key>` is set, skipping degraded (absent-key) rows — the jsonb analog of
    *  lastNonNullBand (bands moved to tier_state, Stage 3). `->>` yields TEXT; aliased `val:` pins the key. */
   private lastNonNullTier(jsonKey: string, beforeTs?: string): Promise<string | null> {
     const path = `tier_state->>${jsonKey}`;
-    return this.newestNonNull(path, `val:${path}`, "val", beforeTs);
+    return this.lastNonNull(path, `val:${path}`, "val", beforeTs);
   }
 
   async getLastBand(field: LastBandField): Promise<string | null> {
