@@ -57,7 +57,7 @@ const ROSTER: readonly Row[] = [
   { file: "src/bottom.ts", code: "vix: latest?.vix ?? NaN,", count: 1, reason: "stand-in: warming-up bottom verdict — no latest point ⇒ NaN levels, non-finite, never a number" },
   { file: "src/cash-overlay.ts", code: "const phase: R4Phase = r4Phase ?? \"equity\";", count: 1, reason: "stand-in: a null (pre-migration) `r4_phase` ⇒ R4's initial equity phase, as `api/lab.ts`" },
   { file: "src/chart-rail.ts", code: "const m = (ownMaGate.rule === \"belowMA\" && ownMaGate.maMult) || 1;", count: 1, reason: "stand-in: a `belowMA` gate with no `maMult` ⇒ ×1, the plain MA200 line the scorer tests" },
-  { file: "src/chart-rail.ts", code: "const unit = i.unit ?? \"%\"; // mirror the wire-edge unit materialization above", count: 9, reason: "stand-in: registry `unit` absent ⇒ \"%\", the wire-edge unit convention" },
+  { file: "src/chart-rail.ts", code: "const unit = i.unit ?? \"%\"; // mirror the wire-edge unit materialization above", count: 7, reason: "stand-in: registry `unit` absent ⇒ \"%\", the wire-edge unit convention" },
   { file: "src/chart-rail.ts", code: "const velWindow = i.velocityWindow ?? VELOCITY_WINDOW;", count: 1, reason: "stand-in: optional registry window ⇒ the kernel `VELOCITY_WINDOW`" },
   { file: "src/chart-rail.ts", code: "label: `${b.level} ≥${cut.toFixed(1)} (p${Math.round((b.p ?? 0) * 100)} of own history)`,", count: 1, reason: "stand-in: type-only — every `capePct` display band declares its `p` (family-descriptor-rows.ts)" },
   { file: "src/chart-rail.ts", code: "label: `${gatePi?.shortLegSeries ?? \"short leg\"} Δ over ${shortLeg.window} obs`,", count: 1, reason: "stand-in: axis caption — no named feed ⇒ the generic \"short leg\" word" },

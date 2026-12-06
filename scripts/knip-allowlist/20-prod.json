@@ -16,7 +16,6 @@
   "src/api/types.ts": [
    "[types] AlertRecordDTO",
    "[types] CellObservedDTO",
-   "[types] ChartBands",
    "[types] ChartGate",
    "[types] CoverageDegradeDTO",
    "[types] CoverageMarkDTO",
