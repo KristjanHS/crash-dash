@@ -1,0 +1,961 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(bottomState) / empty 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(bottomState) / error 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "threw": "Supabase read alert_log failed: boom",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(bottomState) / nullData 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(bottomState) / row 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": "from-val",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(dialBand) / empty 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(dialBand) / error 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "threw": "Supabase read alert_log failed: boom",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(dialBand) / nullData 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(dialBand) / row 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": "from-dial_band",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(slowBand) / empty 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(slowBand) / error 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "threw": "Supabase read alert_log failed: boom",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(slowBand) / nullData 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBand(slowBand) / row 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "is",
+      "rederived_from",
+      null,
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": "from-val",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(bottomState, 2026-07-16) / empty 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(bottomState, 2026-07-16) / error 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "threw": "Supabase read alert_log failed: boom",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(bottomState, 2026-07-16) / nullData 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(bottomState, 2026-07-16) / row 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>bottom_state",
+    ],
+    [
+      "not",
+      "tier_state->>bottom_state",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": "from-val",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(dialBand, 2026-07-16) / empty 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(dialBand, 2026-07-16) / error 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "threw": "Supabase read alert_log failed: boom",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(dialBand, 2026-07-16) / nullData 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(dialBand, 2026-07-16) / row 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "dial_band",
+    ],
+    [
+      "not",
+      "dial_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": "from-dial_band",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(slowBand, 2026-07-16) / empty 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(slowBand, 2026-07-16) / error 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "threw": "Supabase read alert_log failed: boom",
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(slowBand, 2026-07-16) / nullData 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": null,
+  },
+}
+`;
+
+exports[`getLastBand / getLastBandBefore - characterization (query chain + outcome per field and reply) > getLastBandBefore(slowBand, 2026-07-16) / row 1`] = `
+{
+  "calls": [
+    [
+      "from",
+      "alert_log",
+    ],
+    [
+      "select",
+      "val:tier_state->>slow_band",
+    ],
+    [
+      "not",
+      "tier_state->>slow_band",
+      "is",
+      null,
+    ],
+    [
+      "lt",
+      "fired_at",
+      "2026-07-16T00:00:00Z",
+    ],
+    [
+      "order",
+      "fired_at",
+      {
+        "ascending": false,
+      },
+    ],
+    [
+      "limit",
+      1,
+    ],
+  ],
+  "out": {
+    "value": "from-val",
+  },
+}
+`;
