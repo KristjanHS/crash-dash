@@ -9,8 +9,7 @@
 //      td.sig[data-tip] → .cell-tip, each checked visible AND inside the viewport.
 //
 //   node scripts/preview/mobile-tooltip-audit.mjs
-import { spawn } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { loadChromium, spawnPreviewServer, waitReady } from "./boot-preview.mjs";
 
 // The runtime's own selector sets (plain dep-free ESM) — the census can't drift from the policy.
 import { HELP_CARVEOUT_SELECTOR, HELP_GLYPH_KEEP_SELECTOR, HELP_TAP_PRIORITY_SELECTOR } from "../../public/help-decorate.js";
@@ -18,31 +17,10 @@ import { TOKEN_KEY, TOKEN_EXP_KEY } from "../../public/auth-session.js";
 import { DISMISS_KEY } from "../../public/disclaimer.js";
 
 const PORT = Number(process.env.PORT) || 4323;
-const serverPath = fileURLToPath(new URL("./server.mjs", import.meta.url));
 
-let chromium;
-try {
-  ({ chromium } = await import("playwright"));
-} catch {
-  console.error("Playwright not installed. Run: npm i -D playwright && npx playwright install chromium");
-  process.exit(1);
-}
-
-const server = spawn(process.execPath, ["--import", "tsx", serverPath], {
-  env: { ...process.env, PORT: String(PORT) },
-  stdio: "ignore",
-});
+const chromium = await loadChromium();
+const server = spawnPreviewServer(PORT);
 const base = `http://localhost:${PORT}`;
-async function waitReady(attempts = 50) {
-  for (let i = 0; i < attempts; i++) {
-    try {
-      const r = await fetch(`${base}/api/status`);
-      if (r.ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error("preview server did not become ready");
-}
 
 let browser;
 let exitCode = 0;
@@ -55,7 +33,7 @@ const expect = (ok, msg) => {
 // a small-target regression on them goes red. §3 keys carry ALL class segments of the element.
 const RULED_SMALL = /^(span|div|td|th|button|a|em|strong|sub|sup)\.(?:[\w-]+\.)*(lg-dotv|mode-glyph|lg-arrow|lg-exo-x|lg-l|leg-r|leg-a|leg-calm|fam-lag|sb-na)\b/;
 try {
-  await waitReady();
+  await waitReady(base);
   browser = await chromium.launch();
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 },

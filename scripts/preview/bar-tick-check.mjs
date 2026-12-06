@@ -22,12 +22,10 @@
 // Boots its own mock server (like `preview:shot`); needs the browser once:
 //   npx playwright install chromium
 // Exit 0 = placement reconciles and every backdrop clears its contrast floor; 1 = a violation.
-import { spawn } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { loadChromium, spawnPreviewServer, waitReady } from "./boot-preview.mjs";
 
 const PORT = Number(process.env.PORT) || 4323;
 const base = `http://localhost:${PORT}`;
-const serverPath = fileURLToPath(new URL("./server.mjs", import.meta.url));
 const EPS = 0.5; // px — sub-pixel rounding
 // WCAG floors, keyed `<tick band>:<backdrop>`. H3(1) (2026-07-26) made the KEY a pair: the ticks no
 // longer share one colour (`.lg-bar-tick.a` is dual-tone, lab.html), so a per-backdrop floor would
@@ -42,28 +40,8 @@ const EPS = 0.5; // px — sub-pixel rounding
 // — a floor for them would be a check that cannot fail. The coverage assert below pins that too.
 const FLOORS = { "a:track": 8, "a:amber": 3, "a:red": 3, "r:track": 8, "r:red": 3 };
 
-let chromium;
-try {
-  ({ chromium } = await import("playwright"));
-} catch {
-  console.error("Playwright not installed. Run: npm i -D playwright && npx playwright install chromium");
-  process.exit(1);
-}
-
-// `--import tsx`: server.mjs → mock-data.mjs imports src/*.ts, unresolvable under plain node.
-const server = spawn(process.execPath, ["--import", "tsx", serverPath], {
-  env: { ...process.env, PORT: String(PORT) },
-  stdio: "ignore",
-});
-async function waitReady(attempts = 50) {
-  for (let i = 0; i < attempts; i++) {
-    try {
-      if ((await fetch(`${base}/api/status`)).ok) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error("preview server did not become ready");
-}
+const chromium = await loadChromium();
+const server = spawnPreviewServer(PORT);
 
 const lum = (c) => {
   const f = (v) => (v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
@@ -77,7 +55,7 @@ const contrast = (a, b) => {
 let browser;
 let exitCode = 0;
 try {
-  await waitReady();
+  await waitReady(base);
   browser = await chromium.launch();
   // deviceScaleFactor 1: one CSS px must be one device px or the 1px hairline is resampled.
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
