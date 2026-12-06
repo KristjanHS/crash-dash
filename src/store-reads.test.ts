@@ -58,7 +58,7 @@ const ROSTER: Record<string, string> = {
   "src/store.ts getLastAlertBefore(alert_log)#1": "limit-1",
   "src/store.ts getAlertAt(alert_log)#1": "limit-1",
   "src/store.ts getLastPush(alert_log)#1": "limit-1",
-  "src/store.ts newestNonNull(alert_log)#1": "limit-1",
+  "src/store.ts lastNonNull(alert_log)#1": "limit-1",
   "src/store.ts getLegPillarLatestGenerator(leg_pillars)#1": "limit-1",
   "src/store.ts checkSchema(<table>)#1": "limit-0",
   "src/store.ts maxRowsProbe(readings)#1": "head-count",
