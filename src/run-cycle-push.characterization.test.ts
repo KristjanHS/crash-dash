@@ -2,39 +2,20 @@
  * Characterization of `pushTail`'s send sites (track loop + exposure dial): the exact pushNtfy
  * arguments, the awaited ordering against the success/failure logs, and the per-site log copy
  * across sent / suppressed / thrown outcomes. Pins the notify path byte-for-byte for refactors.
+ * Console lines are read off the shared run hooks' silencer (`vi.mocked(console.*)`), interleaved
+ * with the notify fakes by vitest's global `invocationCallOrder`.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, type Mock, type MockInstance } from "vitest";
 import { pushTail } from "./run-cycle-push.js";
 import type { RunBase } from "./run-cycle-ctx.js";
 import type { NtfyMessage } from "./ntfy.js";
 import type { ScoredTrack } from "./tracks.js";
 import type { ExposurePrior, ExposureResult } from "./exposure.js";
+import { installRunTestHooks } from "./run.test-helpers.js";
+
+installRunTestHooks(() => {});
 
 type Ev = readonly unknown[];
-
-function harness(opts: { enabled: boolean; throwOn?: ReadonlySet<string> }) {
-  const events: Ev[] = [];
-  const env = { NTFY_TOPIC: "char-topic" };
-  const ctx = {
-    env,
-    notify: {
-      pushNtfy: async (msg: NtfyMessage, deps: { env: unknown }) => {
-        events.push(["push", msg, deps === undefined ? "no-deps" : Object.keys(deps), deps.env === env]);
-        await Promise.resolve();
-        if (opts.throwOn?.has(msg.title)) {
-          // A non-Error rejection on one site so `errMsg`'s String() arm stays pinned too.
-          throw msg.title.startsWith("Exposure") ? "raw-string-reject" : new Error(`boom ${msg.title}`);
-        }
-        events.push(["resolved", msg.title]);
-      },
-      ntfyPushEnabled: (e: unknown) => {
-        events.push(["enabled?", e === env]);
-        return opts.enabled;
-      },
-    },
-  } as unknown as RunBase;
-  return { ctx, events };
-}
 
 const track = (baselineField: "slowBand" | "bottomState") => ({ baselineField }) as unknown as ScoredTrack;
 const slowMsg: NtfyMessage = { title: "crash-dash bubble HIGH", body: "slow body", tags: "chart" };
@@ -46,24 +27,34 @@ const exposurePush = {
 };
 const exposureMsg = { title: "Exposure: Full -> Core", body: "exp summary" };
 
-let logs: Ev[];
-beforeEach(() => {
-  logs = [];
-  vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void logs.push(["log", ...a]));
-  vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => void logs.push(["error", ...a]));
-  vi.spyOn(console, "warn").mockImplementation((...a: unknown[]) => void logs.push(["warn", ...a]));
-});
-afterEach(() => vi.restoreAllMocks());
-
-/** Interleave push events and console lines in call order. */
+/** Notify fakes on `ctx`; `merged` interleaves their calls with the console lines in call order. */
 function run(enabled: boolean, throwOn?: ReadonlySet<string>) {
-  const h = harness({ enabled, throwOn });
-  const merged: Ev[] = [];
-  const origPush = h.events.push.bind(h.events);
-  h.events.push = (...e: Ev[]) => (merged.push(...e), origPush(...e));
-  const origLog = logs.push.bind(logs);
-  logs.push = (...e: Ev[]) => (merged.push(...e), origLog(...e));
-  return { ...h, merged };
+  const env = { NTFY_TOPIC: "char-topic" };
+  const resolved = vi.fn((_title: string) => {});
+  const pushNtfy = vi.fn(async (msg: NtfyMessage, _deps: { env: unknown }) => {
+    await Promise.resolve();
+    if (throwOn?.has(msg.title)) {
+      // A non-Error rejection on one site so `errMsg`'s String() arm stays pinned too.
+      throw msg.title.startsWith("Exposure") ? "raw-string-reject" : new Error(`boom ${msg.title}`);
+    }
+    resolved(msg.title);
+  });
+  const ntfyPushEnabled = vi.fn((_e: unknown) => enabled);
+  const ctx = { env, notify: { pushNtfy, ntfyPushEnabled } } as unknown as RunBase;
+  const rows: [number, Ev][] = [];
+  const add = <A extends unknown[]>(fn: Mock<(...a: A) => unknown> | MockInstance<(...a: A) => unknown>, ev: (a: A) => Ev) =>
+    fn.mock.calls.forEach((a, i) => rows.push([fn.mock.invocationCallOrder[i]!, ev(a)]));
+  return {
+    ctx,
+    get merged(): Ev[] {
+      rows.length = 0;
+      add(pushNtfy, ([m, d]) => ["push", m, d === undefined ? "no-deps" : Object.keys(d), d?.env === env]);
+      add(resolved, ([t]) => ["resolved", t]);
+      add(ntfyPushEnabled, ([e]) => ["enabled?", e === env]);
+      for (const k of ["log", "error", "warn"] as const) add(vi.mocked(console[k]), (a) => [k, ...a]);
+      return rows.sort((x, y) => x[0] - y[0]).map(([, e]) => e);
+    },
+  };
 }
 
 describe("pushTail send sites (characterization)", () => {
