@@ -1,0 +1,306 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`computeR5 - realized-vol characterization > +Infinity close 1`] = `
+{
+  "degraded": true,
+  "gross": null,
+  "realizedVol": null,
+  "reason": "unusable closes in the 20d window - holding fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > -Infinity close 1`] = `
+{
+  "degraded": true,
+  "gross": null,
+  "realizedVol": null,
+  "reason": "unusable closes in the 20d window - holding fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > NaN in ignored older history 1`] = `
+{
+  "degraded": false,
+  "gross": 0.85,
+  "realizedVol": 0.17339125246606676,
+  "reason": "realized vol 17.3% vs target 15% - gross 85%",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > NaN in the short window 1`] = `
+{
+  "degraded": true,
+  "gross": null,
+  "realizedVol": null,
+  "reason": "unusable closes in the 20d window - holding fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > NaN only in the long window 1`] = `
+{
+  "degraded": true,
+  "gross": null,
+  "realizedVol": null,
+  "reason": "unusable closes in the 60d window - holding fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > exactly R5_MIN_OBS, high vol 1`] = `
+{
+  "degraded": false,
+  "gross": 0.6,
+  "realizedVol": 0.4466510209661547,
+  "reason": "realized vol 44.7% - gross floored at 60% (deeper cuts are R4's)",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > exactly R5_MIN_OBS, low vol 1`] = `
+{
+  "degraded": false,
+  "gross": 1,
+  "realizedVol": 0.019772893544233422,
+  "reason": "realized vol 2.0% ≤ target 15% - fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > exactly R5_MIN_OBS, mid vol 1`] = `
+{
+  "degraded": false,
+  "gross": 1,
+  "realizedVol": 0.10739694657453713,
+  "reason": "realized vol 10.7% ≤ target 15% - fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > extra history 1`] = `
+{
+  "degraded": false,
+  "gross": 0.85,
+  "realizedVol": 0.17339125246606676,
+  "reason": "realized vol 17.3% vs target 15% - gross 85%",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > flat 1`] = `
+{
+  "degraded": false,
+  "gross": 1,
+  "realizedVol": 0,
+  "reason": "realized vol 0.0% ≤ target 15% - fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > huge closes 1`] = `
+{
+  "degraded": false,
+  "gross": 0.6,
+  "realizedVol": 0.2963645764556781,
+  "reason": "realized vol 29.6% - gross floored at 60% (deeper cuts are R4's)",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > negative close 1`] = `
+{
+  "degraded": true,
+  "gross": null,
+  "realizedVol": null,
+  "reason": "unusable closes in the 60d window - holding fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > short (one under R5_MIN_OBS) 1`] = `
+{
+  "degraded": true,
+  "gross": null,
+  "realizedVol": null,
+  "reason": "warming up - 59/60 closes, holding fully invested",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > tiny closes 1`] = `
+{
+  "degraded": false,
+  "gross": 0.6,
+  "realizedVol": 0.2665048503767108,
+  "reason": "realized vol 26.7% - gross floored at 60% (deeper cuts are R4's)",
+}
+`;
+
+exports[`computeR5 - realized-vol characterization > zero close 1`] = `
+{
+  "degraded": true,
+  "gross": null,
+  "realizedVol": null,
+  "reason": "unusable closes in the 20d window - holding fully invested",
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeLegRs: Infinity close 1`] = `
+{
+  "lookbacksUsed": 2,
+  "rs": Map {
+    "Semis" => -0.04764560410173718,
+    "S&P IT" => -1.8322850814134688,
+    "EM" => -1.2242840184643689,
+    "Value" => 0.4984209716261271,
+    "S&P 500" => 0.8053453715449814,
+    "ex-US" => -0.03754921153092365,
+    "EU-Fin" => 0.434502860933209,
+    "Health" => 1.0193611772799964,
+    "Staples" => 0.3841335341261844,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeLegRs: NaN / zero / negative closes on three legs 1`] = `
+{
+  "lookbacksUsed": 2,
+  "rs": Map {
+    "Semis" => -0.13144027448291007,
+    "S&P IT" => -1.6558344339445252,
+    "EM" => -1.363514566366118,
+    "Value" => 0.4783199177202977,
+    "S&P 500" => 0.8061875713320253,
+    "ex-US" => -0.11689192156356734,
+    "EU-Fin" => 0.5023577499656207,
+    "Health" => 1.1399617969425704,
+    "Staples" => 0.3408541603966063,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeLegRs: VAM floor only 1`] = `
+{
+  "lookbacksUsed": 0,
+  "rs": Map {
+    "Semis" => null,
+    "S&P IT" => null,
+    "EM" => null,
+    "Value" => null,
+    "S&P 500" => null,
+    "ex-US" => null,
+    "EU-Fin" => null,
+    "Health" => null,
+    "Staples" => null,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeLegRs: full history 1`] = `
+{
+  "lookbacksUsed": 3,
+  "rs": Map {
+    "Semis" => -0.2892592658255542,
+    "S&P IT" => -1.7482972259649319,
+    "EM" => -0.9240073811570654,
+    "Value" => 0.5690597307188087,
+    "S&P 500" => 0.7529246329106677,
+    "ex-US" => -0.035387073137328286,
+    "EU-Fin" => 0.3194097705040178,
+    "Health" => 0.9962845927733072,
+    "Staples" => 0.3592722191780779,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeLegRs: one flat leg 1`] = `
+{
+  "lookbacksUsed": 3,
+  "rs": Map {
+    "Semis" => null,
+    "S&P IT" => -1.6657792043814197,
+    "EM" => -1.2064102018896,
+    "Value" => 0.696489976071283,
+    "S&P 500" => 0.6734221613694392,
+    "ex-US" => 0.05170192538429704,
+    "EU-Fin" => 0.13244784542550447,
+    "Health" => 0.8397995572944524,
+    "Staples" => 0.4783279407260432,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeVolAdjMom: Infinity close 1`] = `
+{
+  "lookbacksUsed": 8,
+  "mom": Map {
+    "Semis" => -1.0540419174806164,
+    "S&P IT" => null,
+    "EM" => -0.84566881739161,
+    "Value" => -0.9820392726656699,
+    "S&P 500" => 0.6121034459957929,
+    "ex-US" => -0.265838659635623,
+    "EU-Fin" => 1.2049486170090737,
+    "Health" => 1.509967341897427,
+    "Staples" => -0.17943073772877527,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeVolAdjMom: NaN / zero / negative closes on three legs 1`] = `
+{
+  "lookbacksUsed": 6,
+  "mom": Map {
+    "Semis" => null,
+    "S&P IT" => null,
+    "EM" => null,
+    "Value" => -1.3580309530659407,
+    "S&P 500" => 0.30899424385384816,
+    "ex-US" => -0.6090864238251852,
+    "EU-Fin" => 0.9289436538923584,
+    "Health" => 1.2479075044741776,
+    "Staples" => -0.5187280253292584,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeVolAdjMom: VAM floor only 1`] = `
+{
+  "lookbacksUsed": 9,
+  "mom": Map {
+    "Semis" => -1.3567535391970107,
+    "S&P IT" => -1.2329183562687596,
+    "EM" => -0.36887331515132277,
+    "Value" => 1.8629269282002607,
+    "S&P 500" => 0.3429584424894326,
+    "ex-US" => 0.43316624473845844,
+    "EU-Fin" => -0.23280303293075252,
+    "Health" => -0.23404840020534573,
+    "Staples" => 0.7863450283250388,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeVolAdjMom: full history 1`] = `
+{
+  "lookbacksUsed": 9,
+  "mom": Map {
+    "Semis" => -0.03931832412843936,
+    "S&P IT" => -2.2316657392407606,
+    "EM" => -0.6994538260765217,
+    "Value" => 0.4189397749156555,
+    "S&P 500" => 0.5040618525312173,
+    "ex-US" => 0.050454733233211105,
+    "EU-Fin" => 1.0220748855147503,
+    "Health" => 1.024525627491735,
+    "Staples" => -0.0496189842408477,
+  },
+}
+`;
+
+exports[`y1 - daily-vol characterization > computeVolAdjMom: one flat leg 1`] = `
+{
+  "lookbacksUsed": 8,
+  "mom": Map {
+    "Semis" => null,
+    "S&P IT" => -1.5533707074596228,
+    "EM" => -0.6352876208655829,
+    "Value" => -0.752624519706165,
+    "S&P 500" => 0.6190198188062928,
+    "ex-US" => -0.13638576981137893,
+    "EU-Fin" => 1.1291201460327065,
+    "Health" => 1.3915666649270078,
+    "Staples" => -0.062038011923257405,
+  },
+}
+`;
