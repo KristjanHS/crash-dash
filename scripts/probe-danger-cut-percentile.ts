@@ -304,17 +304,17 @@ console.log(`\n-- 5d. Ceiling decomposition: which share term == danger on a pin
 for (const l of legs) {
   const pinned = samples.filter((s) => s.leg === l && s.danger === CEIL);
   if (pinned.length === 0) continue;
-  const tally = { ew: 0, sn: 0, gatedTrend: 0, "gp(inferred)": 0 } as Record<string, number>;
+  const winners = { ew: 0, sn: 0, gatedTrend: 0, "gp(inferred)": 0 } as Record<string, number>;
   for (const s of pinned) {
     const gt = s.trend != null ? s.trend * trendGateFactor(s.ew ?? 0, s.sn ?? 0) : null;
-    if (s.ew === s.danger) tally.ew!++;
-    else if (s.sn === s.danger) tally.sn!++;
-    else if (gt === s.danger) tally.gatedTrend!++;
-    else tally["gp(inferred)"]!++;
+    if (s.ew === s.danger) winners.ew!++;
+    else if (s.sn === s.danger) winners.sn!++;
+    else if (gt === s.danger) winners.gatedTrend!++;
+    else winners["gp(inferred)"]!++;
   }
   console.log(
     `  ${l.padEnd(8)} (${pinned.length} pinned closes): ` +
-      Object.entries(tally).map(([k, v]) => `${k}=${v}`).join("  "),
+      Object.entries(winners).map(([k, v]) => `${k}=${v}`).join("  "),
   );
   const first = pinned[0]!;
   const last = pinned.at(-1)!;
