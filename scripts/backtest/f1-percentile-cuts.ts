@@ -512,9 +512,9 @@ async function main(): Promise<void> {
   // reads. Deliberately NOT written on every run: an auto-healing fixture would go green
   // through the very revision it exists to catch.
   if (process.argv.includes("--capture-overlap")) {
-    const slice = live.filter((o) => o.date <= vintageEnd);
-    writeFileSync(OVERLAP_FIXTURE_URL, `${JSON.stringify({ series: SERIES, captured: isoDay(new Date()), source: "live keyless FRED", n: slice.length, observations: slice }, null, 2)}\n`);
-    console.log(`captured overlap fixture: ${slice.length} obs`);
+    const fixtureObs = live.filter((o) => o.date <= vintageEnd);
+    writeFileSync(OVERLAP_FIXTURE_URL, `${JSON.stringify({ series: SERIES, captured: isoDay(new Date()), source: "live keyless FRED", n: fixtureObs.length, observations: fixtureObs }, null, 2)}\n`);
+    console.log(`captured overlap fixture: ${fixtureObs.length} obs`);
   }
 
   const all = splice(vintage, live);
