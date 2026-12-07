@@ -254,8 +254,13 @@ describe("hoverLayer chip mode (S2)", () => {
     const css = readFileSync(fileURLToPath(new URL("./styles.css", import.meta.url)), "utf8");
     const rules = [...css.matchAll(/\.hover-layer \.hover-chip text \{([^}]*)\}/g)].map((m) => m[1]);
     expect(rules.length, "chip text needs a base rule AND a 560px override").toBe(2);
-    expect(rules[0]).toMatch(/font-size: 11px;/);
-    expect(rules[1]).toMatch(/font-size: 20px;/);
+    // Each rule names a --fs-* token; resolve it against its :root declaration.
+    const fontSize = (rule) => {
+      const tok = rule.match(/font-size: var\((--fs-[\w-]+)\);/)?.[1];
+      return tok && css.match(new RegExp(`\\n\\s*${tok}: ([^;]+);`))?.[1];
+    };
+    expect(fontSize(rules[0])).toBe("11px");
+    expect(fontSize(rules[1])).toBe("20px");
     // Source order alone is not enough: a 20px rule moved to TOP LEVEL after the base would keep
     // the two assertions above green while growing the chip on DESKTOP too. Pin the context —
     // the override must sit inside the 560px block, and that block must follow the base rule.

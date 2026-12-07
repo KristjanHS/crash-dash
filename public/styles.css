@@ -78,6 +78,51 @@
 
   --radius: 10px;
   --gap: 14px;
+
+  /* Font-size scale: name = value as written, sorted by px at a 16px root. */
+  --fs-8px: 8px;
+  --fs-0-5rem: 0.5rem;
+  --fs-0-55rem: 0.55rem;
+  --fs-0-56rem: 0.56rem;
+  --fs-9px: 9px;
+  --fs-0-58rem: 0.58rem;
+  --fs-0-6rem: 0.6rem;
+  --fs-0-62rem: 0.62rem;
+  --fs-10px: 10px;
+  --fs-0-64rem: 0.64rem;
+  --fs-0-66rem: 0.66rem;
+  --fs-0-68rem: 0.68rem;
+  --fs-11px: 11px;
+  --fs-0-7rem: 0.7rem;
+  --fs-0-72rem: 0.72rem;
+  --fs-0-74rem: 0.74rem;
+  --fs-12px: 12px;
+  --fs-0-75rem: 0.75rem;
+  --fs-0-76rem: 0.76rem;
+  --fs-0-78rem: 0.78rem;
+  --fs-0-8rem: 0.8rem;
+  --fs-13px: 13px;
+  --fs-0-82rem: 0.82rem;
+  --fs-0-85rem: 0.85rem;
+  --fs-0-86rem: 0.86rem;
+  --fs-14px: 14px;
+  --fs-0-9rem: 0.9rem;
+  --fs-15px: 15px;
+  --fs-0-95rem: 0.95rem;
+  --fs-16px: 16px;
+  --fs-1rem: 1rem;
+  --fs-17px: 17px;
+  --fs-18px: 18px;
+  --fs-1-15rem: 1.15rem;
+  --fs-20px: 20px;
+  --fs-1-3rem: 1.3rem;
+  --fs-clamp-1-35rem-1-9rem: clamp(1.35rem, 3.2vw, 1.9rem);
+  --fs-22px: 22px;
+  --fs-1-4rem: 1.4rem;
+  --fs-1-5rem: 1.5rem;
+  --fs-26px: 26px;
+  --fs-1-7rem: 1.7rem;
+  --fs-2-1rem: 2.1rem;
   color-scheme: dark;
 }
 
@@ -101,7 +146,7 @@ body {
 /* --- Cross-page nav (dashboard ↔ lab) -------------------------------------- */
 
 .pagenav {
-  font-size: 0.78rem;
+  font-size: var(--fs-0-78rem);
   color: var(--ink-dim);
   text-decoration: none;
   white-space: nowrap;
@@ -130,14 +175,14 @@ body {
   padding: 0 0.25rem;
 }
 .masthead-title {
-  font-size: clamp(1.35rem, 3.2vw, 1.9rem);
+  font-size: var(--fs-clamp-1-35rem-1-9rem);
   line-height: 1.15;
   margin: 0 0 0.35rem;
 }
 .masthead-sub {
   margin: 0;
   max-width: 60ch;
-  font-size: 0.9rem;
+  font-size: var(--fs-0-9rem);
   color: var(--ink-dim);
 }
 /* /overview stacks several — index.html carries a single one, so the gap lives on the pair. */
@@ -180,13 +225,13 @@ body {
   border-top: 1px solid var(--line);
 }
 .site-intro-title {
-  font-size: 0.9rem;
+  font-size: var(--fs-0-9rem);
   margin: 0 0 0.6rem;
 }
 .site-intro-rows {
   margin: 0;
   padding: 0;
-  font-size: 0.82rem;
+  font-size: var(--fs-0-82rem);
   color: var(--ink-dim);
 }
 .site-intro-rows dt {
@@ -205,7 +250,7 @@ body {
   margin-top: 0.9rem;
 }
 .site-intro-links a {
-  font-size: 0.78rem;
+  font-size: var(--fs-0-78rem);
   color: var(--ink-dim);
   text-decoration: none;
   white-space: nowrap;
@@ -230,7 +275,7 @@ body {
   justify-content: center;
 }
 .site-footer-links a {
-  font-size: 0.78rem;
+  font-size: var(--fs-0-78rem);
   color: var(--ink-dim);
   text-decoration: none;
   white-space: nowrap;
@@ -241,7 +286,7 @@ body {
 /* Donation line — a gift ask, deliberately outside the aria-label="Legal" nav. */
 .site-footer-donate {
   margin: 0.5rem 0 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-0-78rem);
   color: var(--ink-dim);
 }
 .site-footer-donate a {
@@ -251,7 +296,7 @@ body {
 /* DISCLAIMER_SHORT footer line, injected below the legal nav by disclaimer.js (Stage A). */
 .site-footer-legal {
   margin: 0.5rem 0 0;
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   color: var(--ink-dim);
 }
 
@@ -273,7 +318,7 @@ body {
   background: var(--surface-2);
   border-top: 1px solid var(--line);
   color: var(--ink);
-  font-size: 0.8rem;
+  font-size: var(--fs-0-8rem);
 }
 .disclaimer-bar:focus {
   outline: 2px solid var(--accent);
@@ -307,7 +352,7 @@ body {
   max-width: 520px;
   margin: 18vh auto;
   text-align: center;
-  font-size: 18px;
+  font-size: var(--fs-18px);
   color: var(--ink-dim);
 }
 /* /overview: the loading overlay fills the viewport so the footer starts below the fold — swapping
@@ -444,7 +489,7 @@ body {
 .bottom-label,
 .slow-label {
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--fs-16px);
 }
 
 .bottom-frame,
@@ -459,7 +504,7 @@ body {
 .bottom-sub,
 .slow-sub {
   color: var(--ink-dim);
-  font-size: 14px;
+  font-size: var(--fs-14px);
 }
 
 .bottom-muted .bottom-label,
@@ -487,7 +532,7 @@ body {
 
 .slow-score {
   color: var(--ink-dim);
-  font-size: 13px;
+  font-size: var(--fs-13px);
   margin-top: 2px;
 }
 
@@ -496,7 +541,7 @@ body {
    read. Same dim register as .slow-score, tabular so the decimals line up. */
 .slow-metrics {
   color: var(--ink-dim);
-  font-size: 13px;
+  font-size: var(--fs-13px);
   font-variant-numeric: tabular-nums;
 }
 
@@ -515,7 +560,7 @@ body {
 }
 
 .alert-chip {
-  font-size: 26px;
+  font-size: var(--fs-26px);
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 10px 22px;
@@ -533,7 +578,7 @@ body {
 
 .verdict-title {
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--fs-17px);
 }
 
 .verdict-subline {
@@ -548,7 +593,7 @@ body {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: var(--fs-13px);
   font-weight: 600;
 }
 
@@ -572,7 +617,7 @@ body {
 
 .zone-c h2 {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--fs-13px);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ink-dim);
@@ -589,7 +634,7 @@ body {
 }
 
 .chan-title {
-  font-size: 12px;
+  font-size: var(--fs-12px);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--ink-dim);
@@ -636,7 +681,7 @@ body {
 }
 
 .chan-title .chan-lag-n {
-  font-size: 10px;
+  font-size: var(--fs-10px);
   padding-left: 1px;
 }
 
@@ -645,7 +690,7 @@ body {
   flex: none;
   align-items: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: var(--fs-11px);
   font-weight: 600;
   white-space: nowrap;
   color: var(--state-amber);
@@ -737,14 +782,14 @@ body {
 .card-id {
   flex: none;
   font-weight: 800;
-  font-size: 13px;
+  font-size: var(--fs-13px);
 }
 
 .card-label {
   flex: 0 1 auto;
   min-width: 0;
   color: var(--ink-dim);
-  font-size: 13px;
+  font-size: var(--fs-13px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -757,7 +802,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: var(--fs-12px);
   font-weight: 800;
   color: var(--ink-on-fill);
   flex: none;
@@ -781,7 +826,7 @@ body {
 }
 
 .card-value {
-  font-size: 22px;
+  font-size: var(--fs-22px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   /* Empty former spark row (10px gap + 30px) — keeps the card's click target at its old height. */
@@ -790,7 +835,7 @@ body {
 
 /* Inline, so the 22px .card-value strut keeps the line height; small enough that "withheld (licence)" fits one line at 184px. */
 .card-value-redacted {
-  font-size: 15px;
+  font-size: var(--fs-15px);
   font-weight: 600;
   color: var(--ink-dim);
 }
@@ -798,7 +843,7 @@ body {
 /* Δ20 rides inline on the .card-value line rather than owning a block of its own —
    it is a qualifier of the value, and folding it in is what buys the height parity. */
 .card-delta {
-  font-size: 13px;
+  font-size: var(--fs-13px);
   font-weight: 400;
   color: var(--ink-dim);
   font-variant-numeric: tabular-nums;
@@ -808,7 +853,7 @@ body {
 /* The `?mult=` what-if banner above the detail chart wears the only remaining badge — the
    card badges collapsed into `.card-marker` when the cards were unified to one height. */
 .badge {
-  font-size: 10px;
+  font-size: var(--fs-10px);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -827,7 +872,7 @@ body {
 
 .whatif-note {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: var(--fs-12px);
   color: var(--ink-dim);
   display: flex;
   align-items: center;
@@ -848,7 +893,7 @@ body {
 }
 
 .combo-label {
-  font-size: 11px;
+  font-size: var(--fs-11px);
   font-weight: 700;
   letter-spacing: 0.03em;
   color: var(--accent);
@@ -929,7 +974,7 @@ body {
 }
 
 .ctl-label {
-  font-size: 11px;
+  font-size: var(--fs-11px);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-dim);
@@ -943,7 +988,7 @@ body {
   border-radius: 6px;
   color: var(--ink-dim);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-13px);
   padding: 3px 10px;
   cursor: pointer;
 }
@@ -982,7 +1027,7 @@ body {
 }
 
 .leg-note {
-  font-size: 12px;
+  font-size: var(--fs-12px);
   color: var(--ink-dim);
 }
 
@@ -995,7 +1040,7 @@ body {
    public/; app.js legDescBlock). */
 .leg-desc {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--fs-13px);
 }
 
 .leg-desc > summary {
@@ -1020,7 +1065,7 @@ body {
    one compact wrapping line, each holding kept on one line. */
 .ext-links {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: var(--fs-12px);
   line-height: 1.6;
   color: var(--ink-dim);
 }
@@ -1041,7 +1086,7 @@ body {
    tightened letter-spacing buys the same run of glyphs a little more room again. */
 .chart .chart-name {
   fill: var(--ink-dim);
-  font-size: 9px;
+  font-size: var(--fs-9px);
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
@@ -1056,7 +1101,7 @@ body {
   border-radius: 6px;
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-13px);
   padding: 4px 26px 4px 10px;
   cursor: pointer;
   /* caret */
@@ -1111,7 +1156,7 @@ body {
 } /* opaque backdrop, sized via getBBox() at runtime */
 .hover-layer .hover-read {
   fill: var(--ink);
-  font-size: 11px;
+  font-size: var(--fs-11px);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1122,7 +1167,7 @@ body {
 } /* opaque backdrop, sized via getBBox() at runtime */
 .hover-layer .hover-chip text {
   fill: var(--ink);
-  font-size: 11px;
+  font-size: var(--fs-11px);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1142,7 +1187,7 @@ body {
   padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
   background: var(--surface-2);
   border-top: 1px solid var(--line);
-  font-size: 12px;
+  font-size: var(--fs-12px);
   line-height: 1.4;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -1158,7 +1203,7 @@ body {
 .chart .axis-y,
 .chart .axis-x {
   fill: var(--ink-dim);
-  font-size: 10px;
+  font-size: var(--fs-10px);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1173,24 +1218,24 @@ body {
    plot while the chart name stays vertically centred. */
 .chart .axis-name {
   fill: var(--ink-dim);
-  font-size: 9px;
+  font-size: var(--fs-9px);
   text-anchor: start;
 }
 
 .chart .band-label {
-  font-size: 10px;
+  font-size: var(--fs-10px);
   font-weight: 600;
 }
 
 .chart .band-marker {
-  font-size: 8px;
+  font-size: var(--fs-8px);
 }
 
 /* Moving-cut chip (R7's four ranked cuts): 2 glyphs in the RIGHT MARGIN, outside the plot, so a
    cut label can never cover the newest observations. The halo keeps it readable where it crosses
    the rotated secondary-axis label that shares the margin. Full names live in the chart legend. */
 .chart .band-chip {
-  font-size: 9px;
+  font-size: var(--fs-9px);
   font-weight: 700;
   paint-order: stroke fill;
   stroke: var(--bg);
@@ -1215,7 +1260,7 @@ body {
 
 .chart-legend {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-12px);
   color: var(--ink-dim);
   display: flex;
   align-items: center;
@@ -1262,7 +1307,7 @@ body {
 /* F4's compound-gate rule annotation under the detail chart (§3). */
 .chart-note {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-12px);
   color: var(--ink-dim);
   font-style: italic;
 }
@@ -1275,13 +1320,13 @@ body {
 
 .ind-about h4 {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--fs-13px);
   color: var(--ink);
 }
 
 .ind-about p {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--fs-13px);
   line-height: 1.5;
   color: var(--ink-dim);
 }
@@ -1323,19 +1368,19 @@ body {
   /* "shrunk a little bit" ([USER], 2026-08-29): already real CSS type, it just stops
      hogging the narrow column. */
   .hover-bar {
-    font-size: 11px;
+    font-size: var(--fs-11px);
   }
   /* 680-unit viewBox at a 390px viewport is ~0.57x, so 20 USER units lands at ~11-12px CSS —
      the same on-screen size the 11px chip has on desktop. */
   .hover-layer .hover-chip text {
-    font-size: 20px;
+    font-size: var(--fs-20px);
   }
   .card-grid {
     grid-template-columns: 1fr;
   }
 
   .alert-chip {
-    font-size: 22px;
+    font-size: var(--fs-22px);
   }
 
   .tabs {
@@ -1425,7 +1470,7 @@ body {
   flex: 1;
   margin: 0;
   color: var(--ink);
-  font-size: 0.95rem;
+  font-size: var(--fs-0-95rem);
   line-height: 1.5;
   overflow-wrap: anywhere; /* wrap long unbroken legend strings */
 }
@@ -1434,7 +1479,7 @@ body {
   flex: none;
   min-width: 44px;
   min-height: 44px; /* generous tap target on the trailing edge */
-  font-size: 1.4rem;
+  font-size: var(--fs-1-4rem);
   line-height: 1;
   color: var(--ink-dim);
   background: none;
@@ -1455,7 +1500,7 @@ body {
   padding: 8px 12px;
   text-align: left;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--fs-0-95rem);
   color: var(--ink);
   background: var(--surface-2);
   border: 1px solid var(--accent);
@@ -1490,7 +1535,7 @@ body {
  * Reuses the lab-scoped --danger* tokens; mirrors .sb-badge.fail / .df-error washes. */
 .rp-error {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   color: var(--danger);
   background: var(--danger-wash);
   border: 1px solid var(--danger-line);
@@ -1501,7 +1546,7 @@ body {
 }
 .rp-range-lbl {
   font-family: var(--mono);
-  font-size: 0.62rem;
+  font-size: var(--fs-0-62rem);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--faint);
@@ -1516,7 +1561,7 @@ body {
   background: var(--panel-2);
   color: var(--ink-soft);
   font: inherit;
-  font-size: 0.74rem;
+  font-size: var(--fs-0-74rem);
   padding: 3px 11px;
   border-radius: 999px;
   cursor: pointer;
@@ -1534,7 +1579,7 @@ body {
   color: var(--accent-ink);
 }
 .rp-date-l {
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   color: var(--muted);
   display: inline-flex;
   align-items: center;
@@ -1542,7 +1587,7 @@ body {
 }
 .rp-date {
   font: inherit;
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   color: var(--ink-soft);
   background: var(--panel-2);
   border: 1px solid var(--line);
@@ -1563,18 +1608,18 @@ body {
   margin-bottom: 8px;
 }
 .rp-title {
-  font-size: 1rem;
+  font-size: var(--fs-1rem);
   font-weight: 680;
   letter-spacing: -0.01em;
   margin: 0;
 }
 .rp-sub {
-  font-size: 0.68rem;
+  font-size: var(--fs-0-68rem);
   color: var(--faint);
 }
 .rp-warming {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   font-style: italic;
   color: var(--muted);
   margin: 9px 0 0;
@@ -1594,13 +1639,13 @@ body {
 .rp-xlabel {
   fill: var(--faint);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-10px);
 }
 /* Left ladder axis title (D3) — a touch bolder/brighter than the sleeve-name ticks. */
 .rp-yaxis-title {
   fill: var(--ink-dim);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: var(--fs-10px);
   font-weight: 600;
 }
 /* Defensive-tail graded warm→danger colors (D6): only the bottom four rows carry a warm
@@ -1678,7 +1723,7 @@ body {
 .rp-cov-label {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: var(--fs-9px);
 }
 .rp-cov-gap {
   fill: url(#rpCovHatch);
@@ -1707,7 +1752,7 @@ body {
 .rp-cov-ticklabel {
   fill: var(--faint);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: var(--fs-9px);
 }
 .rp-notes {
   display: flex;
@@ -1715,7 +1760,7 @@ body {
   gap: 4px;
 }
 .rp-note {
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   color: var(--faint);
   margin: 0;
   line-height: 1.45;
@@ -1735,7 +1780,7 @@ body {
   display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--fs-11px);
   line-height: 1.5;
   vertical-align: baseline;
 }
@@ -1788,7 +1833,7 @@ body {
   /* Type scale ([USER] 2026-07-24): the whole panel adopts the FAMILIES board's sizes so the two
      sections read as one system — 0.82rem is the board's tile-title size (lab.html `.tile .t-h b`),
      the largest text either section uses. */
-  font-size: 0.82rem;
+  font-size: var(--fs-0-82rem);
   font-weight: 600;
   color: var(--ink);
   padding: 6px 10px;
@@ -1804,7 +1849,7 @@ body {
    one notch quieter, with only the two BAND WORDS carrying weight so the eye reads WATCH→WARNING
    without re-reading the clause. Pulled up under the strip (which owns the 12px gap). */
 .bp-chain-esc {
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   color: var(--ink-dim);
   margin: -8px 0 12px;
   padding: 0 10px;
@@ -1834,7 +1879,7 @@ body {
 }
 .bp-floors-title {
   margin: 0;
-  font-size: 0.62rem;
+  font-size: var(--fs-0-62rem);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1853,7 +1898,7 @@ body {
 .bp-note-toggle,
 .df-legend-toggle,
 .df-below-toggle {
-  font-size: 0.55rem;
+  font-size: var(--fs-0-55rem);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1919,7 +1964,7 @@ body {
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
-  font-size: 0.72rem;
+  font-size: var(--fs-0-72rem);
   line-height: 1.45;
   color: var(--muted, var(--ink));
   opacity: 0.85;
@@ -1973,7 +2018,7 @@ body {
 /* Families parity: same size/weight as a board tile's family name (`.tile .t-h b`, 0.82rem/620). */
 .bp-floor-id {
   font-weight: 620;
-  font-size: 0.82rem;
+  font-size: var(--fs-0-82rem);
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--ink-dim);
@@ -1981,7 +2026,7 @@ body {
 /* Floor-level pill — coloured by the floor's own computed alert level. Sized to the board's
    uppercase micro-label (`.tile .st`, 0.6rem). */
 .bp-floor-chip {
-  font-size: 0.6rem;
+  font-size: var(--fs-0-6rem);
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
@@ -2015,7 +2060,7 @@ body {
 .bp-floor-phase,
 .bp-floor-fchip {
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 0.58rem;
+  font-size: var(--fs-0-58rem);
   letter-spacing: 0.02em;
   padding: 1px 6px;
   border-radius: 999px;
@@ -2054,7 +2099,7 @@ body {
    verdict. Only `geo` sends `basis`, so the other four heads are unchanged. */
 .bp-floor-basis {
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 0.58rem;
+  font-size: var(--fs-0-58rem);
   letter-spacing: 0.02em;
   color: var(--ink-dim);
   margin-bottom: 6px;
@@ -2072,7 +2117,7 @@ body {
   gap: 6px;
   /* Families parity: the board's member-leg row (`.tile .ids`, 0.62rem mono / 1.6 / 0.02em). */
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 0.62rem;
+  font-size: var(--fs-0-62rem);
   letter-spacing: 0.02em;
   line-height: 1.6;
   padding: 3px 6px;
@@ -2099,7 +2144,7 @@ body {
 .bp-input {
   color: var(--ink-dim);
   font-family: var(--mono, ui-monospace, monospace);
-  font-size: 0.6rem;
+  font-size: var(--fs-0-6rem);
 }
 /* r4 margin bar (plan #6) — additive; the `value vs threshold` numbers stay in .bp-input above it.
  * Fill width = value/threshold clamped (higher = closer to trip, plan OQ-1). */
@@ -2124,7 +2169,7 @@ body {
 .bp-fold {
   margin-top: 4px;
   padding: 2px 6px;
-  font-size: 0.6rem;
+  font-size: var(--fs-0-6rem);
   color: var(--ink-dim);
   background: none;
   border: 1px dashed var(--line);
@@ -2224,7 +2269,7 @@ body {
   display: inline-block;
   list-style: none;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: var(--fs-0-85rem);
   color: var(--ink-dim);
   text-decoration: underline dotted var(--ink-dim);
   text-underline-offset: 3px;
@@ -2283,7 +2328,7 @@ body {
  * server tone degrades to `neutral` in the module, so no row can reach an unstyled class. */
 .overlay-row {
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-12px);
   line-height: 1.5;
   padding: 1px 0 1px 9px;
   border-left: 3px solid transparent;
@@ -2329,7 +2374,7 @@ body {
 .overlay-group-head {
   display: block;
   margin-top: 8px;
-  font-size: 10px;
+  font-size: var(--fs-10px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-dim);

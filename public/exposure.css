@@ -18,14 +18,14 @@
       }
       .exp-eyebrow {
         margin: 0 0 6px;
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--ink-dim);
       }
       .exp-posture {
         margin: 0;
-        font-size: 2.1rem;
+        font-size: var(--fs-2-1rem);
         font-weight: 700;
         line-height: 1.1;
       }
@@ -40,7 +40,7 @@
          the posture is degraded, so the element collapses rather than reading 0%. */
       .exp-posture-weight {
         margin: 2px 0 0;
-        font-size: 0.95rem;
+        font-size: var(--fs-0-95rem);
         color: var(--ink-dim);
       }
 
@@ -59,10 +59,10 @@
       }
       .exp-chip-label {
         font-weight: 700;
-        font-size: 0.9rem;
+        font-size: var(--fs-0-9rem);
       }
       .exp-chip-tone {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         text-transform: uppercase;
         letter-spacing: 0.06em;
         color: var(--ink-dim);
@@ -72,7 +72,7 @@
         margin: 6px 0 0;
         font-variant-numeric: tabular-nums;
         color: var(--ink-dim);
-        font-size: 0.9rem;
+        font-size: var(--fs-0-9rem);
       }
       /* Chip tone ramp — quiet/intact = green edge, approaching = amber (pre-alert tier),
          armed/broken = red, degraded = grey. */
@@ -89,7 +89,7 @@
       .exp-chip-asof {
         margin: 4px 0 0;
         font-variant-numeric: tabular-nums;
-        font-size: 0.78rem;
+        font-size: var(--fs-0-78rem);
         color: var(--ink-dim);
       }
 
@@ -101,13 +101,13 @@
         margin: 10px 0 0;
         padding-top: 8px;
         border-top: 1px solid var(--line);
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
         color: var(--ink-dim);
       }
       .exp-chip-cuts {
         margin: 4px 0 0;
         font-variant-numeric: tabular-nums;
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
         color: var(--ink-dim);
       }
       /* A payload with no `thresholds` block renders an EMPTY threshold line (the seam ruling: no
@@ -118,7 +118,7 @@
       }
       .exp-chip-why {
         margin: 4px 0 0;
-        font-size: 0.75rem;
+        font-size: var(--fs-0-75rem);
         line-height: 1.45;
         color: var(--ink-dim);
         opacity: 0.85;
