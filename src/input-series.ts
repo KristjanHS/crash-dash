@@ -264,7 +264,7 @@ export function fillLiveHoles(
   const liveBy = new Map(live.map((l) => [l.date, l.value]));
   const shared = stored.filter((s) => liveBy.has(s.date) && s.value !== 0);
   const scaleAt = (date: string): number => {
-    const ref = shared.find((s) => s.date > date) ?? shared.filter((s) => s.date < date).at(-1);
+    const ref = shared.find((s) => s.date > date) ?? shared.findLast((s) => s.date < date);
     return ref ? liveBy.get(ref.date)! / ref.value : 1;
   };
   const merged = new Map<string, Observation>();

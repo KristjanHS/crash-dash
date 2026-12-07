@@ -44,6 +44,9 @@ export default tseslint.config(
         { "ts-expect-error": "allow-with-description" },
       ],
       "@typescript-eslint/restrict-template-expressions": "error",
+      "@typescript-eslint/prefer-find": "error",
+      "@typescript-eslint/prefer-string-starts-ends-with": "error",
+      "@typescript-eslint/prefer-includes": "error",
     },
   },
 );

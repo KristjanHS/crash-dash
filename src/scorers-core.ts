@@ -1551,7 +1551,7 @@ export function alignByDates(series: Observation[][]): { dates: string[]; values
   // date only when EVERY series has it.
   for (const o of at(series, 0)) {
     const row = maps.map((m) => m.get(o.date));
-    if (row.some((v) => v === undefined)) continue;
+    if (row.includes(undefined)) continue;
     dates.push(o.date);
     row.forEach((v, k) => at(values, k).push(v!));
   }
