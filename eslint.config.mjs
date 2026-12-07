@@ -47,6 +47,7 @@ export default tseslint.config(
       "@typescript-eslint/prefer-find": "error",
       "@typescript-eslint/prefer-string-starts-ends-with": "error",
       "@typescript-eslint/prefer-includes": "error",
+      "@typescript-eslint/no-shadow": ["error", { ignoreOnInitialization: true }],
     },
   },
 );

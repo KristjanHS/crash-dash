@@ -1097,20 +1097,20 @@ export class SupabaseStore implements Store {
       for (const id of ids) out.set(id, await this.getSeries(id, limit, range));
       return out;
     }
-    const chunks = Array.from({ length: Math.ceil(ids.length / idsPerCall) }, (_, i) => ids.slice(i * idsPerCall, (i + 1) * idsPerCall));
+    const chunks = chunk(ids, idsPerCall);
     const rows = (
-      await mapLimit(chunks, SERIES_BULK_CONCURRENCY, async (chunk) => {
+      await mapLimit(chunks, SERIES_BULK_CONCURRENCY, async (idChunk) => {
           // Explicit nulls when range absent — PostgREST maps them to the SQL default-null args (newest-N per id).
           const { data, error } = await this.client.rpc("readings_newest_n", {
-            p_ids: chunk,
+            p_ids: idChunk,
             p_limit: limit,
             p_from: range?.from ?? null,
             p_to: range?.to ?? null,
           });
           if (error) throw new Error(`Supabase read readings_newest_n failed: ${error.message}`);
           const chunkRows = asRows(data);
-          // Bound = chunk × limit, not chunk.length: a wire-capped result would report its tail as fabricated absences.
-          assertNotTruncated(chunkRows.length, "readings_newest_n", chunk.length * limit);
+          // Bound = idChunk × limit, not idChunk.length: a wire-capped result would report its tail as fabricated absences.
+          assertNotTruncated(chunkRows.length, "readings_newest_n", idChunk.length * limit);
           return chunkRows;
       })
     ).flat();
@@ -1261,11 +1261,10 @@ export class SupabaseStore implements Store {
     if (rows.length === 0) return 0;
     // CHUNKED UPSERT (not one-shot .insert): ~16k rows/run, must be re-runnable. `ignoreDuplicates` (ON
     // CONFLICT DO NOTHING) makes a second identical run a no-op on the 4-col PK; a plain .insert would red.
-    for (let i = 0; i < rows.length; i += LEG_PILLAR_CHUNK) {
-      const chunk = rows.slice(i, i + LEG_PILLAR_CHUNK);
+    for (const batch of chunk(rows, LEG_PILLAR_CHUNK)) {
       const { error } = await this.client
         .from("leg_pillars")
-        .upsert(chunk.map(legPillarRow), { onConflict: LEG_PILLAR_CONFLICT, ignoreDuplicates: true });
+        .upsert(batch.map(legPillarRow), { onConflict: LEG_PILLAR_CONFLICT, ignoreDuplicates: true });
       if (error) throw new Error(`Supabase upsert into leg_pillars failed: ${error.message}`);
     }
     return rows.length;

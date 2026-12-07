@@ -437,8 +437,8 @@ async function fxHavenSeries(
 
   const stored = stripStoredCuts(await store.getSeries(indicator.id, limit));
   const points: SeriesPointDTO[] = stored.map((p) => {
-    const legs = legsByDate.get(p.date);
-    return legs ? { ...p, havenLegs: legs } : { ...p };
+    const havenLegs = legsByDate.get(p.date);
+    return havenLegs ? { ...p, havenLegs } : { ...p };
   });
   // Bands via `resolveBands("FXH", …, true)` — the SAME seam `fxHavenReadingSeries` scores through
   // (anti-drift). Not `effectiveCuts`: FXH has no calibration override; if it gets one, route it there.
