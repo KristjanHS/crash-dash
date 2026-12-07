@@ -853,7 +853,7 @@ export function buildLabBand(
   // coverage — SYNTHETIC rows (no indicator behind them), one per coverage-degraded family: the row
   // IS the family whose verdict is resting on data that is not live, so `id` is the FamilyKey and
   // `label` the family's own label. AMBER, never RED: this floor is WATCH-capped and the claim is
-  // about SIGHT, not danger. The rows are DISPLAY only — the floor's LEVEL is `coverageArmed`
+  // about SIGHT, not danger. The rows are DISPLAY only — the floor's LEVEL is `coverageFloorArmed`
   // alone, resolved by the caller and never re-derived from this list.
   // The note names BOTH halves of the claim, because `FamilyPanel` now carries both id sets: the
   // dark roster members (`absentIds`) and the present-but-lagging members holding the verdict
