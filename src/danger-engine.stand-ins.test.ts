@@ -91,7 +91,7 @@ interface RosterEntry {
  * `isLiveCell`-guarded map; a twin in `growth.ts` is NOT swept (not a Stage 3.1 focus file).
  */
 const ROSTER: RosterEntry[] = [
-  // --- src/danger-member-state.ts (was in danger-engine.ts until the R4 peel, 2026-08-09) -----
+  // --- src/danger-member-state.ts (R4 peel) -----
   {
     file: "danger-member-state.ts",
     code: `return state === "RED" ? "lit" : state === "AMBER" ? "elev" : "calm";`,

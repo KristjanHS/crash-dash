@@ -354,8 +354,7 @@ describe("runScoringCycle - provenance drains fold into one deduped degrade even
   });
 });
 
-// DB-first cron feeds (stage 4.2 / §6.2) — the per-feed WIRING pins, thinned to ONE CYCLE PER ARM
-// (was seven describes / ~17 cycles). The arm
+// DB-first cron feeds (stage 4.2 / §6.2) — the per-feed WIRING pins, thinned to ONE CYCLE PER ARM. The arm
 // decision itself is direct-tested in db-first-feeds.test.ts (`resolveDbFirstArm` over each
 // production spec, seeded InMemoryStore), the generic seam mechanics in series-db-first.test.ts,
 // and the SPY read-only + CG warm-up round trips moved to direct `dbFirstSeries` calls there. What

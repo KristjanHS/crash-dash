@@ -209,7 +209,7 @@ export async function indicatorsBody(storeOf: () => ReadStore, warn: (...args: u
     };
   });
   // Vintage-dependent: `serveRedactable`'s default headers are `VINTAGE_HEADERS`, so a calib publish surfaces on the
-  // cron's purge (was CACHE_STATIC deploy-only, which would have hidden a publish).
+  // cron's purge.
   return meta;
 }
 

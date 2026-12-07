@@ -65,8 +65,7 @@ export const EW_HALF_MET_BREAK = "break past cut; rel-strength intact - pair qui
 export const EW_HALF_MET_RS = "rel-strength breakdown; break not past cut - pair quiet";
 
 /**
- * RATE-stress escalator threshold (was `CHANNEL_CUTS.RATE.watch` in the now-deleted
- * legacy engine). RATE base score at/above this floors the band
+ * RATE-stress escalator threshold. RATE base score at/above this floors the band
  * to WATCH.
  */
 const RATE_STRESS_FLOOR = 2;

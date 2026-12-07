@@ -9,7 +9,7 @@
 
 import { posAttrs } from "./inline-pos.js";
 
-/** The FE band-colour seam (was lab.js `dangerClass`), relocated here so every idiom + its tests
+/** The FE band-colour seam, relocated here so every idiom + its tests
  *  share ONE threshold source. Hue = danger band only (design §4). The cuts are SERVED on the wire
  *  (`/api/danger-model` → `legRagCuts`, mirror of the server `DANGER_CUTS`): `lab.js` calls
  *  `setBandCuts` once at load so the FE colours agree with the server and a USER retune of the
