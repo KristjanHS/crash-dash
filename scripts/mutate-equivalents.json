@@ -467,7 +467,7 @@
     "file": "src/scorers-core.ts",
     "mutator": "ConditionalExpression",
     "replacement": "true",
-    "src": "b !== null && b !== undefined && (indicator.direction === \"LOW\" ? mean < b : mean > b);",
+    "src": "b !== null && b !== undefined && (indicator.direction === \"LOW\" ? level < b : level > b);",
     "orig": "b !== undefined",
     "reason": "equivalent - the R8 cut arrays hold number | null, never undefined, and a relational compare against undefined is false anyway"
   },
