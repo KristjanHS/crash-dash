@@ -215,7 +215,8 @@ describe("detailChart - one representative id per render path", () => {
     const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
     expect(css).toContain(".chart-name");
     // The one pin of the [USER] 2026-08-29 ruling: 9px (11px clipped long names).
-    expect(css.match(/^\.chart \.chart-name \{[^}]*\}/m)[0]).toMatch(/font-size: 9px;/);
+    const tok = css.match(/^\.chart \.chart-name \{[^}]*font-size: var\((--fs-[\w-]+)\);/m)[1];
+    expect(css.match(new RegExp(`\\n\\s*${tok}: ([^;]+);`))[1]).toBe("9px");
   });
 
   it("every render path names its PRIMARY axis in the stack's left margin (and none does off-stack)", () => {

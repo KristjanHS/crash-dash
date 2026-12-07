@@ -143,13 +143,13 @@
         gap: 7px;
       }
       .regime {
-        font-size: 1.5rem;
+        font-size: var(--fs-1-5rem);
         font-weight: 700;
         letter-spacing: -0.02em;
         line-height: 1;
       }
       .regime small {
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -164,13 +164,13 @@
         font-family: var(--mono);
       }
       .score b {
-        font-size: 1.7rem;
+        font-size: var(--fs-1-7rem);
         font-weight: 600;
         letter-spacing: -0.02em;
         font-variant-numeric: tabular-nums;
       }
       .score small {
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
         color: var(--muted);
         white-space: nowrap;
       }
@@ -187,7 +187,7 @@
         position: absolute;
         top: 3px;
         left: 16px;
-        font-size: 0.5rem;
+        font-size: var(--fs-0-5rem);
         font-weight: 600;
         letter-spacing: 0.1em;
         text-transform: uppercase;
@@ -204,7 +204,7 @@
       }
       .firing {
         font-family: var(--mono);
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--muted);
         margin: 9px 0 2px;
         letter-spacing: 0.02em;
@@ -215,7 +215,7 @@
       /* BUG-2 (W2-d): the "why this band" caption — one muted mono line under `firing`. */
       .band-reason {
         font-family: var(--mono);
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
         color: var(--muted);
         margin: 0 0 2px;
         letter-spacing: 0.02em;
@@ -235,7 +235,7 @@
         display: flex;
         gap: 12px;
         flex-wrap: wrap;
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
         color: var(--muted);
       }
       .legend span {
@@ -292,7 +292,7 @@
         gap: 6px;
       }
       .tile .t-h b {
-        font-size: 0.82rem;
+        font-size: var(--fs-0-82rem);
         font-weight: 620;
         letter-spacing: -0.01em;
       }
@@ -301,7 +301,7 @@
          .tile .st). min-width/ellipsis keep long names truncate-safe on narrow tiles. */
       .tile .t-g {
         font-family: var(--mono);
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         letter-spacing: 0.09em;
         text-transform: uppercase;
         color: var(--faint);
@@ -317,7 +317,7 @@
          collapses to nothing (no margin on an empty box: :empty below). */
       .tile .t-diff {
         font-family: var(--mono);
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         letter-spacing: 0.02em;
         color: var(--faint);
         margin-top: 3px;
@@ -327,7 +327,7 @@
       }
       .tile .ids {
         font-family: var(--mono);
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
         color: var(--faint);
         margin-top: 4px;
         letter-spacing: 0.02em;
@@ -453,7 +453,7 @@
       .tile .st {
         margin-left: auto;
         font-family: var(--mono);
-        font-size: 0.6rem;
+        font-size: var(--fs-0-6rem);
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--muted);
@@ -465,7 +465,7 @@
          RED a D1-greened tile can't seat still draws the eye. Empty ⇒ collapses (no dangling gap). */
       .tile .t-cannot {
         font-family: var(--mono);
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         letter-spacing: 0.02em;
         margin-left: 6px;
         color: var(--muted);
@@ -519,7 +519,7 @@
       }
       .r4knobs .r4k-lbl {
         font-family: var(--mono);
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: var(--faint);
@@ -534,7 +534,7 @@
         background: transparent;
         color: var(--muted);
         font-family: inherit;
-        font-size: 0.7rem;
+        font-size: var(--fs-0-7rem);
         font-weight: 560;
         letter-spacing: -0.01em;
         padding: 3px 9px;
@@ -546,7 +546,7 @@
       }
       .chip-k .ck-id {
         font-family: var(--mono);
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
         color: var(--faint);
       }
       .chip-k .ck-v {
@@ -584,7 +584,7 @@
         font-weight: 600;
       }
       .attrib-why {
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
         line-height: 1.45;
         color: var(--ink-soft);
         margin: 0;
@@ -611,7 +611,7 @@
         margin-top: 6px;
         padding-top: 6px;
         border-top: 1px solid var(--line);
-        font-size: 0.76rem;
+        font-size: var(--fs-0-76rem);
         opacity: 0.9;
       }
       /* G2 attribution chip rows: LEADING selects the band, COINCIDENT positions the ●.
@@ -627,7 +627,7 @@
         flex-wrap: wrap;
         align-items: baseline;
         gap: 8px;
-        font-size: 0.76rem;
+        font-size: var(--fs-0-76rem);
         line-height: 1.5;
         color: var(--ink-soft);
       }
@@ -666,7 +666,7 @@
          `Method cards` name lived only in the Show-chip. `.reader` has padding: 0 (padding lives on
          the sticky `.picker` + scrolling `.reader-body`), so the heading carries its own. */
       .rd-title {
-        font-size: 1rem;
+        font-size: var(--fs-1rem);
         font-weight: 680;
         letter-spacing: -0.01em;
         margin: 0;
@@ -694,7 +694,7 @@
         gap: 6px;
       }
       .picker .grp-lbl {
-        font-size: 0.6rem;
+        font-size: var(--fs-0-6rem);
         font-weight: 650;
         letter-spacing: 0.07em;
         text-transform: uppercase;
@@ -711,7 +711,7 @@
         background: var(--panel);
         color: var(--ink-soft);
         font-family: inherit;
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
         font-weight: 560;
         letter-spacing: -0.01em;
         padding: 5px 11px;
@@ -759,7 +759,7 @@
         background: transparent;
         color: var(--ink-soft);
         font-family: inherit;
-        font-size: 0.78rem;
+        font-size: var(--fs-0-78rem);
         font-weight: 600;
         letter-spacing: -0.01em;
         padding: 3px 2px 6px;
@@ -802,7 +802,7 @@
          method-card `cm-id` class it was squatting on. */
       .erp-chip .erp-chip-cand {
         font-family: var(--mono);
-        font-size: 0.7rem;
+        font-size: var(--fs-0-7rem);
         color: var(--muted);
         font-variant-numeric: tabular-nums;
       }
@@ -816,16 +816,16 @@
         gap: 8px;
       }
       .erp-title {
-        font-size: 0.9rem;
+        font-size: var(--fs-0-9rem);
         margin: 0;
       }
       .erp-sub {
         font-family: var(--mono);
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         color: var(--ink-dim);
       }
       .erp-cand-badge {
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         text-transform: uppercase;
         letter-spacing: 0.06em;
         color: var(--accent-ink);
@@ -834,7 +834,7 @@
         padding: 1px 7px;
       }
       .erp-rationale {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--muted);
         margin: 4px 0 8px;
       }
@@ -865,14 +865,14 @@
       .erp-lane-label {
         fill: var(--ink-dim);
         font-family: var(--mono);
-        font-size: 10px;
+        font-size: var(--fs-10px);
       }
       .erp-xlabel,
       .erp-ylabel-r,
       .erp-ylabel-l {
         fill: var(--ink-dim);
         font-family: var(--mono);
-        font-size: 10px;
+        font-size: var(--fs-10px);
       }
       .erp-arm-on,
       .erp-fire-on {
@@ -904,7 +904,7 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
         color: var(--muted);
       }
       .erp-swatch {
@@ -942,7 +942,7 @@
       }
       .erp-note,
       .erp-empty {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--ink-dim);
         line-height: 1.45;
         margin: 6px 0 0;
@@ -958,7 +958,7 @@
         margin-top: 12px;
       }
       .erc-picker-l {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--muted);
       }
       .erp-ind-picker {
@@ -968,7 +968,7 @@
         border: 1px solid var(--line);
         border-radius: 6px;
         font: inherit;
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         padding: 2px 6px;
       }
       .erc-value-line {
@@ -1044,7 +1044,7 @@
         flex-wrap: wrap;
       }
       .r-title {
-        font-size: 1rem;
+        font-size: var(--fs-1rem);
         font-weight: 680;
         letter-spacing: -0.01em;
         margin: 0;
@@ -1053,7 +1053,7 @@
       .r-status {
         margin-left: auto;
         font-family: var(--mono);
-        font-size: 0.64rem;
+        font-size: var(--fs-0-64rem);
         letter-spacing: 0.06em;
         text-transform: uppercase;
         padding: 4px 10px;
@@ -1075,14 +1075,14 @@
         margin: 16px 0 6px;
         border-radius: var(--radius-sm);
         padding: 12px 14px;
-        font-size: 0.86rem;
+        font-size: var(--fs-0-86rem);
         line-height: 1.5;
         display: flex;
         gap: 11px;
         align-items: flex-start;
       }
       .callout .ic {
-        font-size: 1rem;
+        font-size: var(--fs-1rem);
         line-height: 1.3;
         flex: none;
       }
@@ -1115,7 +1115,7 @@
         margin-top: 22px;
       }
       .sec > h3 {
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
         font-weight: 650;
         letter-spacing: 0.07em;
         text-transform: uppercase;
@@ -1128,7 +1128,7 @@
       }
       .sec.what p {
         color: var(--ink);
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
         line-height: 1.6;
         text-wrap: pretty;
       }
@@ -1145,18 +1145,18 @@
         background: var(--panel);
       }
       .inp .sig {
-        font-size: 0.9rem;
+        font-size: var(--fs-0-9rem);
         font-weight: 560;
       }
       .inp .feed {
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
         color: var(--muted);
         margin-top: 4px;
         line-height: 1.45;
       }
       .inp .tag {
         font-family: var(--mono);
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         letter-spacing: 0.04em;
         color: var(--accent-ink);
         background: var(--accent-wash);
@@ -1178,7 +1178,7 @@
         align-items: center;
         gap: 7px;
         font-family: var(--mono);
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--elev);
@@ -1193,7 +1193,7 @@
         border: 1px solid var(--elev-line);
         border-radius: var(--radius-sm);
         padding: 13px 15px;
-        font-size: 0.9rem;
+        font-size: var(--fs-0-9rem);
         line-height: 1.6;
         color: var(--ink-soft);
         text-wrap: pretty;
@@ -1201,7 +1201,7 @@
 
       .framing {
         margin-top: 20px;
-        font-size: 0.82rem;
+        font-size: var(--fs-0-82rem);
         color: var(--muted);
         font-style: italic;
         line-height: 1.5;
@@ -1252,7 +1252,7 @@
         gap: 7px;
       }
       .strip-caption {
-        font-size: 0.56rem;
+        font-size: var(--fs-0-56rem);
         font-weight: 600;
         letter-spacing: 0.09em;
         text-transform: uppercase;
@@ -1261,7 +1261,7 @@
       /* Cross-page links read as LINKS (accent + underline), never as chips/tabs.
          Base .pagenav is single-sourced in styles.css (shared with the dashboard). */
       .modebar-outer .pagenav {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--accent-ink);
         text-decoration: underline;
         text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
@@ -1281,14 +1281,14 @@
         background: transparent;
         color: inherit;
         font: inherit;
-        font-size: 0.78rem; /* match the .pagenav "Dashboard" size */
+        font-size: var(--fs-0-78rem); /* match the .pagenav "Dashboard" size */
         padding: 0.22rem 0.6rem;
         border-radius: 6px;
         cursor: pointer;
       }
       /* Toolbar row (F2): mode + visibility chips stay at the compact strip type size. */
       .modebar-outer .modeToggle button {
-        font-size: 0.64rem;
+        font-size: var(--fs-0-64rem);
       }
       .modeToggle button.active {
         background: var(--accent-wash);
@@ -1323,7 +1323,7 @@
         flex-wrap: wrap;
       }
       .df-title {
-        font-size: 1rem;
+        font-size: var(--fs-1rem);
         font-weight: 680;
         letter-spacing: -0.01em;
         margin: 0;
@@ -1331,7 +1331,7 @@
       /* /overview's Indicator-detail heading (overview.js) — the `.df-title` recipe plus the gap to
          the picker row below it; the section is a `styles.css` `.zone`, which paints no heading. */
       .zd-title {
-        font-size: 1rem;
+        font-size: var(--fs-1rem);
         font-weight: 680;
         letter-spacing: -0.01em;
         margin: 0 0 10px;
@@ -1342,7 +1342,7 @@
         background: var(--panel-2);
         color: var(--ink-soft);
         font: inherit;
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         padding: 3px 10px;
         border-radius: 999px;
         cursor: pointer;
@@ -1356,7 +1356,7 @@
       }
       .df-note {
         margin-left: auto;
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
         color: var(--faint);
       }
       /* ── The ledger LEGEND, collapsed ([USER] 2026-08-07).
@@ -1388,7 +1388,7 @@
         border: 1px solid var(--line);
         border-radius: var(--radius);
         background: var(--panel-2);
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         line-height: 1.45;
         color: var(--muted);
         max-height: 40vh;
@@ -1418,7 +1418,7 @@
       }
       .df-lgd-t {
         margin: 0 0 6px;
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1455,7 +1455,7 @@
       .df-grid {
         border-collapse: collapse;
         width: 100%;
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
       }
       .df-grid th,
       .df-grid td {
@@ -1464,7 +1464,7 @@
         white-space: nowrap;
       }
       .df-grid thead th {
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
         font-weight: 650;
         letter-spacing: 0.05em;
         text-transform: uppercase;
@@ -1498,7 +1498,7 @@
       .df-grid .col-rgn,
       .df-grid .col-sector {
         font-family: var(--mono);
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--muted);
       }
       /* [+ region/sector] toggle: the coded columns stay hidden until expanded (design §3). */
@@ -1598,7 +1598,7 @@
       .df-mq-x {
         grid-column: 2 / 4;
         text-align: center;
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         letter-spacing: 0.06em;
         color: var(--faint);
       }
@@ -1618,7 +1618,7 @@
         flex-direction: column;
         justify-content: space-between;
         align-items: center;
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         letter-spacing: 0.06em;
         color: var(--faint);
       }
@@ -1649,7 +1649,7 @@
         padding: 6px 8px;
       }
       .df-foot-modes .df-mq-name .mode-glyph {
-        font-size: 0.85rem;
+        font-size: var(--fs-0-85rem);
         margin-right: 3px;
       }
       .df-mq-name b {
@@ -1657,7 +1657,7 @@
         font-weight: 620;
       }
       .df-mq-coord {
-        font-size: 0.56rem;
+        font-size: var(--fs-0-56rem);
         letter-spacing: 0.05em;
         color: var(--faint);
         margin: 1px 0 4px;
@@ -1715,7 +1715,7 @@
          the zero-added-row-height constraint is what bounds this rule. */
       .df-grid thead th .col-axis {
         margin-left: 8px;
-        font-size: 0.58rem;
+        font-size: var(--fs-0-58rem);
         font-weight: 400;
         letter-spacing: 0;
         text-transform: none;
@@ -1790,15 +1790,15 @@
         font-variant-numeric: tabular-nums;
       }
       .lg-dotv {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
       }
       .lg-arrow {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         line-height: 1;
       }
       /* speed-arrow ramps: worsening = warm (w1→w3), improving = cool/green (c1→c3), flat = faint */
       .lg-spd {
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         line-height: 1;
       }
       .lg-spd.s0 {
@@ -1837,7 +1837,7 @@
       .lg-bar-lbl {
         width: 9px;
         font-family: var(--mono);
-        font-size: 0.56rem;
+        font-size: var(--fs-0-56rem);
         line-height: 1;
         color: var(--faint);
         text-align: center;
@@ -1926,14 +1926,14 @@
       .lg-lit {
         display: block;
         font-family: var(--mono);
-        font-size: 0.56rem;
+        font-size: var(--fs-0-56rem);
         line-height: 1;
         color: var(--faint);
       }
       .lg-pct {
         margin-left: 5px;
         font-family: var(--mono);
-        font-size: 0.56rem;
+        font-size: var(--fs-0-56rem);
         line-height: 1;
         color: var(--faint);
       }
@@ -1958,7 +1958,7 @@
         font-family: var(--mono);
       }
       .lg-exo-x {
-        font-size: 0.6rem;
+        font-size: var(--fs-0-6rem);
         letter-spacing: 0.02em;
         color: var(--faint);
       }
@@ -1974,7 +1974,7 @@
         font-family: var(--mono);
         /* max glyph that keeps the row height constant: line box must stay under the
            0.8rem × normal(~1.2) ≈ 0.96rem driver of the text cells */
-        font-size: 1.3rem;
+        font-size: var(--fs-1-3rem);
         line-height: 0.7;
       }
       .sg-na {
@@ -2026,7 +2026,7 @@
         z-index: 60;
         max-width: min(24rem, calc(100vw - 16px));
         padding: 8px 10px;
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         line-height: 1.45;
         color: var(--ink);
         background: var(--surface-2);
@@ -2076,7 +2076,7 @@
       .ct-weight,
       .ct-state {
         font-family: var(--mono);
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         color: var(--ink-dim);
       }
       /* Member tones — the same ordinal severity ramp the grid glyphs use, so a row and the cell it
@@ -2101,7 +2101,7 @@
       .ct-fold {
         margin-top: 6px;
         padding: 2px 6px;
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
         color: var(--ink-dim);
         background: none;
         border: 1px dashed var(--line);
@@ -2117,7 +2117,7 @@
         margin-top: 6px;
         padding-top: 5px;
         border-top: 1px solid var(--line);
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         color: var(--ink-dim);
       }
       .ct-held {
@@ -2137,7 +2137,7 @@
           overflow-y: auto;
           border-radius: 0;
           border-top: 2px solid var(--accent);
-          font-size: 0.8rem;
+          font-size: var(--fs-0-8rem);
         }
       }
       /* Tap-readable hosts (help-bar.js capture handler); `cursor: pointer` is the iOS
@@ -2260,7 +2260,7 @@
         opacity: 0.75;
       }
       .df-grid .sig-abs-n {
-        font-size: 0.5rem;
+        font-size: var(--fs-0-5rem);
         font-family: var(--mono);
         color: var(--elev);
         vertical-align: super;
@@ -2281,7 +2281,7 @@
          alarm condition and floors the band; it is not a lag mark.) */
       .sig-lag {
         font-family: var(--mono);
-        font-size: 0.5rem;
+        font-size: var(--fs-0-5rem);
         vertical-align: super;
         line-height: 1;
         opacity: 0.85;
@@ -2317,7 +2317,7 @@
       }
       .df-live-line {
         margin: 8px 0 0;
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         color: var(--muted);
       }
       #dfFlipLegend .df-flip-legend {
@@ -2345,7 +2345,7 @@
       .df-grid .cell-lag {
         margin-left: 0.25rem;
         font-family: var(--mono);
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
       }
       .df-grid .cell-lag.sig-lag-soft {
         color: var(--lag-diag);
@@ -2354,14 +2354,14 @@
         color: var(--lag-diag-hi);
       }
       .df-grid .cell-lag-n {
-        font-size: 0.5rem;
+        font-size: var(--fs-0-5rem);
         vertical-align: super;
         line-height: 1;
       }
       /* the per-leg roll-up (§I9.8 J2), now first mark in the `Lag` column */
       .df-grid .leg-lag {
         font-family: var(--mono);
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
       }
       .df-grid .leg-lag.sig-lag-soft {
         color: var(--lag-diag);
@@ -2389,7 +2389,7 @@
       .tile .t-h .fam-lag,
       .board-head .fam-lag {
         font-family: var(--mono);
-        font-size: 0.8rem;
+        font-size: var(--fs-0-8rem);
         line-height: 1;
       }
       .tile .t-h .fam-lag.sig-lag-soft,
@@ -2402,7 +2402,7 @@
       }
       .tile .t-h .fam-lag-n,
       .board-head .fam-lag-n {
-        font-size: 0.5rem;
+        font-size: var(--fs-0-5rem);
         vertical-align: super;
         line-height: 1;
       }
@@ -2414,7 +2414,7 @@
         display: inline-block;
         margin-left: 0.5rem;
         font-family: var(--mono);
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
       }
       /* §4.2 — the feed-lag PANEL (feed-lag-panel.js): the whole registered roster beside the
          footnote in #dfBelow, as a column table. Status rides the `--fl-*` diagnostic hues (pill +
@@ -2435,7 +2435,7 @@
         padding: 0;
         cursor: pointer;
         font: inherit;
-        font-size: 0.7rem;
+        font-size: var(--fs-0-7rem);
         letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--muted);
@@ -2445,7 +2445,7 @@
       }
       .fl-note {
         margin: 0;
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
         color: var(--faint);
       }
       .fl-note.fl-err {
@@ -2457,12 +2457,12 @@
       .fl-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.68rem;
+        font-size: var(--fs-0-68rem);
       }
       .fl-table th {
         text-align: left;
         font-weight: 500;
-        font-size: 0.6rem;
+        font-size: var(--fs-0-6rem);
         letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--faint);
@@ -2506,7 +2506,7 @@
       .fl-u,
       .fl-when {
         color: var(--faint);
-        font-size: 0.6rem;
+        font-size: var(--fs-0-6rem);
       }
       .fl-when {
         font-style: italic;
@@ -2516,7 +2516,7 @@
         padding: 0 6px;
         border-radius: 999px;
         border: 1px solid transparent;
-        font-size: 0.6rem;
+        font-size: var(--fs-0-6rem);
         font-weight: 600;
         letter-spacing: 0.03em;
         line-height: 1.5;
@@ -2580,7 +2580,7 @@
       }
       .fl-src {
         font-family: var(--mono);
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
       }
       .fl-src-meas {
         color: var(--lag-diag-hi);
@@ -2598,7 +2598,7 @@
       .fl-legend {
         margin: 8px 0 0;
         line-height: 1.8;
-        font-size: 0.62rem;
+        font-size: var(--fs-0-62rem);
         color: var(--faint);
       }
       .sg-calm {
@@ -2612,7 +2612,7 @@
       }
       .df-grid .col-risk {
         font-family: var(--mono);
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--faint);
         text-align: right;
       }
@@ -2622,14 +2622,14 @@
       }
       .df-grid .held-tag {
         color: var(--accent-ink);
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         letter-spacing: 0.04em;
       }
       /* #R2 concentration badge (i6 Task 2) — a cluster sibling is elevated; the auto-hold
          pick skips this leg even though its own-danger bar stays unchanged. */
       .df-grid .conc-tag {
         color: var(--elev);
-        font-size: 0.66rem;
+        font-size: var(--fs-0-66rem);
         letter-spacing: 0.02em;
       }
       /* Held-leg trajectory — the scenario-only event log between the ledger grid and its footer
@@ -2646,7 +2646,7 @@
       }
       .hp-log {
         border-collapse: collapse;
-        font-size: 0.74rem;
+        font-size: var(--fs-0-74rem);
         color: var(--muted);
       }
       .hp-cap {
@@ -2654,7 +2654,7 @@
         text-align: left;
         padding-bottom: 6px;
         color: var(--faint);
-        font-size: 0.7rem;
+        font-size: var(--fs-0-7rem);
         letter-spacing: 0.02em;
       }
       .hp-log th,
@@ -2709,7 +2709,7 @@
 
       .df-foot {
         margin: 12px 0 0;
-        font-size: 0.76rem;
+        font-size: var(--fs-0-76rem);
         color: var(--muted);
         border-top: 1px dashed var(--line);
         padding-top: 10px;
@@ -2740,7 +2740,7 @@
         align-items: baseline;
         gap: 5px 6px;
         margin-top: 8px;
-        font-size: 0.72rem;
+        font-size: var(--fs-0-72rem);
         color: var(--muted);
       }
       .df-foot .overlay-row .sep {
@@ -2763,7 +2763,7 @@
       .df-foot .overlay-group-head {
         display: block;
         margin-top: 10px;
-        font-size: 0.64rem;
+        font-size: var(--fs-0-64rem);
         letter-spacing: 0.05em;
         text-transform: uppercase;
         color: var(--faint);
@@ -2845,14 +2845,14 @@
          tokens (as text + the faint *-wash backgrounds) — NO new colours. */
       .structure-map { margin-top: var(--gap); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 14px; }
       .sm-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-      .sm-title { font-size: 1rem; font-weight: 680; letter-spacing: -0.01em; margin: 0; }
-      .sm-note { margin-left: auto; font-size: 0.68rem; color: var(--faint); }
+      .sm-title { font-size: var(--fs-1rem); font-weight: 680; letter-spacing: -0.01em; margin: 0; }
+      .sm-note { margin-left: auto; font-size: var(--fs-0-68rem); color: var(--faint); }
       .sm-grid-wrap { overflow-x: auto; margin-top: 10px; }
-      .sm-grid { border-collapse: collapse; font-size: 0.8rem; }
+      .sm-grid { border-collapse: collapse; font-size: var(--fs-0-8rem); }
       .sm-grid th, .sm-grid td { padding: 5px 9px; text-align: center; white-space: nowrap; border: 1px solid var(--line-soft); }
-      .sm-grid thead th { font-size: 0.62rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+      .sm-grid thead th { font-size: var(--fs-0-62rem); font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
       .sm-grid .sm-corner { border: none; background: transparent; }
-      .sm-grid .sm-row { text-align: left; font-weight: 560; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 0.72rem; }
+      .sm-grid .sm-row { text-align: left; font-weight: 560; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: var(--fs-0-72rem); }
       .sm-cell { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
       .sm-cell.g { background: var(--calm-wash); color: var(--calm); }
       .sm-cell.a { background: var(--elev-wash); color: var(--elev); }
@@ -2863,12 +2863,12 @@
          Was injected from lab-board.js until CSP `style-src 'self'` refused the <style>
          element; the tints are still the shared --calm/--elev/--danger tokens. */
       #rrgQuadrant { margin-top: 18px; }
-      .rrg-title { font-size: 1rem; font-weight: 680; letter-spacing: -0.01em; margin: 0 0 4px; }
-      .rrg-note { font-size: 0.68rem; opacity: .7; margin: 0 0 8px; }
+      .rrg-title { font-size: var(--fs-1rem); font-weight: 680; letter-spacing: -0.01em; margin: 0 0 4px; }
+      .rrg-note { font-size: var(--fs-0-68rem); opacity: .7; margin: 0 0 8px; }
       .rrg { position: relative; width: 360px; height: 360px; max-width: 100%; border: 1px solid var(--calm-line); background: #0e1512; }
       .rrg-vrule { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #333; }
       .rrg-hrule { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #333; }
-      .rrg-leg { position: absolute; transform: translateY(-50%); white-space: nowrap; font-size: 0.62rem;
+      .rrg-leg { position: absolute; transform: translateY(-50%); white-space: nowrap; font-size: var(--fs-0-62rem);
         line-height: 1; font-weight: 700; padding: 0 2px; border: 1px solid #fff; border-radius: 2px; background: #0e1512; }
       /* right-half legs END at their x (anchored by the right edge) so a near-dangerous label never
          runs past the box — on a phone that overflow widened the whole page */
@@ -2888,11 +2888,11 @@
       .rrg-leg.mode-markup::before,   .rrg-swatch.mode-markup   { background: #199e70; } /* healthy markup — aqua */
       .rrg-leg.mode-distrib::before,  .rrg-swatch.mode-distrib  { background: #d55181; } /* euphoric distribution — magenta */
       .rrg-leg.mode-markdown::before, .rrg-swatch.mode-markdown { background: #c98500; } /* risk-off markdown — gold */
-      .rrg-modes { font-size: 0.6rem; opacity: .85; margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+      .rrg-modes { font-size: var(--fs-0-6rem); opacity: .85; margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
       .rrg-mode-key { display: inline-flex; align-items: center; gap: 3px; }
       .rrg-swatch { display: inline-block; width: 10px; height: 4px; border-radius: 2px; flex: none; }
-      .rrg-mode-note { font-size: 0.58rem; opacity: .6; margin: 0 0 8px; }
-      .rrg-axis { position: absolute; font-size: 0.62rem; opacity: .6; pointer-events: none; }
+      .rrg-mode-note { font-size: var(--fs-0-58rem); opacity: .6; margin: 0 0 8px; }
+      .rrg-axis { position: absolute; font-size: var(--fs-0-62rem); opacity: .6; pointer-events: none; }
       .rrg-axis.ax-t { top: 2px; left: 50%; transform: translateX(-50%); }
       .rrg-axis.ax-b { bottom: 2px; left: 50%; transform: translateX(-50%); }
       .rrg-axis.ax-l { left: 2px; top: 50%; transform: translateY(-50%); }
@@ -2903,30 +2903,30 @@
          existing --calm/--elev/--danger washes — NO new colours. */
       .scoreboard { margin-top: var(--gap); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 14px; }
       .sb-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-      .sb-title { font-size: 1rem; font-weight: 680; letter-spacing: -0.01em; margin: 0; }
-      .sb-note { margin-left: auto; font-size: 0.68rem; color: var(--faint); }
-      .sb-window, .sb-warming { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin: 9px 0 0; }
+      .sb-title { font-size: var(--fs-1rem); font-weight: 680; letter-spacing: -0.01em; margin: 0; }
+      .sb-note { margin-left: auto; font-size: var(--fs-0-68rem); color: var(--faint); }
+      .sb-window, .sb-warming { font-family: var(--mono); font-size: var(--fs-0-7rem); color: var(--muted); margin: 9px 0 0; }
       .sb-warming { font-style: italic; }
       .sb-gates { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
-      .sb-gate { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 8px 11px; background: var(--surface); font-size: 0.8rem; }
-      .sb-gate-name { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); min-width: 172px; }
+      .sb-gate { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 8px 11px; background: var(--surface); font-size: var(--fs-0-8rem); }
+      .sb-gate-name { font-family: var(--mono); font-size: var(--fs-0-64rem); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); min-width: 172px; }
       .sb-gate-read { color: var(--ink-soft); }
       .sb-gate-read b, .sb-guard b { color: var(--ink); font-variant-numeric: tabular-nums; }
-      .sb-badge { margin-left: auto; font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+      .sb-badge { margin-left: auto; font-family: var(--mono); font-size: var(--fs-0-62rem); letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
       .sb-badge.pass { background: var(--calm-wash); color: var(--calm); border: 1px solid var(--calm-line); }
       .sb-badge.fail { background: var(--danger-wash); color: var(--danger); border: 1px solid var(--danger-line); }
       .sb-badge.na { background: var(--stub-wash); color: var(--muted); border: 1px solid var(--line); }
       .sb-na { color: var(--faint); font-style: italic; }
       .sb-metrics-wrap { overflow-x: auto; margin-top: 12px; }
-      .sb-metrics { border-collapse: collapse; font-size: 0.78rem; }
+      .sb-metrics { border-collapse: collapse; font-size: var(--fs-0-78rem); }
       .sb-metrics th, .sb-metrics td { padding: 4px 18px 4px 0; text-align: left; white-space: nowrap; }
-      .sb-metrics thead th { font-size: 0.62rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); }
+      .sb-metrics thead th { font-size: var(--fs-0-62rem); font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); border-bottom: 1px solid var(--line); }
       .sb-metrics tbody th { font-weight: 560; color: var(--ink); }
       .sb-metrics td { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-soft); }
       .sb-metrics td b { color: var(--ink); font-weight: 600; }
-      .sb-guard { margin: 10px 0 0; font-size: 0.76rem; color: var(--muted); }
+      .sb-guard { margin: 10px 0 0; font-size: var(--fs-0-76rem); color: var(--muted); }
       .sb-guard .sep { color: var(--line); }
-      .sb-flag { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+      .sb-flag { font-family: var(--mono); font-size: var(--fs-0-6rem); letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
       .sb-flag.retune { background: var(--elev-wash); color: var(--elev); border: 1px solid var(--elev-line); }
       .sb-flag.kill { background: var(--danger-wash); color: var(--danger); border: 1px solid var(--danger-line); }
-      .sb-yardstick { margin: 12px 0 0; font-size: 0.7rem; color: var(--faint); font-style: italic; border-top: 1px dashed var(--line); padding-top: 9px; }
+      .sb-yardstick { margin: 12px 0 0; font-size: var(--fs-0-7rem); color: var(--faint); font-style: italic; border-top: 1px dashed var(--line); padding-top: 9px; }
