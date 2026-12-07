@@ -217,7 +217,7 @@ export function assertNotCheckout(tree: string, roots: readonly string[]): void 
   if (roots.includes(real)) throw new StampRefusal(`refusing to stamp the checkout itself (${real}) — pass a deploy tree`);
 }
 
-if (process.argv[1] && /stamp-deploy-config\.ts$/.test(process.argv[1])) {
+if (process.argv[1]?.endsWith("stamp-deploy-config.ts")) {
   try {
     const arg = process.argv[2];
     if (!arg) throw new StampRefusal("usage: stamp-deploy-config.ts <tree>");

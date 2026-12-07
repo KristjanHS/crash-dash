@@ -228,7 +228,7 @@ async function readApi(): Promise<Api> {
     phase,
     // RUNTIME presence, never a structural claim: src/lab-served-field.ts's `toServedField` ends in
     // `as unknown as FieldResult`, so the type system proves nothing about any served key.
-    hasConfidenceKey: !!fall && Object.prototype.hasOwnProperty.call(fall, "confidence"),
+    hasConfidenceKey: !!fall && Object.hasOwn(fall, "confidence"),
     confidence: fall?.confidence,
     floorChips: floor?.chips,
     promoted: String(phase) !== "equity",
