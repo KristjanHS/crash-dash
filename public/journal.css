@@ -73,7 +73,7 @@
       }
       .jr-btn {
         background: var(--accent);
-        color: #0d0f11;
+        color: var(--ink-on-fill-dark);
         border: 0;
         border-radius: 6px;
         padding: 8px 14px;
@@ -92,7 +92,7 @@
       }
       .jr-danger .jr-btn {
         background: var(--state-red);
-        color: #fff;
+        color: var(--ink-on-fill);
       }
       .jr-link {
         background: none;
