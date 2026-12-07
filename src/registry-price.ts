@@ -46,8 +46,8 @@ import {
   BREADTH_MIN_CLOSES,
   scoreRelStrengthBreak,
   relStrengthBreakReadingSeries,
-  scoreCreditAppetite,
-  creditAppetiteReadingSeries,
+  scoreRatioVsMa,
+  ratioVsMaReadingSeries,
   scoreMemGate,
   memGateReadingSeries,
   nvdaGateReadingSeries,
@@ -199,7 +199,7 @@ export const F8: Indicator = withMultipliedThresholds({
 // but NOT notify-neutral post-O2: the member state flows via GLOBAL_FAMILIES →
 // computeFamilyPanel → the T1 dial's credit family (a Red CAN move the dial and fire a
 // push) + the Value + cyclical/credit leg RAG. Bespoke dual-input scorer
-// scoreCreditAppetite (HYG numerator, LQD the 2nd input), NOT classify(). Bands are
+// scoreRatioVsMa (HYG numerator, LQD the 2nd input), NOT classify(). Bands are
 // STARTING PRIORS — uncalibrated (CALIB_MAP deferred, Phase-2 discipline). The `derived`
 // line = the ratio's %-spread vs MA50 (kind "maSpread", single-sourced via decisionAt);
 // LOW-is-bad, mirror of F4/F6's bands. ⚠ Since the 2026-08-08 two-leg ruling this is the
@@ -218,7 +218,7 @@ export const F13: Indicator = withMultipliedThresholds({
   longLabel: "Credit appetite (HYG/LQD)",
   series: "HYG", // HY proxy / ratio numerator; LQD is the 2nd scorer input (denominator)
   channel: "CONTEXT",
-  thresholds: {}, // bespoke scorer (scoreCreditAppetite), not classify()
+  thresholds: {}, // bespoke scorer (scoreRatioVsMa), not classify()
   unit: "",
   derived: {
     kind: "maSpread", // % vs MA50 (LOW-is-bad); the scorer's s = ratio/MA50 − 1 is this same transform
@@ -987,7 +987,7 @@ export const PRICE_SCORERS: PriceScoreSpec[] = [
   {
     indicator: F13,
     inputs: ["HYG", "LQD"],
-    series: (s) => withNewest(creditAppetiteReadingSeries(F13, s.HYG ?? [], s.LQD ?? []), scoreCreditAppetite(F13, s.HYG!, s.LQD!)),
+    series: (s) => withNewest(ratioVsMaReadingSeries(F13, s.HYG ?? [], s.LQD ?? []), scoreRatioVsMa(F13, s.HYG!, s.LQD!)),
   },
   { indicator: NVDA, inputs: ["NVDA"], backfill: true, series: (s) => nvdaGateReadingSeries(NVDA, s.NVDA!) },
 ];

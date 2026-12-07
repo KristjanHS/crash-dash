@@ -9,7 +9,7 @@ import { AT1, BREADTH_LOOKBACK_DAYS, EXSH_GATE, F13, F4, F5, F6, F8, INS_RS, JPT
 import { CG_LEVEL_ANCHOR, cgLookbackDays, cgPoints, cgRows, moveReadingSeries } from "../../src/scorers-composite.js";
 import {
   breadthReadingSeries,
-  creditAppetiteReadingSeries,
+  ratioVsMaReadingSeries,
   exshGateReadingSeries,
   globalTrendReadingSeries,
   memGateReadingSeries,
@@ -48,8 +48,8 @@ export function priceSpecs({ deps, now, price }: SpecContext): Spec[] {
     // JPT Japan trend — same builder + symbol as its PRICE_SCORERS row (1306.T).
     { id: JPT.id, build: async (win): Promise<Reading[]> => globalTrendReadingSeries(JPT, await price("1306.T", win)) },
     { id: F8.id, build: async (win): Promise<Reading[]> => memGateReadingSeries(F8, await price("MU", win)) },
-    // F13 HYG/LQD credit appetite — same builder + symbols as the live scoreCreditAppetite.
-    { id: F13.id, build: async (win): Promise<Reading[]> => creditAppetiteReadingSeries(F13, await price("HYG", win), await price("LQD", win)) },
+    // F13 HYG/LQD credit appetite — same builder + symbols as the live scoreRatioVsMa.
+    { id: F13.id, build: async (win): Promise<Reading[]> => ratioVsMaReadingSeries(F13, await price("HYG", win), await price("LQD", win)) },
     // R6 MOVE — `moveReadingSeries`, never `indicatorReadingSeries`. Feeds `{ deep: true }` UNCONDITIONALLY:
     // a `since` plan falls short of `moveLegBase()` and scores nothing.
     {

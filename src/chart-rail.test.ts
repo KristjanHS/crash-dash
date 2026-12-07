@@ -38,7 +38,7 @@ import {
   HYGLQD_RED,
   HYGLQD_RET_WINDOW,
 } from "./family-descriptor-rows.js";
-import { creditAppetiteReadingSeries, scoreCreditAppetite } from "./scorers-price.js";
+import { ratioVsMaReadingSeries, scoreRatioVsMa } from "./scorers-price.js";
 import type { ChartBand } from "./api/types.js";
 import type { Indicator } from "./domain-types.js";
 import { T10Y3M_DRAWDOWN } from "./registry-fred.js";
@@ -458,13 +458,13 @@ describe("chart rail - F13 draws both scorer legs (two-leg id)", () => {
       };
     });
     const lqd = hyg.map((o) => ({ date: o.date, value: 100 }));
-    const reading = scoreCreditAppetite(f13, hyg, lqd);
+    const reading = scoreRatioVsMa(f13, hyg, lqd);
     expect(reading.state).not.toBe("GREEN");
 
     // Evaluate every series the spec declares ON EITHER AXIS, exactly as the FE hook does:
     // `decision` is the persisted ms50, `trailingReturn` is v[i]/v[i-window] - 1 over the plotted
     // `value` (which for F13 IS the ratio). Then ask whether any drawn line is at/below a drawn cut.
-    const series = creditAppetiteReadingSeries(f13, hyg, lqd);
+    const series = ratioVsMaReadingSeries(f13, hyg, lqd);
     const last = series.at(-1)!;
     const ratio = series.map((r) => r.level);
     const drawn = spec.series.map((s) =>

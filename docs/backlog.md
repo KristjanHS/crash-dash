@@ -165,7 +165,7 @@ falsifier: give F17 a `lagAfterDays` in its registry cfg — `npx vitest run --s
 
 ## 2026-08-08 — F13's two-leg rule: the lattice is open-coded
 
-⚠ Route `creditAppetiteReadingSeries`'s classify through `combineLevelVelocity(…, "split", …)` — F13's RED=AND / AMBER=either lattice is bit-for-bit the shipped `"split"` mode, making an AND⇄OR flip a one-word data edit · seam: the `classify` callback in `src/scorers-price.ts` (per-leg banding stays) · falsifier: the F13 describes in `dashboard.price-scorers.test.ts` and the F13 golden must stay green with NO rebaseline — any churn means the lattices were not equivalent. · not run (2026-09-13 sweep: manual class excluded)
+⚠ Route `ratioVsMaReadingSeries`'s classify through `combineLevelVelocity(…, "split", …)` — F13's RED=AND / AMBER=either lattice is bit-for-bit the shipped `"split"` mode, making an AND⇄OR flip a one-word data edit · seam: the `classify` callback in `src/scorers-price.ts` (per-leg banding stays) · falsifier: the F13 describes in `dashboard.price-scorers.test.ts` and the F13 golden must stay green with NO rebaseline — any churn means the lattices were not equivalent. · not run (2026-09-13 sweep: manual class excluded)
 
 ⚠ `scripts/backtest/f1-percentile-cuts.ts` measures F1 lead times against a scorer that no longer exists (`replayConfirmed` folds at 2 closes; live F1 is 0 since IS-5 — pessimistic by up to 2 td, conservative direction) · seam: `replayConfirmed` — switch to `confirmClosesFor("F1")` or report both buffers · falsifier: `FOLD_BY_SITE.backtestHarness` pins the gap as a FACT; nothing fails while the bias persists.
 

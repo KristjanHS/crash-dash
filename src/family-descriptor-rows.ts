@@ -412,7 +412,7 @@ export const BREADTH_MAX_CUT_WINDOW = Math.max(
 export const F13_DESCRIPTOR = {
   family: "price-derived",
   scorer: {
-    ref: "scoreCreditAppetite",
+    ref: "scoreRatioVsMa",
     constants: { maWindow: 50, amber: -0.0, red: -0.006, retWindow: 20, d20Amber: -0.005, d20Red: -0.009 },
   },
 } as const satisfies PriceDerivedDescriptor;
