@@ -340,8 +340,8 @@ export function computeCells(leg: LegField, memberState: MemberStateMap): Signal
     const N = relevant.length;
     const M = states.filter((s) => s === "elev" || s === "lit").length;
     let cellState: CellState;
-    if (states.some((s) => s === "lit")) cellState = "lit";
-    else if (states.some((s) => s === "elev")) cellState = "elev";
+    if (states.includes("lit")) cellState = "lit";
+    else if (states.includes("elev")) cellState = "elev";
     // `calm` also covers the FULLY-UNOBSERVED cell (every relevant member absent); `observed.absent === N`
     // distinguishes it from a genuinely calm cell. Only `wsev` goes honest (below), not the state machine.
     else cellState = "calm";

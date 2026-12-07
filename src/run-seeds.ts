@@ -528,7 +528,7 @@ export async function seedLegClosesOnCron(
     const prior = new Map<string, LegChainAnchor>();
     for (const id of legIds) {
       const rows = bulk.get(id) ?? [];
-      const last = rows.filter((p) => !isProvisional(p, id) && p.estimated !== true).at(-1) ?? rows.at(-1);
+      const last = rows.findLast((p) => !isProvisional(p, id) && p.estimated !== true) ?? rows.at(-1);
       if (last) prior.set(id, { level: last.value, date: last.date });
     }
     const dates = legCatchUpDates(byTicker, asOf);

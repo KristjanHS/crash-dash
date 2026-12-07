@@ -129,7 +129,7 @@ export async function gateUnanchoredReadings<R extends Reading>(
     const id = r.indicator.id;
     const anchors = anchorRows<StoredReading | SeriesPoint>(id, [...printsOf(id), ...(stored.get(id) ?? [])]);
     if (estimateAnchored(id, new Set(anchors.map((p) => p.date)), r.date)) continue;
-    const last = anchors.filter((p) => p.date < r.date).at(-1);
+    const last = anchors.findLast((p) => p.date < r.date);
     const { lag: _lag, ageDays: _age, ...rest } = r;
     swap.set(r, last === undefined ? null : ({ ...rest, date: last.date, level: last.value, delta20: last.delta20, rawState: last.rawState, state: last.state, decision: last.decision ?? null, bandCuts: last.bandCuts ?? null } as R));
     console.log(`[anchor] ${id}: ${r.date} estimate unanchored - ${last === undefined ? "no FINAL row, reading dropped" : `reading its ${last.date} FINAL`}`);

@@ -66,7 +66,7 @@ const GSW_PARAM_COLUMNS = ["BETA0", "BETA1", "BETA2", "BETA3", "TAU1", "TAU2"] a
  */
 export function parseGswCsv(csv: string): Observation[] {
   const lines = csv.split("\n");
-  const headerIdx = lines.findIndex((l) => /^Date,/.test(l.trim()));
+  const headerIdx = lines.findIndex((l) => l.trim().startsWith("Date,"));
   if (headerIdx === -1) {
     throw new Error(`GSW feds200628: no "Date,…" header line found (format drift?): ${csv.slice(0, 120)}`);
   }
