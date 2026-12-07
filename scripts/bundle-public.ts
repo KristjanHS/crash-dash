@@ -55,7 +55,7 @@ export function bundlePage(
 }
 
 // ─── CLI (deploy worktree only) ────────────────────────────────────────────────────────────
-if (process.argv[1] && /bundle-public\.ts$/.test(process.argv[1])) {
+if (process.argv[1]?.endsWith("bundle-public.ts")) {
   const target = resolve(process.argv[2] ?? ".");
   const publicDir = resolve(target, "public");
   const pages = globSync("*.html", { cwd: publicDir }).sort();

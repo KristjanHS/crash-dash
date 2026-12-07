@@ -43,12 +43,12 @@ export function unitRanges(lines: string[]): Array<{ s: number; e: number }> {
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
-    if (line.trim() === "" || /^#/.test(line)) flush(i);
-    else if (/^- /.test(line)) {
+    if (line.trim() === "" || line.startsWith("#")) flush(i);
+    else if (line.startsWith("- ")) {
       flush(i);
       s = i;
       head = line;
-    } else if (s !== null && (/^\s+\S/.test(line) || !/^- /.test(head))) {
+    } else if (s !== null && (/^\s+\S/.test(line) || !head.startsWith("- "))) {
       // continuation of the open unit
     } else {
       flush(i);

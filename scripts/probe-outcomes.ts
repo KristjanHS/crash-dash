@@ -123,7 +123,7 @@ async function main(env: Env): Promise<void> {
   if (level === "alert") process.exitCode = 1;
 }
 
-if (process.argv[1] && /probe-outcomes\.ts$/.test(process.argv[1])) {
+if (process.argv[1]?.endsWith("probe-outcomes.ts")) {
   const env = readEnv();
   main(env).catch(async (e) => {
     console.error(e instanceof Error ? e.message : e);

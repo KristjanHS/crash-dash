@@ -390,7 +390,7 @@ async function main(): Promise<void> {
   for (const line of renderBudget(pages, proj, args)) console.log(line);
 }
 
-if (process.argv[1] && /probe-load-budget\.ts$/.test(process.argv[1])) {
+if (process.argv[1]?.endsWith("probe-load-budget.ts")) {
   main().catch((e) => {
     console.error(e instanceof Error ? e.message : e);
     process.exit(1);

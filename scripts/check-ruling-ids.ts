@@ -13,7 +13,7 @@ const TRANCHE_IDS = ["T1", "T2", "T3"] as const;
 /** Registry indicator ids, the dial name and the re-entry tranche names are not plan-local rulings. */
 const EXEMPT_IDS = new Set(["T1", ...TRANCHE_IDS, ...ALL_INDICATORS.map((i) => i.id).filter((id) => /^[A-Z][0-9]{1,2}$/.test(id))]);
 const SCANNED_PATH = /^(src|api|scripts|public)\/.*\.(ts|js|mjs|cjs|sh|css|html)$/;
-const UNSCANNED_PATH = /^scripts\/archive\//;
+const UNSCANNED_PREFIX = "scripts/archive/";
 // `(?!-)`: geo flags (`G4-hormuz`) are config slugs, not rulings.
 const ID = /(?<![\w-])([A-Z])([0-9]{1,2})(?:\.[0-9]+)*[a-z]?\b(?!-)/g;
 const TEST_TITLE = /^\s*(?:describe|it|test)(?:\.\w+)*\(\s*(["'`])((?:\\.|(?!\1).)*)\1/;
@@ -75,7 +75,7 @@ export function findNetNewRulingIds(diff: string): Violation[] {
     const sign = raw[0];
     if (sign !== "+" && sign !== "-") continue;
     const file = sign === "+" ? newFile : oldFile;
-    if (!SCANNED_PATH.test(file) || UNSCANNED_PATH.test(file)) continue;
+    if (!SCANNED_PATH.test(file) || file.startsWith(UNSCANNED_PREFIX)) continue;
     const body = raw.slice(1);
     for (const id of new Set(rulingIds(prosePart(body, file)))) {
       const e = net.get(id) ?? { count: 0, sites: [] };

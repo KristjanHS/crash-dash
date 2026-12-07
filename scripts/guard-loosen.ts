@@ -13,7 +13,7 @@ const show = (repo: string, rev: string): string | null => {
 const TRAILER = /^Guard-loosened:[ \t]*(\S+)[ \t]+(?:—|--?)[ \t]+(\S.*)$/gm;
 
 /** A directory of baseline files: a file added to it is scored against an empty one. */
-const BASELINE_DIRS = /^scripts\/knip-allowlist\//;
+const BASELINE_DIR = "scripts/knip-allowlist/";
 const BASELINES = /^(scripts\/knip-allowlist\/[^/]+|eslint-suppressions|scripts\/size-ceilings)\.json$/;
 const ROSTERS = /(^|\/)[^/]*(roster|stand-ins)[^/]*\.test\.ts$/;
 const GATES = /^(\.claude\/hooks\/|\.claude\/settings[^/]*\.json$|scripts\/git-hooks\/|knip\.json$|scripts\/((size-ratchet|unused-exports)\.test|guard-loosen)\.ts$)/;
@@ -113,14 +113,14 @@ const normalize = (rest: string) =>
 
 /** Why `path` loosens its guard going from `before` to `after` (null = absent), or undefined. */
 export function loosening(path: string, head: string | null, after: string | null): string | undefined {
-  const before = head ?? (BASELINE_DIRS.test(path) ? "{}" : null);
+  const before = head ?? (path.startsWith(BASELINE_DIR) ? "{}" : null);
   if (GATES.test(path)) return before === after ? undefined : "edits a gate";
   const kind = BASELINES.test(path) ? "baseline" : ROSTERS.test(path) ? "roster" : undefined;
   if (!kind || before === null) return undefined;
   if (after === null) return `deletes the ${kind}`;
   if (kind === "baseline") {
     try {
-      const dropBad = BASELINE_DIRS.test(path) ? REPLACING : () => false;
+      const dropBad = path.startsWith(BASELINE_DIR) ? REPLACING : () => false;
       return jsonLoosens(JSON.parse(before), JSON.parse(after), DROP_OK[path] ?? (() => false), dropBad) ? "an entry was added, a number rose or a replacing key was dropped" : undefined;
     } catch {
       return "no longer parses as JSON";

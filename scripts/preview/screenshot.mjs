@@ -131,8 +131,8 @@ try {
       const sec = document.querySelector(".ind-about");
       const head = sec?.querySelector("h4")?.textContent.trim().replace(/^About /, "").split(" · ").join(" ");
       if (!sec || head !== want) return false;
-      const labels = [...sec.querySelectorAll("p strong")].map((s) => s.textContent.trim()).filter((l) => l !== "Live charts.");
-      return labels[0] === "Why it matters.";
+      const label = [...sec.querySelectorAll("p strong")].map((s) => s.textContent.trim()).find((l) => l !== "Live charts.");
+      return label === "Why it matters.";
     }, optText);
     if (!ok) aboutMissing.push(id);
 

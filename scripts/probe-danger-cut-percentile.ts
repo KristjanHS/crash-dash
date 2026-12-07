@@ -193,8 +193,8 @@ if (walked) {
     console.log(`  ${l.padEnd(8)}: ${v.toFixed(6)} (raw ${v})${tag}`);
   }
 } else {
-  const before = [...replayDates].filter((dt) => dt < ATOM_CLOSE).at(-1);
-  const after = [...replayDates].filter((dt) => dt > ATOM_CLOSE)[0];
+  const before = [...replayDates].findLast((dt) => dt < ATOM_CLOSE);
+  const after = [...replayDates].find((dt) => dt > ATOM_CLOSE);
   console.log(`  NO close on ${ATOM_CLOSE} in the walked window — nearest on either side (S&P IT):`);
   for (const [label, dt] of [["before", before], ["after", after]] as const) {
     if (dt === undefined) { console.log(`    ${label}: (none)`); continue; }
