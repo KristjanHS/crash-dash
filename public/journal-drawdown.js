@@ -45,7 +45,7 @@ export function legIdOf(rung, ladder) {
  * day is the one held). A row whose rung falls outside the served ladder is dropped (its id
  * cannot be resolved from the rung). Rows are copied, never mutated.
  *
- * Mirrors the shape `src/pension_holdings.ts` validates and `portfolioSeries` consumes, so
+ * Mirrors the shape of `scripts/backtest/data/pension_holdings.json` that `portfolioSeries` consumes, so
  * the output feeds `chainBook` directly.
  */
 export function bookFromEntries(rows, ladder) {

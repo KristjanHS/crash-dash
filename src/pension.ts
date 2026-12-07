@@ -31,9 +31,9 @@ export type PensionBand = "CALM" | "DIP" | "CORRECTION" | "BEAR";
 type SleeveId = "SPY" | "VEA" | "SP500IT" | "EU-Fin" | "SMH" | "VWO" | "VGK" | "XDEV";
 
 /**
- * Portfolio weights as a sleeve→fraction map; the fractions of ONE dated segment sum
- * to 1 (validated in `pension_holdings.ts`). Partial: a segment names only the sleeves
- * it actually holds, and an absent sleeve is weight 0, not a hole.
+ * Portfolio weights as a sleeve→fraction map; the fractions of ONE dated segment sum to 1
+ * (hand-kept in `scripts/backtest/data/pension_holdings.json`; no validator). Partial: a
+ * segment names only the sleeves it actually holds; an absent sleeve is weight 0, not a hole.
  */
 export type PensionWeights = Partial<Record<SleeveId, number>>;
 
@@ -163,7 +163,7 @@ export function drawdownSeries(values: number[]): number[] {
  *   `P_t = P_base · Σ_sleeve w_s · (v_s,t / v_s,base)`
  * (a daily-rebalanced approximation of a periodically-rebalanced portfolio — the
  * documented §5 simplification). The whole series is rebased to `1` on day 0, which
- * equals the weight sum because `validateHoldings` pins every segment to 1.
+ * equals the weight sum (1 for a hand-kept `scripts/backtest/data/pension_holdings.json` segment).
  *
  * **Chain-link convention:** a segment whose `from` first covers aligned day `d` takes
  * `d − 1` as its base, so `P_{d−1}` carries over untouched and the `d−1 → d` return is

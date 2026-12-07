@@ -54,7 +54,7 @@ a cell on its own (`verdictOf` → `PASS (weak — …)`).
 
 ## rt (family) — the defensive-column audit
 
-> **The `rt` defensive column shape is DERIVED, never hand-typed: `npm run probe:rt-defensive` is the
+> **The `rt` defensive column shape is DERIVED, never hand-typed: `npx tsx scripts/archive/probe-rt-defensive-column.ts` is the
 > only authority.** A hand-typed enumeration has now been wrong TWICE (a stale `R7` 0.4 after the
 > 2026-08-02 euro-scope cut, then a stale `EURC`/`BUND` 0.4 after 2026-08-04). Re-run the probe; never
 > carry a number forward.
@@ -511,7 +511,7 @@ zero) had NO stated mechanism at all: it needed two (high-beta de-levering ⇒ `
 bond-proxy duration ⇒ `EU-Fin`/`Staples`) and neither explained where the row STOPPED — `EM`, the
 classic rate-vol casualty and every other `rt` member's highest or near-highest cell, sat at 0.
 That gap is what the ruling closes; retiring the member outright stays out of scope.
-⚠ WHAT THE RULING COSTS, MEASURED — the defensive-column leave-one-out numbers (`npm run probe:rt-defensive`),
+⚠ WHAT THE RULING COSTS, MEASURED — the defensive-column leave-one-out numbers (`npx tsx scripts/archive/probe-rt-defensive-column.ts`),
 their retirement flags and the "upper bound" caveat that travels with them (plain-max era — it does
 NOT carry to post-2026-09-26 runs, §rt) are in the history; live
 reaches are NOT quotable from here — derive each from `cellSensitivity(family, leg)`.
