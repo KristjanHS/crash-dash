@@ -426,7 +426,7 @@ describe("escalatorFloor - GEO crisis-stage count-fold (Stage 4, Option A)", () 
 });
 
 // R4 Stage 3.1 — the COVERAGE floor
-// exists but is WIRED OFF: every caller defaults `coverageArmed = false`, so it can only ever read
+// exists but is WIRED OFF: every caller defaults `coverageFloorArmed = false`, so it can only ever read
 // OK today. What is pinned here is the SHAPE the arming stage (3.2) will switch on: the floor is
 // LAST in the tie order, WATCH-capped, and adding it moved no existing band.
 describe("coverage floor (R4) - appended last, wired OFF by default", () => {
