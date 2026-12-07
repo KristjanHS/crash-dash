@@ -525,10 +525,6 @@ export function scoreReturnOrMaSpread(indicator: Indicator, closes: Observation[
   return latest(indicator, returnOrMaSpreadReadingSeries(indicator, closes), minLen, closes.length);
 }
 
-// Legacy names kept re-exported so no consumer moves (registry-price, backfill, probes, tests).
-export const creditAppetiteReadingSeries = ratioVsMaReadingSeries;
-export const scoreCreditAppetite = scoreRatioVsMa;
-
 // --- F8 Micron memory-cycle (MU) -------------------------------------------
 //
 // A noisy single-name proxy for the DRAM/NAND memory cycle → SOFT confirming member.

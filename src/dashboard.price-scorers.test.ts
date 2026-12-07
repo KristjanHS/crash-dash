@@ -30,8 +30,8 @@ import {
   globalTrendReadingSeries,
   scoreNvdaGate,
   nvdaGateReadingSeries,
-  scoreCreditAppetite,
-  creditAppetiteReadingSeries,
+  scoreRatioVsMa,
+  ratioVsMaReadingSeries,
 } from "./scorers-price.js";
 import { indicatorReadingSeries, oilReadingSeries } from "./scorers-core.js";
 import {
@@ -233,7 +233,7 @@ describe("scoreRelStrengthBreak (F6 SMH/SPY ratio vs its own MA200 - CONTEXT, RE
 // Stage-1 refactor, so the stub must carry the real id (was "credit-appetite-logic").
 const f13 = indicator({ id: "F13", channel: "CONTEXT", thresholds: {} });
 
-describe("scoreCreditAppetite (F13 HYG/LQD credit appetite - CONTEXT, %-spread vs MA50, LOW-is-bad)", () => {
+describe("scoreRatioVsMa (F13 HYG/LQD credit appetite - CONTEXT, %-spread vs MA50, LOW-is-bad)", () => {
   const lqdFlat = priceSeries(() => 100);
 
   // A pure geometric ratio r^i has a CONSTANT %-spread-vs-MA50 across every day (the MA
@@ -274,11 +274,11 @@ describe("scoreCreditAppetite (F13 HYG/LQD credit appetite - CONTEXT, %-spread v
   };
 
   test("ratio clear of the AMBER cut → GREEN (s > HYGLQD_AMBER)", () => {
-    expect(scoreCreditAppetite(f13, ratioAtS(S_GREEN), lqdFlat).state).toBe("GREEN");
+    expect(scoreRatioVsMa(f13, ratioAtS(S_GREEN), lqdFlat).state).toBe("GREEN");
   });
 
   test("ratio mid-band below its MA50 → AMBER (HYGLQD_AMBER ≥ s > HYGLQD_RED)", () => {
-    expect(scoreCreditAppetite(f13, ratioAtS(S_AMBER), lqdFlat).state).toBe("AMBER");
+    expect(scoreRatioVsMa(f13, ratioAtS(S_AMBER), lqdFlat).state).toBe("AMBER");
   });
 
   test("ratio below BOTH legs' Red cuts → RED (d20 ≤ HYGLQD_D20_RED AND ms50 ≤ HYGLQD_RED)", () => {
@@ -292,7 +292,7 @@ describe("scoreCreditAppetite (F13 HYG/LQD credit appetite - CONTEXT, %-spread v
     const legs = legsAt(hyg.map((o) => o.value / 100));
     expect(legs.d20).toBeLessThanOrEqual(HYGLQD_D20_RED);
     expect(legs.ms).toBeLessThanOrEqual(HYGLQD_RED); // premise: the AND's other half really trips
-    expect(scoreCreditAppetite(f13, hyg, lqdFlat).state).toBe("RED");
+    expect(scoreRatioVsMa(f13, hyg, lqdFlat).state).toBe("RED");
   });
 
   // The combine rule itself — `AMBER = d20 ≤ dA OR ms ≤ aA`, `RED = d20 ≤ dR AND ms ≤ rR`.
@@ -334,7 +334,7 @@ describe("scoreCreditAppetite (F13 HYG/LQD credit appetite - CONTEXT, %-spread v
         // neither the cuts nor the combine — the COMBINE is pinned solely by the expect below,
         // which drives the real scorer.
         expect(redTrips ? "RED" : d20Trips || msTrips ? "AMBER" : "GREEN").toBe(expected);
-        expect(scoreCreditAppetite(f13, hyg, lqdFlat).state).toBe(expected);
+        expect(scoreRatioVsMa(f13, hyg, lqdFlat).state).toBe(expected);
       });
     };
 
@@ -364,7 +364,7 @@ describe("scoreCreditAppetite (F13 HYG/LQD credit appetite - CONTEXT, %-spread v
 
   test("below the MA50 window → [] (cold-start safe, no MA lookback)", () => {
     const short = shortPad(HYGLQD_MA - 1);
-    expect(creditAppetiteReadingSeries(f13, short, short)).toEqual([]);
+    expect(ratioVsMaReadingSeries(f13, short, short)).toEqual([]);
   });
 
   // Case 2 — the persisted decision variable is single-sourced at cron. The REAL F13 registry
@@ -374,7 +374,7 @@ describe("scoreCreditAppetite (F13 HYG/LQD credit appetite - CONTEXT, %-spread v
   test("persisted F13 decision = %-spread of HYG/LQD ratio vs its MA50 (single-source)", () => {
     const hyg = px(1.002);
     const lqd = px(1.001); // non-constant → real ratio
-    const last = creditAppetiteReadingSeries(F13, hyg, lqd).at(-1)!;
+    const last = ratioVsMaReadingSeries(F13, hyg, lqd).at(-1)!;
 
     const ratioAt = (i: number) => hyg[i]!.value / lqd[i]!.value; // ONE division → the stored `level`
     const iLast = PN - 1;
@@ -753,7 +753,7 @@ describe("Stage-1 breadth/ratio-vs-MA generalization — parity + new direction 
         return i <= turn ? 100 * Math.pow(upRate, i) : 100 * Math.pow(upRate, turn) * Math.pow(downRate, i - turn);
       });
     const lqdFlat = priceSeries(() => 100);
-    const rs = creditAppetiteReadingSeries(F13, shaped(1.001, 0.99, 60), lqdFlat);
+    const rs = ratioVsMaReadingSeries(F13, shaped(1.001, 0.99, 60), lqdFlat);
     expect(rs.length).toBe(211);
     expect(statesOf(rs)).toBe(F13_STATES);
     const last = rs.at(-1)!;
