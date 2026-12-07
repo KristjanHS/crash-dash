@@ -1403,9 +1403,9 @@ export function smoothedLevelReadingSeries(
   for (let i = window - 1; i < values.length; i++) {
     let sum = 0;
     for (let k = i - window + 1; k <= i; k++) sum += at(values, k);
-    const mean = sum / window;
-    means.push(mean);
-    rawStates.push(fixedLevelState(indicator, mean));
+    const m = sum / window;
+    means.push(m);
+    rawStates.push(fixedLevelState(indicator, m));
   }
   // `buildReadings` indexes `values` from `baseOffset`, so hand it a FULL-LENGTH array with the
   // means in their own date slots — a bare `means` array would be off by `window - 1`. The prefix is
@@ -1424,11 +1424,11 @@ export function smoothedLevelReadingSeries(
     const { amber, red } = meanLevelCutSeries(means, meanDates, cfg);
     const { amberVelocity, redVelocity } = indicator.thresholds;
     const escalates = steepenerEscalationSeries(observations, shortLeg, cfg);
-    const scored = means.map((mean, k): State => {
+    const scored = means.map((level, k): State => {
       const i = k + window - 1;
       // Level leg — same `direction` flip as `fixedLevelState`, against the armed per-day cuts.
       const cutFired = (b: number | null | undefined): boolean =>
-        b !== null && b !== undefined && (indicator.direction === "LOW" ? mean < b : mean > b);
+        b !== null && b !== undefined && (indicator.direction === "LOW" ? level < b : level > b);
       const levelState: State = cutFired(red[k]) ? "RED" : cutFired(amber[k]) ? "AMBER" : "GREEN";
       // Velocity leg — the SAME padded-array delta expression `buildReadings` persists as
       // `delta20`, sign-flipped for `direction: "LOW"` (a FALLING mean is the danger move).
@@ -1462,14 +1462,14 @@ export function smoothedLevelReadingSeries(
     const { redLevel } = indicator.thresholds;
     const past = (level: number, b: number | null | undefined): boolean =>
       b !== null && b !== undefined && (indicator.direction === "LOW" ? level < b : level > b);
-    const scored = means.map((mean, k): State => {
+    const scored = means.map((level, k): State => {
       const i = k + window - 1;
       if (i + 1 >= redWindow) {
         let sum = 0;
         for (let j = i - redWindow + 1; j <= i; j++) sum += at(values, j);
         if (past(sum / redWindow, redLevel)) return "RED";
       }
-      return past(mean, redLevel) || past(mean, rungCut?.[k]) ? "AMBER" : "GREEN";
+      return past(level, redLevel) || past(level, rungCut?.[k]) ? "AMBER" : "GREEN";
     });
     // Stamp each row's armed rung cut (`rungCut[k]`, the SAME AMBER cut scored above) under R1's
     // wire key so `api/series.ts` reads the persisted cut instead of recomputing (Stage 2.2). `null`

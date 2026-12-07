@@ -266,9 +266,9 @@ export function escalatorFloor(
   fired: boolean,
   ewFire = false,
   crisisStage = 0,
-  coverageArmed = false,
+  coverageFloorArmed = false,
 ): AlertLevel {
-  return escalatorFloorDetail(readings, geoFlags, r4Phase, fired, ewFire, crisisStage, coverageArmed, DE_ESCALATION_DAYS).band;
+  return escalatorFloorDetail(readings, geoFlags, r4Phase, fired, ewFire, crisisStage, coverageFloorArmed, DE_ESCALATION_DAYS).band;
 }
 
 /** Which escalator produced the binding floor (rank 13 band-reason). `ew` is the
@@ -360,7 +360,7 @@ export function escalatorFloorDetail(
   fired: boolean,
   ewFire = false,
   crisisStage = 0,
-  coverageArmed = false,
+  coverageFloorArmed = false,
   geoCalmStreak = DE_ESCALATION_DAYS,
 ): { band: AlertLevel; source: FloorSource | null } {
   const { band, source } = escalatorFloorBreakdown(
@@ -370,7 +370,7 @@ export function escalatorFloorDetail(
     fired,
     ewFire,
     crisisStage,
-    coverageArmed,
+    coverageFloorArmed,
     geoCalmStreak,
   );
   return { band, source };
@@ -396,7 +396,7 @@ export function escalatorFloorBreakdown(
   // held by data that is not live, while other daily feeds are still flowing. A pure boolean here on
   // purpose — this module reads no panel, no store and no clock; the arming predicate itself lands
   // in Stage 3.2. Defaulted `false`, so every existing caller's band is byte-unchanged.
-  coverageArmed = false,
+  coverageFloorArmed = false,
   // The persisted calm streak (run-core.ts), resolved by the caller — pure here. Default = the
   // dwell length, i.e. "assume calm": streak-less callers see no hold and a RELEASED declared 4.
   geoCalmStreak = DE_ESCALATION_DAYS,
@@ -523,7 +523,7 @@ export function escalatorFloorBreakdown(
   // COVERAGE (R4) — "we cannot see", never "the market moved". Same HARD CAP shape as `ewFloor`:
   // the only non-OK arm is the literal "WATCH", so this floor is STRUCTURALLY incapable of driving
   // WARNING/CRITICAL — a blind run can never reproduce a crisis band out of blindness alone.
-  const coverageFloor: AlertLevel = coverageArmed ? "WATCH" : "OK";
+  const coverageFloor: AlertLevel = coverageFloorArmed ? "WATCH" : "OK";
 
   // Each floor's `cap` = the highest band its own expression can EVER produce: credit/r4 reach
   // CRITICAL, geo tops out at WARNING, rate/ew are WATCH-capped (ew's hard cap above is the
@@ -689,9 +689,9 @@ export function buildLabBand(
   // R4 (2026-08-01) — the resolved COVERAGE claim, passed straight through to the breakdown so the
   // /lab recompute and the pushed band read the identical floor. Default `false` ⇒ every existing
   // caller's `LabBand` is byte-identical except for the extra always-OK floor row.
-  coverageArmed = false,
+  coverageFloorArmed = false,
   // The panel the coverage claim was made over, used ONLY to NAME the degraded families in the
-  // floor's member rows (a display concern — the LEVEL is `coverageArmed` alone, never re-derived
+  // floor's member rows (a display concern — the LEVEL is `coverageFloorArmed` alone, never re-derived
   // here). Type-only import: `families.ts` imports alert-band's types back type-only, so there is
   // no runtime cycle. Default `[]` ⇒ the floor renders with no rows, which is exactly what a
   // coverage floor with nothing to report has to say.
@@ -707,7 +707,7 @@ export function buildLabBand(
     dial.fired,
     dial.fastBreakEW,
     crisisStage,
-    coverageArmed,
+    coverageFloorArmed,
     geoCalmStreak,
   );
   const byFloor = new Map(breakdown.floors.map((f) => [f.id, f]));

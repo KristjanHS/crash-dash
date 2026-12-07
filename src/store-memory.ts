@@ -361,14 +361,14 @@ export class InMemoryStore implements Store {
     // null ⇒ GC scope: every id is in scope (mirrors `p_ids is null or …` in SQL).
     const inScope = indicatorIds === null ? () => true : ((set) => (id: string) => set.has(id))(new Set(indicatorIds));
     // Same keep-rule as the SQL function: the E7 winner (`pickRecent`), tie → latest insert (id order).
-    const keep = new Map<string, number>();
+    const winnerIdx = new Map<string, number>();
     this.readings.forEach((r, i) => {
       if (!inScope(r.indicatorId)) return;
       const k = `${r.indicatorId}|${r.date}`;
-      const prev = keep.get(k);
-      if (pickRecent(prev === undefined ? undefined : this.readings[prev], r) === r) keep.set(k, i);
+      const prev = winnerIdx.get(k);
+      if (pickRecent(prev === undefined ? undefined : this.readings[prev], r) === r) winnerIdx.set(k, i);
     });
-    const winners = new Set(keep.values());
+    const winners = new Set(winnerIdx.values());
     // Retention floor, mirroring `p_retain_days`: null/undefined ⇒ no floor.
     const cutoff = retainDays == null ? null : dbServerNow() - retainDays * 86_400_000;
     // Alert-run pin, mirroring `p_pin_alert_runs`: a run someone can ask `getReadingsForRun`
