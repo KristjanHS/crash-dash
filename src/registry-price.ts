@@ -689,7 +689,7 @@ const VALUE_ESC_NEAR = 0.25;
 // The `id`s MUST match the series ids the run loop (`run-seeds.ts`/`tracks.ts`) persists + reads (SPY/DEXUSEU/SP500IT).
 //
 // SPY/VEA/SP500IT (each ÷ DEXUSEU) are the SCORING sleeves — weighted by the effective-dated
-// book (`pension_holdings.ts`: SPY/VEA 50/50 to 2026-07-21, 100% SP500IT after), chain-linked
+// book (`scripts/backtest/data/pension_holdings.json`: SPY/VEA 50/50 to 2026-07-21, 100% SP500IT after), chain-linked
 // into the one blended band + calibration series that reaches back to 2007. (The short-history
 // `CHSI.DE` holding row was removed 2026-09-05 — it duplicated the VEA sleeve.)
 //
@@ -747,7 +747,7 @@ export const PENSION_INDICATORS: Indicator[] = ([
   { id: "VWO", label: "EM VWO", longLabel: "Pension comparator - emerging markets, VWO (USD adj close)", series: "VWO", channel: "PENSION", thresholds: {}, unit: "$" },
   { id: "VGK", label: "Dev Europe VGK", longLabel: "Pension comparator - developed Europe, VGK (USD adj close)", series: "VGK", channel: "PENSION", thresholds: {}, unit: "$" },
   // World Value — the ACTUAL Value holding the ladder prices, added 2026-08-08; it took over
-  // `VTV`'s slot in `COMPARATOR_SLEEVES` (`pension_holdings.ts`). `VTV` (US large-cap value, a
+  // `VTV`'s comparator slot. `VTV` (US large-cap value, a
   // decorative stand-in) was REMOVED outright 2026-09-04 (ruled `[USER]`): no registry row, no
   // sleeve, no fetch — its prod `readings` rows are orphaned history. `unit: "€"` because the stored
   // values ARE euros (Xetra close), never a USD line divided by the FX leg.

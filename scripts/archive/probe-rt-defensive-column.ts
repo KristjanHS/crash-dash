@@ -5,7 +5,7 @@
  * `MEMBER_WEIGHT` (`src/danger-ladder.ts`) was ever derived, on the family that weights those legs
  * 1.0 in `FAMILY_LEG_WEIGHT.rt`.
  *
- *   npm run probe:rt-defensive     # offline, reads committed fixtures, writes NOTHING
+ *   npx tsx scripts/archive/probe-rt-defensive-column.ts # offline, reads committed fixtures, writes NOTHING
  *
  * ⚠ **THE RUNG'S PREMISE ("0.4 across every single `rt` member") IS WRONG ON BOTH COLUMNS, WHICH IS
  * WHY THE COLUMN SHAPE IS DERIVED HERE PROGRAMMATICALLY AND NEVER HAND-TYPED** (`columnTable`).
