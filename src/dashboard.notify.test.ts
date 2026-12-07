@@ -522,7 +522,7 @@ describe("assembleRun (pure scoring-cycle core, P9)", () => {
     const greens = [notifyReading("F1", "FIN", "GREEN"), notifyReading("R5", "COINCIDENT", "GREEN")];
     const r = assembleRun({ readings: greens, last: mkLast("OK"), lastPush: mkLast("OK"), now: NOW, geoFlags: 2 });
     expect(r.alert.level).toBe("WARNING");
-    // Rank 13: the REAL injected geoFlags is persisted on the row (was hardcoded 0), and the
+    // Rank 13: the REAL injected geoFlags is persisted on the row, and the
     // band-reason names the deciding branch — a dial-less geo-floor run reads "floor:geo".
     expect(r.alert.geoFlags).toBe(2);
     expect(r.alert.bandReason).toBe("floor:geo");

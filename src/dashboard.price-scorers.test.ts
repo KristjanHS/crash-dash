@@ -162,7 +162,7 @@ describe("scoreBreadth (F5 breadth - CONTEXT, dynamic rolling-percentile band)",
     expect(scoreBreadth(f5, qqq, qqqe).rawState).toBe("GREEN");
   });
 
-  test("OVERTURN: at-a-new-high AND rising but dist below p80 → GREEN now (was AMBER under atHigh∧rising)", () => {
+  test("OVERTURN: at-a-new-high AND rising but dist below p80 → GREEN", () => {
     // Discriminates the new rule from the old: a barely-new-high day is atHigh AND rising, so the
     // dropped `atHigh∧rising` rule fired AMBER — but its dist sits below p80, so the band says GREEN.
     const { aCut } = lastCuts();
@@ -230,7 +230,7 @@ describe("scoreRelStrengthBreak (F6 SMH/SPY ratio vs its own MA200 - CONTEXT, RE
 });
 
 // id "F13": the scorer resolves its config off `RATIO_VS_MA_CONFIG_OF[indicator.id]` since the
-// Stage-1 refactor, so the stub must carry the real id (was "credit-appetite-logic").
+// Stage-1 refactor, so the stub must carry the real id.
 const f13 = indicator({ id: "F13", channel: "CONTEXT", thresholds: {} });
 
 describe("scoreRatioVsMa (F13 HYG/LQD credit appetite - CONTEXT, %-spread vs MA50, LOW-is-bad)", () => {

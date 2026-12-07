@@ -72,7 +72,7 @@ describe("computeT1Dial - two-tier band-select/graded-position (§5)", () => {
   });
 
   it("HARD CASE 2 - a coincident-only spike (unarmed) can reach Caution but NEVER the two-key 7-9", () => {
-    // NARROWED by DEC-B4(i) (was: "stays in the Calm band 1–3 regardless of K"). The ratified
+    // NARROWED by DEC-B4(i). The ratified
     // anti-manufacture-crisis property is that coincident breadth can never manufacture a CRISIS
     // band — it was previously enforced by the flat unarmed cap of 3, which also (incidentally) kept
     // such worlds inside Calm. The graded unarmed floor deliberately lifts that ceiling with RED
@@ -86,7 +86,7 @@ describe("computeT1Dial - two-tier band-select/graded-position (§5)", () => {
     expect(d.coincidentP).toBe((CONTRIB.RED + dampedTrend("RED")) / 2); // R2-1 damping
 
     expect(d.rung).toBeCloseTo(3.222, 3); // …lifted to the CONVEX r=2 floor 1+5·(4/9), still > the flat cap 3 but a thinner margin (0.22 vs the old 1.33)
-    expect(d.targetRung).toBe(3); // was 4 under the linear floor — the convex cooling rounds r=2 down to 3 (regime stays Caution)
+    expect(d.targetRung).toBe(3); // the convex cooling rounds r=2 down to 3 (regime stays Caution)
     expect(d.regime).toBe("Caution"); // the notify-visible half of DEC-B4(i): OK → WATCH
     expect(d.rung).toBeLessThan(7); // THE surviving invariant: no ARM key ⇒ never a crisis rung
   });
@@ -449,7 +449,7 @@ describe("computeT1Dial - two-key band arithmetic (L1 Stage 2 constants)", () =>
   });
 
   it("unarmed: the ceiling is max(UNARMED_CAP, shockFloor(r)) - graded by coincident RED breadth", () => {
-    // DEC-B4(i) pin (was: "caps at rung 3"). No ARM family fires, so the two-key cap still pulls the
+    // DEC-B4(i) pin. No ARM family fires, so the two-key cap still pulls the
     // rung to UNARMED_CAP=3 — but the graded unarmed floor then lifts it back by coincident RED
     // BREADTH r, so the effective unarmed ceiling is max(UNARMED_CAP, shockFloor(r)), NOT a flat 3.
     // Rungs 7–9 still need both keys: shockFloor ≤ SHOCK_RUNG=6 for every r (pinned below).
@@ -663,7 +663,7 @@ describe("computeT1Dial - Stage 6.1 tiers (super-group-derived: EARLY-WARN selec
   };
 
   it("STRESS-NOW-only firing positions the ● and now grades ABOVE calm, but never reaches the two-key 7-9", () => {
-    // NARROWED by DEC-B4(i) (was: "can NEVER leave the calm band"). Two live-and-RED STRESS-NOW
+    // NARROWED by DEC-B4(i). Two live-and-RED STRESS-NOW
     // families (vol, xa) ⇒ r=2 ⇒ the CONVEX unarmed floor lifts to 3.22, crossing into Caution.
     // What STRESS-NOW breadth still cannot do is manufacture a CRISIS band — that needs an
     // EARLY-WARN leader, and this case pins the surviving bound arithmetically.
@@ -676,7 +676,7 @@ describe("computeT1Dial - Stage 6.1 tiers (super-group-derived: EARLY-WARN selec
     // at 3 → the r=2 convex floor re-lifts it to 3.22. Regime Caution, and 7–9 remain unreachable.
     expect(d.systemicBump).toBe(1);
     expect(d.rung).toBeCloseTo(3.222, 3);
-    expect(d.targetRung).toBe(3); // was 4 under the linear floor — convex r=2 rounds down to 3 (regime stays Caution)
+    expect(d.targetRung).toBe(3); // convex r=2 rounds down to 3 (regime stays Caution)
     expect(d.rung).toBeLessThan(7); // no EARLY-WARN leader ⇒ no crisis band, still by construction
   });
 

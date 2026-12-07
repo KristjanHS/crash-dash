@@ -24,7 +24,7 @@ describe("pushLegSeries - the push's growth maps read the served LEGP_* row, est
   });
 });
 
-// The push clause's oil head, called directly (was 4 cycles in run.exposure.test.ts). G1 calendar: Wed 01-14, Thu 01-15,
+// The push clause's oil head, called directly. G1 calendar: Wed 01-14, Thu 01-15,
 // Fri 01-16, MLK Mon 01-19 (no G1 session), Tue 01-20. Futures closes are CL=F-shaped; the run's wiring of the
 // value into `run_inputs.oilEst` is pinned once, on the all-GREEN cycle in run.wiring.test.ts.
 describe("oilNowcastHead - the G1 push clause takes the nowcast one session past its print", () => {

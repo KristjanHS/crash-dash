@@ -625,7 +625,7 @@ describe("scoreBullSteepener (R7 - 2y-led curve re-steepening, RATE confirmer)",
   const CUTS = { dropAmber: -0.35, dropRed: -0.6, steepAmber: 0.3, steepRed: 0.5 };
   test("bullSteepenerState: RED on EITHER tail; a non-red day caps at AMBER (or combine)", () => {
     expect(bullSteepenerState(-0.7, -0.15, CUTS)).toBe("RED"); // drop ≤ −0.6 (steepen +0.55 also red)
-    expect(bullSteepenerState(-0.7, -0.35, CUTS)).toBe("RED"); // drop tail ALONE now reaches RED (was AMBER under split)
+    expect(bullSteepenerState(-0.7, -0.35, CUTS)).toBe("RED"); // drop tail ALONE now reaches RED
     expect(bullSteepenerState(-0.55, -0.05, CUTS)).toBe("RED"); // steepen +0.50 ≥ steepRed ALONE, drop −0.55 not in red tail
     expect(bullSteepenerState(-0.4, -0.1, CUTS)).toBe("AMBER"); // drop ≤ −0.35 amber only, neither red tail
   });

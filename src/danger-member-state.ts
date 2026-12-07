@@ -31,7 +31,7 @@ import type { Severity } from "./danger-cell.js";
 
 /** Map a family-member's confirmed .state to the grid severity (RED→lit, AMBER→elev, else calm).
  *
- *  OQ-5 Stage 5.2 (was ruled WRONG in Stage 3.1): the OLD signature returned `Severity` and folded
+ *  OQ-5 Stage 5.2: the OLD signature returned `Severity` and folded
  *  a null/undefined state — "this member did not report" — into `calm`, destroying the absence
  *  before `MemberStateMap` was even built. It now returns `null` for an unobserved state, and the
  *  two callers below OMIT THE KEY rather than inventing one. `GREEN` still maps to `calm`, because

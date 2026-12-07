@@ -65,7 +65,7 @@ describe("decideRotationHold - Stage 3.1 behavior freeze (commit machine)", () =
     expect(r.reriskConfirmCount).toBe(0);
   });
 
-  // (was: "improving but streak short — HOLD prior, carry incremented counter") — §3.6 new pin (a).
+  // §3.6 new pin (a).
   // At RERISK_CONFIRM = 1 there is no such thing as a short streak: the FIRST close commits.
   it("a re-risk commits on the FIRST close - zero banked streak, zero heldDays, no hold", () => {
     const r = decideRotationHold({ ...base, prevConfirmCount: 0, prevHeldDays: 0, newClose: true, gates: { confirm: 1, dwellDays: 0 } });
@@ -74,7 +74,7 @@ describe("decideRotationHold - Stage 3.1 behavior freeze (commit machine)", () =
     expect(r.heldDays).toBe(0); // reset by the rotation itself
   });
 
-  // (was: "wants aggressive but NOT improving — HOLD prior, reset streak") — §3.6 new pin (b).
+  // §3.6 new pin (b).
   // The exact case §3.2's `improving` drop exists for: the DIAL band is stable (`improving === false`)
   // while the FIELD re-orders toward a more-aggressive leg. Pre-2026-08-07 this held; it now commits.
   it("a re-risk under a STABLE band (improving = false) commits - the dial no longer vetoes the field", () => {
@@ -209,7 +209,6 @@ describe("decideRotationHold - Stage 3.2 M7 dwell + M8 explicit per-direction la
     expect(cleared.heldSleeve).toBe("S&P IT");
   });
 
-  // (was: "de-risk → immediate re-bounce is dwell-blocked a full RERISK_DWELL_DAYS closes")
   // The de-risk's heldDays reset still happens, but at RERISK_DWELL_DAYS = 0 it costs NOTHING: the
   // re-bounce commits on the very next close. Same fixture, opposite verdict — this is the plan's
   // "accepted cost" (§5) pinned, and the LEGACY arm shows the old block was real machinery.
