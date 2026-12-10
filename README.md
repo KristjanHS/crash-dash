@@ -71,6 +71,10 @@ now names its loose cells, and the rule for the next re-measure sits beside the 
 trails, each with its diff and the check that guards it now, are in
 [docs/how-it-was-built.md](docs/how-it-was-built.md). The method behind the agent setup lives in [claudeconf](https://github.com/KristjanHS/claudeconf).
 
+For engineering managers: this repo is one worked example of the
+[delivery process](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) I describe in
+claudeconf; the [measurements](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/README.md) are there too.
+
 ## Tests
 
 ```bash
@@ -85,16 +89,19 @@ integration suite runs separately (`.github/workflows/integration.yml`, manual d
 <!-- agentic-stats:start -->
 | Metric | Value | Definition |
 |---|---|---|
-| Tests | 4878 | static count: lines matching `^\s*(it\|test)\(` in `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.test.js` at HEAD, excl. `.claude`; `.each`/parametrized cases count once |
+| Tests | 4898 | static count: lines matching `^\s*(it\|test)\(` in `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.test.js` at HEAD, excl. `.claude`; `.each`/parametrized cases count once |
 | CI gates | 1 | workflows triggered on push / pull_request / merge_group; schedule- or dispatch-only ops jobs excluded |
 | Releases | — | not tracked |
 | ADRs | — | not tracked |
-| Lines | 149477 | scc code lines (no blanks/comments) at HEAD, excl. docs/data formats, `.claude` |
-| In prod since | — | first production deploy (manual) |
 <!-- agentic-stats:end -->
 
-## Limits
+## Limitations
 
+- It only notifies. It never places a trade, and an alert means "look closer", not "sell".
+- The geopolitical flags are set by hand in `config.json` and change only on a redeploy; only the oil-shock
+  check on that channel is automatic.
+- The database-backed integration suite is not a CI gate: `integration.yml` runs on manual dispatch
+  only, so a push to main is checked by the unit suite and the notify-band oracle alone.
 - A local run has no credit-spread, volatility-index or daily ETF/index-close source, so every indicator
   built on those (`REFUSED_SERIES`, `NoFreeSourceError`) degrades.
 - One run per weekday at 22:00 UTC plus Saturday 05:00 UTC (`vercel.json`), so the band trails an
