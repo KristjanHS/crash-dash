@@ -150,7 +150,7 @@ fixed in a separate commit, `dead712a5`:
 ```
 
 What I decided. A defect found along the way gets fixed in its own commit in the same session, never closed
-out as "pre-existing" (`CLAUDE.md:50`, ruled 2026-11-28).
+out as "pre-existing" (`CLAUDE.md:50`).
 
 The guard now. `scripts/prod-writes-wiring.test.ts` makes its stub tools fail loudly and asserts that a
 failed publish exits 1 with the stub's error in its output. Restoring `; rc=$?` turns it red.

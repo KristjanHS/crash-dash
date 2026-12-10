@@ -19,10 +19,10 @@ a new probe that re-declares `argOf` or re-rolls the replay walk is a regression
 
 ## 0. Shared helpers (`scripts/lib/`) — **use these, don't re-declare them**
 
-Extracted 2026-08-02 from measured duplication: `argOf` existed as 18 byte-identical copies,
+Extracted from measured duplication: `argOf` existed as 18 byte-identical copies,
 the `--env`/`--from`/`--to`/`--out` quartet as 15, and the per-close replay walk as 16.
 Those are the counts **at extraction**. The replay-walk rewire has drained its documented set AND the two
-later carriers: **0 files** carry a hand-rolled copy of the block today (2026-08-02, after the carriers
+later carriers: **0 files** carry a hand-rolled copy of the block today (after the carriers
 round slice 2) — `backfill/leg-pillar-walk.ts` adopted the helpers in slice 1 and
 `backtest/stage1c-pillar-replay.ts` (since archived) in slice 2. Measure it by BODY SHAPE, never by an export name or an
 import, with the two-half grep in `lib/replay-walk.ts`'s docblock — and read that docblock's note on why
@@ -76,7 +76,7 @@ while the probes measure `positionP` / `leadingP` / numeric `band.{lo,hi}` / con
 Keeping the walk out of `computeReplay` is deliberate; what production owns
 (`FFILL_MAX_CALENDAR_DAYS`, the dial itself) stays imported from production.
 
-**But the loop itself is no longer hand-rolled.** Since Stage 3.A (2026-08-02) the shared fold is
+**But the loop itself is no longer hand-rolled.** Since Stage 3.A the shared fold is
 `walkReplay`, and the three anchor-only probes that have no loop to fold (`probe-absence-field`,
 `probe-leg-ordering`, `probe-member-contribution`) took `panelAt` instead in Stage 3.B-2. Stage 3.C-1's
 two `probe-drawdown-*` probes are the middle case: helpers-only (`loadSeries` · `coverageOf` ·
@@ -154,5 +154,5 @@ expectations, exiting 1 if a card is empty or an endpoint is down.
 
 _One path publishes calibration to prod: **`make ship`** (every release —
 `publish-calibration-prod.sh` writes the committed `calibration.json` vintage, skipping when prod
-already has it). `backtest.yml` was deleted 2026-08-15 — a fresh vintage = run the harness locally
+already has it). `backtest.yml` was deleted — a fresh vintage = run the harness locally
 and commit `calibration.json` before shipping. See the runbook §6._
