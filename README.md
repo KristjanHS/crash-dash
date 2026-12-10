@@ -69,7 +69,8 @@ loose cells, and the rule for the next re-measure sits beside the table.
 **What a human verified.** I set the goals, review the plans and make the calls marked `[USER]` in the
 code and docs.
 
-**How it is checked.** Every finished change is reviewed by a separate agent that did not write it.
+**How it is checked.** Every finished change is reviewed by a separate agent that did not write it
+(the [reviewer definition](https://github.com/KristjanHS/claudeconf/blob/main/.claude/agents/code-reviewer.md) is in claudeconf).
 What worked best was asking the agent to turn a claim into a check that can fail: the notify-band
 simulator asserts the exact band for every scenario in CI, and the deploy step decodes the database key
 and refuses to publish anything but the public one. `npm run check` re-runs the local gates, [Tests](#tests)
