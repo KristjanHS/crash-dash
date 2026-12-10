@@ -60,15 +60,22 @@ The screenshot is the live `/overview` at a 1280×800 viewport, captured by `npm
 
 ## How it was built
 
-I set the goals, review the plans and make the calls marked `[USER]`; Claude Code writes the code from
-those plans under the rules in `.claude/rules/`. What worked best was asking the agent to turn a claim
-into a check that can fail. The notify-band simulator now asserts the exact band for every scenario in
-CI, and the deploy step decodes the database key and refuses to publish anything but the public one.
-When the agent got things wrong, it was mostly in prose about the code. When it wired the coverage thresholds
-into CI, it wrote a comment saying every threshold sat about 2 points under the measured value; a review
-found six cells where that was false, one of them a floor of 55 against a measured 94.94. The comment
-now names its loose cells, and the rule for the next re-measure sits beside the table. The worked
-trails, each with its diff and the check that guards it now, are in
+**What agents wrote.** Claude Code writes the code from written plans under the rules in `.claude/rules/`.
+When it got things wrong, it was mostly in prose about the code. Wiring the coverage thresholds into CI,
+it wrote a comment saying every threshold sat about 2 points under the measured value; a review found six
+cells where that was false, one of them a floor of 55 against a measured 94.94. The comment now names its
+loose cells, and the rule for the next re-measure sits beside the table.
+
+**What a human verified.** I set the goals, review the plans and make the calls marked `[USER]` in the
+code and docs.
+
+**How it is checked.** Every finished change is reviewed by a separate agent that did not write it.
+What worked best was asking the agent to turn a claim into a check that can fail: the notify-band
+simulator asserts the exact band for every scenario in CI, and the deploy step decodes the database key
+and refuses to publish anything but the public one. `npm run check` re-runs the local gates, [Tests](#tests)
+lists what CI gates on, and a hook (`.claude/hooks/guard-ask.sh`) warns the agent before it edits a gate.
+
+The worked trails, each with its diff and the check that guards it now, are in
 [docs/how-it-was-built.md](docs/how-it-was-built.md). The method behind the agent setup lives in [claudeconf](https://github.com/KristjanHS/claudeconf).
 
 For engineering managers: this repo is one worked example of the
