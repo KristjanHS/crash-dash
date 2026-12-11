@@ -269,7 +269,7 @@ identically in the commit message and in `project_state`, as a range that looks 
 Incident (2026-08-04, R4 Option A). `project_state` carried "Review of `9b09251e..cf689e77` RAN and is clean";
 `git rev-list` on that range returns one commit, the archive doc. The two commits that actually shipped the
 danger-model weight change had never been read, and the clean-review sentence is precisely what would have
-stopped anyone re-opening them. In the same 40-commit span one commit escaped the milder way — its four
+stopped anyone re-opening them. In the same span one commit escaped the milder way — its four
 successors were reviewed, it was the base.
 
 **The move:** resolve the range with `git rev-list --oneline <range>` **before** dispatching, and record the

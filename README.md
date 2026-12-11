@@ -84,6 +84,14 @@ For engineering managers: this repo is one worked example of the
 [delivery process](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) I describe in
 claudeconf; the [measurements](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/README.md) are there too.
 
+Outcomes, as shares of the commits an agent co-authored, from this repo's git history up to this
+README's last edit (`node scripts/outcome-stats.mjs`; `scripts/outcome-stats.test.ts` checks each figure against that history, locally: CI's shallow clone skips it):
+
+| Outcome | Share | Definition |
+|---|---|---|
+| Agent commits later reverted | 1% | non-merge commits with a `Co-Authored-By: Claude` trailer that a later `Revert` commit undoes |
+| Agent commits that fix a review finding | 1% | the same commits whose subject is a `fix:` that names a review |
+
 ## Tests
 
 ```bash
