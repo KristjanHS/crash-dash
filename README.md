@@ -3,6 +3,7 @@
 A daily market-danger gauge that says which risk-ladder rung to hold.
 
 [![CI](https://github.com/KristjanHS/crash-dash/actions/workflows/ci.yml/badge.svg)](https://github.com/KristjanHS/crash-dash/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KristjanHS/crash-dash/badge)](https://scorecard.dev/viewer/?uri=github.com/KristjanHS/crash-dash)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ![The live overview page: the danger chain from score to band, above the seven family cards](docs/img/overview.png)
