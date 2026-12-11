@@ -5,6 +5,9 @@ project rules in `.claude/rules/`. I set the goals, review the plans and make th
 the code and docs. Five trails follow. Each one gives the problem, what the agent produced, what changed and why, the
 quoted diff, and the check that guards it now.
 
+The public history was squashed when the repository went public. The diffs quoted below come from the
+private history, so they do not appear as separate commits here.
+
 Terms used below: the *band* is the alert level pushed to a phone (OK, WATCH, WARNING, CRITICAL); the
 *dial* is the graded danger reading the band is built from. Others are in the [glossary](glossary.md).
 
