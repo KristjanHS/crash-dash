@@ -104,12 +104,13 @@ and the notify-band oracle (`npm run sim:notify -- all`, a dry run that never pu
 integration suite runs separately (`.github/workflows/integration.yml`, manual dispatch).
 
 <!-- agentic-stats:start -->
-| Metric | Value | Definition |
+| CI gate | Workflow | Runs on |
 |---|---|---|
-| Tests | 4899 | static count: lines matching `^\s*(it\|test)\(` in `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.test.js` at HEAD, excl. `.claude`; `.each`/parametrized cases count once |
-| CI gates | 3 | workflows triggered on push / pull_request / merge_group; schedule- or dispatch-only ops jobs excluded |
-| Releases | 1 | git tags matching `v*` |
-| ADRs | — | not tracked |
+| CI | [`ci.yml`](.github/workflows/ci.yml) | pull_request, push |
+| gitleaks | [`gitleaks.yml`](.github/workflows/gitleaks.yml) | pull_request, push |
+| Scorecard supply-chain security | [`scorecard.yml`](.github/workflows/scorecard.yml) | push |
+
+CI gates: workflows triggered on push / pull_request / merge_group; schedule- or dispatch-only ops jobs excluded.
 <!-- agentic-stats:end -->
 
 ## Limitations
