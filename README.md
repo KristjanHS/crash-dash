@@ -106,9 +106,9 @@ integration suite runs separately (`.github/workflows/integration.yml`, manual d
 <!-- agentic-stats:start -->
 | Metric | Value | Definition |
 |---|---|---|
-| Tests | 4898 | static count: lines matching `^\s*(it\|test)\(` in `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.test.js` at HEAD, excl. `.claude`; `.each`/parametrized cases count once |
+| Tests | 4899 | static count: lines matching `^\s*(it\|test)\(` in `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.test.js` at HEAD, excl. `.claude`; `.each`/parametrized cases count once |
 | CI gates | 3 | workflows triggered on push / pull_request / merge_group; schedule- or dispatch-only ops jobs excluded |
-| Releases | — | not tracked |
+| Releases | 1 | git tags matching `v*` |
 | ADRs | — | not tracked |
 <!-- agentic-stats:end -->
 
