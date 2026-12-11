@@ -2,4 +2,3 @@
 [[repo]]
 name = "crash-dash"
 path = ".."
-langs = ["ts"]
