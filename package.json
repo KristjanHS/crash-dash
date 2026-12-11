@@ -145,7 +145,7 @@
     "pg": "8.22.0",
     "playwright": "1.61.1",
     "supabase": "2.113.0",
-    "tsx": "4.22.4",
+    "tsx": "4.23.15",
     "typescript": "5.9.3",
     "typescript-eslint": "8.71.2",
     "vitest": "4.1.12",
