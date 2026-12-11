@@ -1,0 +1,33 @@
+name: gitleaks
+
+# Server-side secret-scan backstop. Runs on every push and pull request, so a local
+# `--no-verify` or a push that skipped `make ship` (whose scripts/scan-sec.sh runs
+# gitleaks locally) cannot land a secret on the public repo unnoticed. Uses the same
+# rules as the local scan: .gitleaks.toml (wired below) and .gitleaksignore (read by
+# gitleaks from the repo root). GITLEAKS_VERSION is pinned to the local binary's
+# version so CI and the local gate judge history with the same built-in rules.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # the action lists a PR's commits through the API
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # full history so gitleaks can scan every commit in range
+          persist-credentials: false
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_ENABLE_COMMENTS: "false"   # report in the job, never as a PR comment
