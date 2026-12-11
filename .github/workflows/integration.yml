@@ -53,7 +53,7 @@ jobs:
     # up to 6h and blocks every later dispatch behind it. 15m caps that lockout.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # No job token in .git/config: nothing here pushes, and a persisted
         # credential is readable by every later step and by any artifact
         # that captures .git/ (zizmor artipacked).
@@ -119,7 +119,7 @@ jobs:
           reserved=$(cat /proc/sys/net/ipv4/ip_local_reserved_ports)
           test -n "$reserved" || { echo "reservation did not stick — ports still allocatable"; exit 1; }
           echo "reserved ports: $reserved"
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # No job token in .git/config: nothing here pushes, and a persisted
         # credential is readable by every later step and by any artifact
         # that captures .git/ (zizmor artipacked).

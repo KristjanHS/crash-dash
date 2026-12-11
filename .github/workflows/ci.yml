@@ -57,7 +57,7 @@ jobs:
     # outage sat one 15m before GitHub failed it) is unbilled and untouched by this knob.
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # No job token in .git/config: nothing here pushes, and a persisted
         # credential is readable by every later step and by any artifact
         # that captures .git/ (zizmor artipacked).
@@ -134,7 +134,7 @@ jobs:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # No job token in .git/config: nothing here pushes, and a persisted
         # credential is readable by every later step and by any artifact
         # that captures .git/ (zizmor artipacked).
