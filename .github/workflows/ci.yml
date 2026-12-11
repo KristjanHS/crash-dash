@@ -63,7 +63,7 @@ jobs:
         # that captures .git/ (zizmor artipacked).
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc" # single source of truth (Node 24 — Vercel runtime + native WebSocket)
           cache: npm
@@ -151,7 +151,7 @@ jobs:
           STAMP_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           STAMP_PROD_ALIAS: ${{ vars.PROD_ALIAS }}
           STAMP_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: ".nvmrc"
           cache: npm
