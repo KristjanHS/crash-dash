@@ -152,7 +152,7 @@
     "yaml": "2.9.1"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.112.0",
+    "@supabase/supabase-js": "2.120.0",
     "@vercel/functions": "3.9.3"
   },
   "allowScripts": {
