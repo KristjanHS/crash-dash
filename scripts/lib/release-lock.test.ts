@@ -1,8 +1,10 @@
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+
+import { holdLock } from "./hold-lock.test-helpers.js";
 
 // The release lock (scripts/lib/release-lock.sh): `ship.sh` (ship AND verify — both run the DB-armed suite on the one
 // shared crash-dash-ci stack), `smoke-cron.sh` and `run-integration-tests.sh` hold one flock file for their run and
@@ -37,11 +39,9 @@ const isFree = (lock: string) => spawnSync("flock", ["-n", lock, "true"]).status
 
 /** Holds `lock` from an unrelated process until the test ends; resolves once it is really held. */
 async function holdElsewhere(lock: string) {
-  // waits (-w), never -n: the free-probe below takes the lock for an instant, and a -n holder that met it would exit for good
-  const h = spawn("flock", ["-w", "10", lock, "sleep", "60"], { stdio: "ignore" });
+  const h = await holdLock(lock);
   holders.push(h);
-  for (let i = 0; i < 200 && isFree(lock); i++) await new Promise((r) => setTimeout(r, 10));
-  expect(isFree(lock)).toBe(false);
+  return h;
 }
 
 function checkout(files: readonly string[]) {
@@ -203,5 +203,18 @@ describe("release_lock_busy", () => {
       CRASH_DASH_RELEASE_LOCK: join(c.co, "no-such-dir", "release.lock"),
     });
     expect(r.out.trim()).toBe("busy");
+  });
+});
+
+describe("holdLock (the fixture every lock test holds through)", () => {
+  it("resolves held, rejects on a lock held elsewhere, and killing the child frees the lock", async () => {
+    const lock = join(tmp, "hold-lock.lock");
+    const h = await holdElsewhere(lock);
+    expect(isFree(lock)).toBe(false);
+    await expect(holdLock(lock)).rejects.toThrow(/not taken \(flock exit 1\)/);
+    const exited = new Promise((r) => h.once("exit", r));
+    h.kill("SIGKILL");
+    await exited;
+    expect(isFree(lock)).toBe(true);
   });
 });
