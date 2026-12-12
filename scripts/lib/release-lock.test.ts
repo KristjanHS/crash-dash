@@ -37,7 +37,8 @@ const isFree = (lock: string) => spawnSync("flock", ["-n", lock, "true"]).status
 
 /** Holds `lock` from an unrelated process until the test ends; resolves once it is really held. */
 async function holdElsewhere(lock: string) {
-  const h = spawn("flock", ["-n", lock, "sleep", "60"], { stdio: "ignore" });
+  // waits (-w), never -n: the free-probe below takes the lock for an instant, and a -n holder that met it would exit for good
+  const h = spawn("flock", ["-w", "10", lock, "sleep", "60"], { stdio: "ignore" });
   holders.push(h);
   for (let i = 0; i < 200 && isFree(lock); i++) await new Promise((r) => setTimeout(r, 10));
   expect(isFree(lock)).toBe(false);
