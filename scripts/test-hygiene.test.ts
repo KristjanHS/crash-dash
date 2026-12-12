@@ -1,6 +1,6 @@
 /**
  * Test hygiene over every collected test file: no `.only`, no `.skip` without a reason comment, no `expect`
- * inside an `if` (a branch that never runs passes vacuously). Zero exceptions, so no roster
+ * inside an `if` (a branch that never runs passes vacuously), no hand-rolled `spawn("flock", …)` lock holder. Zero exceptions, so no roster
  *.
  */
 import { globSync } from "node:fs";
@@ -21,7 +21,8 @@ const TEST_FILES = globSync(["**/*.test.ts", "**/*.test.js"], { exclude: exclude
 const ONLY = "only";
 const SKIP = "skip-without-reason";
 const IF_EXPECT = "expect-in-if";
-const KINDS = [ONLY, SKIP, IF_EXPECT] as const;
+const FLOCK = "hand-rolled-lock-holder";
+const KINDS = [ONLY, SKIP, IF_EXPECT, FLOCK] as const;
 const RUNNERS = new Set(["it", "test", "describe", "suite"]);
 
 /** The leftmost identifier of `a.b.c`, else null. */
@@ -77,12 +78,15 @@ const HYGIENE: Visitor = {
     }
     if (!ts.isCallExpression(n)) return null;
     const c = n.expression;
+    const callee = ts.isIdentifier(c) ? c.text : ts.isPropertyAccessExpression(c) ? c.name.text : "";
+    const arg = n.arguments[0];
+    if (callee === "spawn" && arg && ts.isStringLiteralLike(arg) && arg.text === "flock") return FLOCK;
     const isExpect = (ts.isIdentifier(c) && c.text === "expect") || (ts.isPropertyAccessExpression(c) && ts.isIdentifier(c.expression) && c.expression.text === "expect" && /^(soft|poll)$/.test(c.name.text));
     return isExpect && insideIfBranch(n) ? IF_EXPECT : null;
   },
 };
 
-describe("test hygiene: no .only, no unexplained .skip, no expect inside an if", () => {
+describe("test hygiene: no .only, no unexplained .skip, no expect inside an if, no hand-rolled lock holder", () => {
   let report: ScanReport;
   beforeAll(async () => {
     ts = await loadTs();
@@ -98,9 +102,9 @@ describe("test hygiene: no .only, no unexplained .skip, no expect inside an if",
 
   test("no hit in any test file", () => {
     expectClean(report, {
-      what: "a focused test, an unexplained skip, or an expect inside an if",
-      why: "`.only` silently drops every other test; a bare `.skip` hides a dead test; an `if`-guarded expect passes vacuously when the branch never runs",
-      move: "drop `.only`; put the reason for a `.skip` on its line or the line above; filter to the branch's rows, assert the set is non-empty, then assert unconditionally",
+      what: "a focused test, an unexplained skip, an expect inside an if, or a hand-rolled flock holder",
+      why: "`.only` silently drops every other test; a bare `.skip` hides a dead test; an `if`-guarded expect passes vacuously when the branch never runs; a spawned `flock` polled until held races its own probe and flakes under load",
+      move: "drop `.only`; put the reason for a `.skip` on its line or the line above; filter to the branch's rows, assert the set is non-empty, then assert unconditionally; hold a lock through `holdLock` (scripts/lib/hold-lock.test-helpers.ts)",
       never: "roster an exception, or replace the branch with `expect(true)`",
     });
   });
@@ -119,6 +123,8 @@ describe("test hygiene: no .only, no unexplained .skip, no expect inside an if",
       ["for (const r of rows) if (r.k) expect.soft(r.v).toBe(1);", IF_EXPECT],
       ["function check(x: number) { if (x > 0) { for (const y of [x]) expect(y).toBe(1); } }", IF_EXPECT],
       ['if (a) it("x", () => { expect(a).toBe(1); });', IF_EXPECT],
+      ['const h = spawn("flock", ["-n", lock, "sleep", "60"]);', FLOCK],
+      ['cp.spawn("flock", ["-w", "10", lock, "sleep", "60"]);', FLOCK],
     ];
     const decoys = [
       'it.skipIf(a)("x", () => {});',
@@ -134,6 +140,8 @@ describe("test hygiene: no .only, no unexplained .skip, no expect inside an if",
       'const s = "it.only(); if (a) expect(a)";',
       "// it.only('x')\nconst z = 1;",
       "list.only; obj.skip; other.only();",
+      'spawnSync("flock", ["-n", lock, "true"]);',
+      'spawn("bash", ["flock"]);',
     ];
     expect(misfires(HYGIENE, KINDS, fire, decoys)).toEqual([]);
   });
