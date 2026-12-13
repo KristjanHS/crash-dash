@@ -813,7 +813,7 @@ components:
               reason: { type: string, description: the caught error message }
               effect: { type: string, enum: [notify, trace], description: "notify can arm the push's calm-ward caveat; trace only persists here. A stored event without it reads notify" }
               late: { type: string, enum: [notify, trace], description: "set only on an event recorded after the run's push (the seed tail; an intraday run's post-commit sweeps): effect is stored trace, this is the effect it was recorded with. A late notify event surfaces on the next EOD push" }
-              kind: { type: string, enum: [no-free-source], description: "set only when the series has no free data source (unavailable by design, not an outage; needs a paid data API); outage counters skip it. Absent otherwise" }
+              kind: { type: string, enum: [no-free-source, note], description: "no-free-source: the series has no free data source (unavailable by design, not an outage; needs a paid data API); outage counters skip it. note: a record kept for a later run, no feed fell back. Absent otherwise" }
         timings:
           type: [object, "null"]
           description: per-run phase marks (ms since the run anchor), rewritten after the EOD seed tail; absent on pre-migration rows
