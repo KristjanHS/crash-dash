@@ -442,15 +442,19 @@ describe("buildNotification", () => {
     expect(message.body).toContain(`\n[!] last run's seed tail: ${CAPE}`);
   });
 
-  test("`mail` is the push minus the late-degrade line: no degrade scope or reason reaches it", () => {
+  test("`mail` carries the band move, the guidance and a dashboard pointer: no reading value, no degrade text", () => {
     const now: DegradeEvent = { scope: "[now-scope]", reason: "now-reason 17.3", effect: "notify" };
     const last = lateRow([{ reason: CAPE, effect: "notify" }]);
-    const { message, mail } = buildNotification(last, "WARNING", undefined, undefined, [mkReading("F1", "FIN", "RED")], "2026-06-26", { degradeEvents: [now] });
-    const line = `\n[!] last run's seed tail: ${CAPE}`;
-    expect(message.body).toContain(line);
-    expect(mail).toEqual({ ...message, body: message.body.replace(line, "") });
+    const f1: Reading = { ...mkReading("F1", "FIN", "RED"), level: 3.14159 };
+    const { message, mail } = buildNotification(last, "WARNING", undefined, undefined, [f1], "2026-06-26", { degradeEvents: [now] });
+    expect(message.body).toContain("3.14");
+    expect(message.body).toContain(`\n[!] last run's seed tail: ${CAPE}`);
+    expect(mail).toEqual({
+      ...message,
+      body: `${message.body.split("\n")[0]}\nGuidance: shift one step down the risk curve - a graduated trim.\nOpen the dashboard for details.\n\nas of 2026-06-26\n\n${DISCLAIMER_SHORT}`,
+    });
     const text = `${mail.title}\n${mail.body}`;
-    expect([SCOPE, CAPE, now.scope, now.reason].filter((s) => text.includes(s))).toEqual([]);
+    expect(["3.14", "F1", SCOPE, CAPE, now.scope, now.reason].filter((s) => text.includes(s))).toEqual([]);
   });
 
   test("a late `trace` event (a routine seed warn) on the row before neither pushes nor renders", () => {

@@ -681,18 +681,18 @@ export function buildNotification(
     ? `crash-dash - hold changed ${hold.prevHeld === null ? "—" : sleeveLabel(hold.prevHeld)} -> ${sleeveLabel(hold.held)}`
     : `crash-dash - ${transition ?? (reassert ? `still ${band}` : band)}`;
 
-  // `mail` (the subscribers' copy) is the push without `priorLateNote`: that line quotes the run log, which only the
-  // owner's push carries. A new line embedding a degrade `scope`/`reason` must go through `lateNote` too.
-  const render = (lateNote: string): NtfyMessage => ({
+  const tail = `\nas of ${asOf}\n\n${DISCLAIMER_SHORT}`;
+  const message: NtfyMessage = {
     title,
-    body: `${transitionLine}${dialNote}${r4Note}${cashOverlayNote}${ceilingNote}${guidanceNote}${lagNote}${verdictHoldLegsNote}${degradeNote}${lateNote}\n\n${bodyBlock.join("\n")}\n${summary}${holdSuffix}${diffusionNote}\nas of ${asOf}\n\n${DISCLAIMER_SHORT}`,
+    body: `${transitionLine}${dialNote}${r4Note}${cashOverlayNote}${ceilingNote}${guidanceNote}${lagNote}${verdictHoldLegsNote}${degradeNote}${priorLateNote}\n\n${bodyBlock.join("\n")}\n${summary}${holdSuffix}${diffusionNote}${tail}`,
     tags: LEVEL_TAGS[band],
     priority: LEVEL_PRIORITY[band],
-  });
+  };
   return {
     push,
-    message: render(priorLateNote),
-    mail: render(""),
+    message,
+    // The subscribers' copy: the move and the guidance only. Readings, estimates and run-log lines stay in the owner's push.
+    mail: { ...message, body: `${transitionLine}${guidanceNote}\nOpen the dashboard for details.\n${tail}` },
     lateSeen,
   };
 }

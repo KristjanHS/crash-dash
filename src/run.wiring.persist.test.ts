@@ -67,7 +67,7 @@ const rowsHeld = (own: InMemoryStore, id: string): number => own.readings.filter
 
 describe("runScoringCycle - wiring (fetch → score → persist → push)", () => {
   describe("email fan-out", () => {
-    test("delivered push ⇒ sendBandEmail gets the pushed text + every subscriber row, even when the seam THROWS; forceEmail re-mails without a push", async () => {
+    test("delivered push ⇒ sendBandEmail gets the push's title with the short mail body + every subscriber row, even when the seam THROWS; forceEmail re-mails without a push", async () => {
       const feeds = criticalFeeds();
       // Non-null carry: only then can "the provisional block never ran" be told apart from "reset to null".
       const carried = new Date(Date.now() - (REASSERT_AFTER_DAYS + 1) * 86_400_000).toISOString();
@@ -91,7 +91,9 @@ describe("runScoringCycle - wiring (fetch → score → persist → push)", () =
       expect(row?.pushedAt).toEqual(alert.pushedAt);
       expect(notify.sendBandEmail).toHaveBeenCalledOnce();
       const [msg, recipients] = notify.sendBandEmail.mock.calls[0]!;
-      expect(msg).toEqual(notify.pushNtfy.mock.calls[0]![0]);
+      const pushed = notify.pushNtfy.mock.calls[0]![0];
+      expect(msg).toEqual({ ...pushed, body: expect.stringContaining("\nOpen the dashboard for details.\n") });
+      expect(pushed.body).not.toContain("Open the dashboard");
       expect(recipients).toEqual(["a@x.test", "b@x.test"]);
 
       // forceEmail (Stage 5 verify switch): a same-band re-run with the flag mails the current band, pushes nothing.
