@@ -263,7 +263,7 @@ export function assembleRun(opts: {
   const velocityFiring = velocityFiringCount(
     opts.globalReadings ? [...readings, ...opts.globalReadings] : readings,
   );
-  console.log(`[d3] velocityFiring=${velocityFiring}/${DUAL_AXIS_IDS.length} dual-axis ids (diagnostic only, band untouched)`);
+  const velocityLine = `[d3] velocityFiring=${velocityFiring}/${DUAL_AXIS_IDS.length} dual-axis ids (diagnostic only, band untouched)`;
   // MUST stay on the same axis as `computeAlertBandDetail`'s `dialBand` — the lag window re-reads these
   // persisted values as `recentDialBands`.
   const dialBand: AlertLevel | null = dial ? regimeToBand(dial.notifyRegime) : null;
@@ -458,7 +458,7 @@ export function assembleRun(opts: {
     trackStoredReadings,
     slowNotification,
     bottomNotification,
-    consoleLines: [...lines, `${summary} · as of ${asOf}`],
+    consoleLines: [velocityLine, ...lines, `${summary} · as of ${asOf}`],
   };
 }
 

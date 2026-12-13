@@ -575,10 +575,11 @@ describe("assembleRun (pure scoring-cycle core, P9)", () => {
     expect(floorRun.alert.geoFlags).toBe(2);
   });
 
-  test("consoleLines = one line per reading + a summary line, and the summary matches the notification body (single formatter, no drift)", () => {
+  test("consoleLines = the velocity count, one line per reading + a summary line (returned, not printed: a replay assembles one run per stored day), and the summary matches the notification body (single formatter, no drift)", () => {
     const readings = warningReadings();
     const r = assembleRun({ readings, last: mkLast("OK"), lastPush: mkLast("OK"), now: NOW });
-    expect(r.consoleLines).toHaveLength(readings.length + 1);
+    expect(r.consoleLines).toHaveLength(readings.length + 2);
+    expect(r.consoleLines[0]).toContain("[d3] velocityFiring=");
     const summaryLine = r.consoleLines.at(-1)!;
     expect(summaryLine).toContain(`· as of ${r.asOf}`);
     // The summary (minus the "as of" suffix) is the exact string the notification
