@@ -37,6 +37,9 @@ export const ISOLATED_TESTS = [
   // so a missed restore cannot reach another file — see HELPER_SEAMS above.
   "public/auth-session.test.js",
 
+  // The ledger renderer writes through `document.getElementById`, stubbed on `globalThis` by hand.
+  "public/ledger-unmeasured.test.js",
+
   // `vi.stubGlobal("fetch")` + `vi.useFakeTimers` — `dbFetch` reads `globalThis.fetch` per call, the caps are wall-clock.
   "src/db-fetch.test.ts",
 

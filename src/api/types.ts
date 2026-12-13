@@ -726,6 +726,9 @@ export interface DangerModel {
   /** leg-RAG amber/red cuts (DANGER_CUTS) — the FE ledger idioms colour from these so a USER
    *  retune propagates without an FE edit; mirrors the server severity mapping. */
   legRagCuts: { amber: number; red: number };
+  /** LEG_SENSITIVITY — how hard each leg takes the same share of lit signals; the ledger shows
+   *  `danger × legSensitivity`, the number the held pick reads. */
+  legSensitivity: Record<string, number>;
   /** PILLAR_MEMBER_IDS — the ids a danger cell folds; a `memberWeight` key outside it carries the Dashboard ⌁ note. */
   pillarIds: string[];
 }

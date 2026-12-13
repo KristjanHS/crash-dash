@@ -130,6 +130,12 @@ describe("computeLegGrowth - three-term weighted MEAN", () => {
     });
   });
 
+  it("a trend cell whose members all went dark is not measured calm: it adds nothing to the fold", () => {
+    const dark = { ...cell("uT", null), cellState: "calm" as CellState, N: 7 };
+    expect(computeLegGrowth([dark], SEMIS, null, null).live).toBe(false);
+    expect(computeLegGrowth([dark], SEMIS, -1, null)).toEqual(computeLegGrowth([], SEMIS, -1, null));
+  });
+
   // These pin the two flags APART — the discriminating regime is the trend-only fold.
   describe("rsMomLive - the cross-sectional liveness predicate, strictly narrower than `live`", () => {
     it("THE DIVERGENCE WITNESS: a trend-only fold is `live` but NOT `rsMomLive`", () => {

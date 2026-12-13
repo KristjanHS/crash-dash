@@ -29,10 +29,12 @@ import {
   absentMark,
   foldOf,
   heldMark,
+  isUnmeasured,
   legCellLagMark,
   legLagMark,
   memberSeverity,
   unmeasuredLagMark,
+  withoutFilledCalm,
 } from "./cell-observed.js";
 import { cellTipHtml } from "./cell-tip.js";
 import { feedLagFootHtml } from "./feed-lag-foot.js";
@@ -387,14 +389,13 @@ const dangerClass = bandClass;
  *  from a measured calm. DISPLAY ONLY: nothing here reaches the band, the pick, or notify. */
 function decorateCell(cell, leg, memberState, membersByFamily, foldByMember, unstamped, served) {
   const fam = cell.family; // 2-letter SignalKey (cr/uT/…)
-  const gl = SIG_GLYPH[cell.cellState] || SIG_GLYPH.na;
+  // The served `cellState` is `calm` on a cell nothing reported into; that is a default, not a reading.
+  const unmeasured = isUnmeasured(cell);
+  const gl = unmeasured ? SIG_GLYPH.absent : SIG_GLYPH[cell.cellState] || SIG_GLYPH.na;
   const model = served || {};
-  const famKey = (model.familyOfSignal || {})[fam]; // → long FamilyKey (credit/trend/…)
-  const memberIds = (famKey && membersByFamily[famKey]) || [];
-  const relevance = model.memberRelevance || {};
   const labels = model.memberLabel || {};
   const weights = model.memberWeight || {};
-  const relevant = memberIds.filter((m) => (relevance[m] || []).includes(leg.sleeve));
+  const relevant = relevantMembers(cell, leg, membersByFamily, model);
   // The `×<weight>` magnitude suffix.
   // Weight = MEMBER_WEIGHT[member][sleeve] — how hard this member hits THIS leg — which
   // is what makes "2/5 firing" readable: two ×1.0 members is not two ×0.4 members. Omitted (not
@@ -405,7 +406,7 @@ function decorateCell(cell, leg, memberState, membersByFamily, foldByMember, uns
     return {
       id: m,
       // OQ-5 Stage 5.4: no key ⇒ the member never reported ⇒ `absent`, NOT an imputed calm.
-      state: o ? o.sev : ABSENT_SEV,
+      state: o && !unmeasured ? o.sev : ABSENT_SEV,
       // Per-member hold provenance (`MemberObservation.held`) — independent of the cell's argmax
       // `held` mark, so a held member out-weighed by a live one still reads held in its own row.
       held: o && o.held ? { ageCloses: o.heldAge } : null,
@@ -445,9 +446,38 @@ function decorateCell(cell, leg, memberState, membersByFamily, foldByMember, uns
     cellState: cell.cellState,
     cls: gl.cls + (mark ? ` ${mark.cls}` : "") + (held ? ` ${held.cls}` : ""),
     g: gl.g,
-    mk: mark ? mark.html : "",
+    unmeasured,
+    mk: (mark ? mark.html : "") + (held ? held.html : ""),
     tip,
   };
+}
+
+/** The family members that reach this leg, off the live panel and the served relevance mask. */
+function relevantMembers(cell, leg, membersByFamily, model) {
+  const famKey = (model.familyOfSignal || {})[cell.family]; // → long FamilyKey (credit/trend/…)
+  const relevance = model.memberRelevance || {};
+  return ((famKey && membersByFamily[famKey]) || []).filter((m) => (relevance[m] || []).includes(leg.sleeve));
+}
+
+/** The leg's numbers that rest on nothing but unmeasured cells, set back to "no value". The live path
+ *  already serves them empty; a scenario serves 0 (SN, trend) and 1 (growth) off its filled calms.
+ *  Growth is dropped only at exactly 1 with no momentum: any real relative-strength input moves it off 1. */
+function unmeasuredNulls(l, cells, superGroupOf) {
+  const dark = (pick) => {
+    const own = cells.filter((c) => c.N > 0 && pick(c.family));
+    return own.length > 0 && own.every(isUnmeasured);
+  };
+  const out = {};
+  if (dark((f) => superGroupOf[f] === "STRESS-NOW")) {
+    out.subDangers = { ...l.subDangers, stressNow: { kind: "uncomparable", reason: "not-live" } };
+    out.familiesLit = { ...l.familiesLit, stressNow: { lit: 0, of: 0 } };
+    out.snRoc = null;
+  }
+  if (dark((f) => f === "uT")) {
+    out.trend = { value: null, counting: false };
+    if (l.volAdjMom == null && l.growth === 1) out.growth = null;
+  }
+  return out;
 }
 
 /** Resolve the danger field for the three render sites. The danger engine is server-only
@@ -479,8 +509,23 @@ export function resolveField(d, model = dangerModel) {
   // unmeasured default, not a measurement. Firing the column off it painted `⌁◌⁶` on prod with an
   // EMPTY `feedLag` footnote. See `unmeasuredLagMark` for the measurement and the rule.
   const unstamped = d.freshnessMissing === true;
-  const legRows = d.field.legRows.map((l) => ({
+  const legRows = d.field.legRows.map((served) => {
+    const l = {
+      ...served,
+      cells: served.cells.map((c) =>
+        withoutFilledCalm(c, relevantMembers(c, served, membersByFamily, model || {}), d.field.memberState),
+      ),
+    };
+    // What this leg stands to feel: the share of its signals that are lit × its fixed sensitivity — the
+    // number the held pick reads. Without the model there is no sensitivity, so the plain share stays.
+    const sens = model?.legSensitivity?.[l.sleeve];
+    const scaled = typeof sens === "number";
+    return {
     ...l,
+    ...unmeasuredNulls(l, l.cells, (model && model.superGroupOf) || {}),
+    danger: scaled ? l.danger * sens : l.danger,
+    plainDanger: l.danger,
+    sensitivity: scaled ? sens : null,
     // The per-leg feed-lag roll-up, computed in the pure seam over the RAW served cells
     // (they still carry `observed`; the decorated ones below do not) so there is exactly ONE
     // census-reading path. `null` when no cell of the leg fires.
@@ -491,7 +536,8 @@ export function resolveField(d, model = dangerModel) {
     // the honest thing once.
     cellLagMark: unstamped ? null : legCellLagMark(l.cells),
     cells: l.cells.map((c) => decorateCell(c, l, memberState, membersByFamily, foldByMember, unstamped, model)),
-  }));
+    };
+  });
   return { legRows, band: d.field.band, held: d.field.held };
 }
 
@@ -677,7 +723,7 @@ export function dangerFieldSkeletonHtml() {
       <div class="df-head">
         <h2 class="df-title sec-tip"${secTip("dangerLedger")}>Danger ledger</h2>
         <button class="df-toggle" id="dfToggle" type="button" aria-expanded="false" aria-controls="dfGrid">+ region/sector</button>
-        <span class="df-note">sorted by own-danger → position = danger, not risk-rank</span>
+        <span class="df-note">sorted by own-danger (lit signals × the leg's sensitivity), not risk-rank</span>
         <button class="df-legend-toggle" id="dfLegendToggle" type="button" aria-expanded="false" aria-controls="dfLegend">LEGEND ▸</button>
       </div>
       <p class="df-live-line" id="dfFlipLegend"></p>
@@ -686,7 +732,8 @@ export function dangerFieldSkeletonHtml() {
         <div class="df-lgd-cards">
           <section class="df-lgd-card">
             <h3 class="df-lgd-t">Severity</h3>
-            <div class="df-lgd-row"><span class="df-lgd-k"><span class="sg-na">·</span></span><span><b>n/a</b> - nothing reports</span></div>
+            <div class="df-lgd-row"><span class="df-lgd-k"><span class="sg-na">·</span></span><span><b>n/a</b> - does not apply to this leg</span></div>
+            <div class="df-lgd-row"><span class="df-lgd-k"><span class="sg-absent">∅</span></span><span><b>not measured</b> - nothing reports, so no claim of calm</span></div>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="sg-calm">○</span></span><span><b>calm</b> - the max is GREEN</span></div>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="sg-elev">◐</span></span><span><b>elevated</b> - the max is AMBER</span></div>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="sg-lit">●</span></span><span><b>lit</b> - the max is RED</span></div>
@@ -843,7 +890,7 @@ function pillarNum(v) {
     : { text: "-", band: "na" };
 }
 
-/** Ledger numeral value on the leg's own (share) scale: `danger` and the EW/SN `subDangers` shares as served. */
+/** Ledger numeral value: `danger` as `resolveField` scaled it, and the EW/SN `subDangers` shares as served. */
 export function onLegScale(l, key) {
   if (key === "danger") return l.danger;
   return pillarValue(l.subDangers ? l.subDangers[key] : null);
@@ -910,13 +957,13 @@ export function renderTrend(l) {
   return `<span class="lg-glyph"><span class="lg-dotv ${bandClass(v)}" title="${esc(TREND_NUM_TITLE.counting(n))}">${n}</span></span>`;
 }
 
-/** State-specific titles for the OWN-DANGER numeral (the sort key, served `danger`). */
+/** State-specific titles for the OWN-DANGER numeral (the sort key, `danger` × the leg's sensitivity). */
 const DANGER_DRIVERS = "the max of EARLY-WARN, STRESS-NOW, the gated trend term and the exogenous term";
 const DANGER_NUM_TITLE = {
   na: "OWN-DANGER - no live pillar covers this leg; the number is absent, not zero",
-  g: (n) => `OWN-DANGER ${n} (of 100 = every input lit) - calm: ${DANGER_DRIVERS} is low; it sorts to the bottom of the board`,
-  a: (n) => `OWN-DANGER ${n} (of 100 = every input lit) - amber: ${DANGER_DRIVERS} is elevated; it sorts up the board`,
-  r: (n) => `OWN-DANGER ${n} (of 100 = every input lit) - red: ${DANGER_DRIVERS} is firing; it sorts to the top of the board`,
+  g: (n) => `OWN-DANGER ${n} - calm: ${DANGER_DRIVERS}, times this leg's sensitivity, is low; it sorts to the bottom of the board`,
+  a: (n) => `OWN-DANGER ${n} - amber: ${DANGER_DRIVERS}, times this leg's sensitivity, is elevated; it sorts up the board`,
+  r: (n) => `OWN-DANGER ${n} - red: ${DANGER_DRIVERS}, times this leg's sensitivity, is firing; it sorts to the top of the board`,
 };
 
 /** The sort-key numeral (`danger` ×100, band-coloured), leading its column ahead of the
@@ -928,7 +975,11 @@ const DANGER_NUM_TITLE = {
  *  (`.df-grid .col-danger .lg-glyph` in lab.html) — this markup only changes which slot it rides. */
 export function renderDangerNum(l) {
   const n = pillarNum(onLegScale(l, "danger"));
-  const title = n.band === "na" ? DANGER_NUM_TITLE.na : DANGER_NUM_TITLE[n.band](n.text);
+  const sum =
+    typeof l.sensitivity === "number"
+      ? ` · ${Math.round(l.plainDanger * 100)} lit signals × ${l.sensitivity.toFixed(2)} sensitivity`
+      : "";
+  const title = (n.band === "na" ? DANGER_NUM_TITLE.na : DANGER_NUM_TITLE[n.band](n.text)) + sum;
   return (
     `<span class="lg-glyph"><span class="lg-dotv ${n.band}" title="${esc(title)}">${esc(n.text)}</span>` +
     `${pctBadge(l.ewPct)}</span>`
@@ -1180,6 +1231,16 @@ export function renderDangerField(field, d) {
   closeCellTip();
   cellTips.clear();
   const { legRows, band, held } = field;
+  // A column with no reading on ANY leg is left out: nine dashes or nine `∅` are not information. The
+  // hidden families are named once, under the table.
+  const anyLeg = (has) => legRows.some(has);
+  const showSn = anyLeg((l) => onLegScale(l, "stressNow") !== null);
+  const showTrend = anyLeg((l) => typeof l.trend?.value === "number");
+  const showMode = anyLeg((l) => typeof l.growth === "number");
+  const darkFamily = (key) => {
+    const cells = legRows.map((l) => l.cells.find((c) => c.family === key)).filter(Boolean);
+    return cells.some((c) => c.unmeasured) && cells.every((c) => c.unmeasured || c.cellState === "na");
+  };
   const dangerBySleeve = new Map(legRows.map((r) => [r.sleeve, r.danger]));
   // EXO weather glyph state — computed ONCE per render off G1's live confirmed state (same wire as
   // the signal grid) + the served `exogenous.floor`.
@@ -1214,29 +1275,32 @@ export function renderDangerField(field, d) {
   // a single visible "grouping unavailable" placeholder (keeps sleeve/danger/risk rendering). No-op
   // on the happy path (model present ⇒ the exact prior column set, byte-identical).
   const hasModel = !!(dangerModel && dangerModel.signalOf);
-  const sigCols = hasModel
+  const famCols = hasModel
     ? (d.globalFamilies || []).map((f) => ({
         key: dangerModel.signalOf[f.key] || f.key,
         def: f.desc || "",
+        label: f.label || f.key,
       }))
     : [{ key: "signals n/a", def: "signal grouping unavailable - /api/danger-model failed to load" }];
+  const sigCols = famCols.filter((c) => !darkFamily(c.key));
+  const darkLabels = famCols.filter((c) => darkFamily(c.key)).map((c) => c.label);
 
   const head =
     `<th class="col-sleeve">Sleeve</th>` +
     `<th class="col-rgn" title="Region (factual, off the buyable-UCITS catalog): US · exUS dev-ex-US · EM emerging · DM developed-world · AW all-world · EU europe">RGN</th>` +
     `<th class="col-sector" title="Exposure / sector - the leg's defining trait (short code, never colour)">Sector</th>` +
-    `<th class="col-danger" title="Own-danger = max(EARLY-WARN, STRESS-NOW, gated TREND, capped OIL share) on this leg's own scale (100 = every input lit) - the board's sort key (rows run danger desc) · paired anatomy bars: E = EARLY-WARN, S = STRESS-NOW (fill = level, ticks = amber/red cuts) - side by side so you can read whether the two pillars agree">Danger` +
+    `<th class="col-danger" title="Own-danger = max(EARLY-WARN, STRESS-NOW, gated TREND, capped OIL share) × this leg's sensitivity (how hard the leg takes the same signals: Semis 1.00, the defensive legs least) - the number the held pick reads and the board's sort key (rows run danger desc) · paired anatomy bars: E = EARLY-WARN, S = STRESS-NOW (fill = level, ticks = amber/red cuts) - side by side so you can read whether the two pillars agree">Danger` +
     // The bar axis stated ONCE, DERIVED from `BAR_FULL_SCALE` — never a second literal.
     `<span class="col-axis">bars: full = ${Math.round(BAR_FULL_SCALE * 100)} (×100, absolute), numerals = leg's own scale</span></th>` +
     `<th class="col-ew" title="EARLY-WARN pillar on this leg's own scale (100 = every input lit) + its 20-close speed arrow - forward-looking gauges (monthly/quarterly members), stress building before prices confirm">EW</th>` +
-    `<th class="col-sn" title="STRESS-NOW pillar on this leg's own scale (100 = every input lit) + its 5-close speed arrow - live market stress hitting this leg right now">SN</th>` +
-    `<th class="col-trend" title="CONFIRMING trend (uT) on this leg's own scale (100 = every input lit; a leg with little trend exposure tops out lower) - the 3rd term in max(EW, SN, gatedTrend, capped oil share). Bright = counting (EW or SN lit, so it counts toward danger; full weight once either reaches the floor); dimmed (n) = present but gated off; - = no live trend cell">Trend</th>` +
+    (showSn ? `<th class="col-sn" title="STRESS-NOW pillar on this leg's own scale (100 = every input lit) + its 5-close speed arrow - live market stress hitting this leg right now">SN</th>` : "") +
+    (showTrend ? `<th class="col-trend" title="CONFIRMING trend (uT) on this leg's own scale (100 = every input lit; a leg with little trend exposure tops out lower) - the 3rd term in max(EW, SN, gatedTrend, capped oil share). Bright = counting (EW or SN lit, so it counts toward danger; full weight once either reaches the floor); dimmed (n) = present but gated off; - = no live trend cell">Trend</th>` : "") +
     // The cell is an ARROW, not the label text. The glyph set is
     // NOT restated here: it is `MARKET_MODE_GLYPHS` (market-mode.js), rendered into the tooltip via
     // `MODE_ARROW_LEGEND` so a retune has one touch point. The arrows deliberately do NOT separate
     // accumulation from markup on their own; the footnote under the grid carries each mode's name,
     // meaning AND implication, which is what does.
-    `<th class="col-mode" title="Market mode - the leg's danger×growth quadrant as a Wyckoff cycle phase, painted as an arrow (${MODE_ARROW_LEGEND} · ${MODE_NA_GLYPH} growth not live). DISPLAY-ONLY: a read-off of the served danger + growth, feeds nothing (never touches selection or danger). The footnote under the grid says what each arrow means and implies.">Mode</th>` +
+    (showMode ? `<th class="col-mode" title="Market mode - the leg's danger×growth quadrant as a Wyckoff cycle phase, painted as an arrow (${MODE_ARROW_LEGEND} · ${MODE_NA_GLYPH} growth not live). DISPLAY-ONLY: a read-off of the served danger + growth, feeds nothing (never touches selection or danger). The footnote under the grid says what each arrow means and implies.">Mode</th>` : "") +
     `<th class="col-exo" title="X = EXOGENOUS oil weather (▶ calm / ▲ elevated / ▲▲ red) - the G1 read. Oil danger can differ per row: each leg carries its own oil share (capped just below amber) inside the Danger column, so oil alone never sets a band">Exo</th>` +
     sigCols.map((s) => `<th class="sig-h" title="${esc(s.def)}">${esc(s.key)}</th>`).join("") +
     `<th class="col-risk" title="Risk rung - the leg's fixed seat on the 1-9 ladder (r1 most aggressive, r9 cash). A standing property of the sleeve: never a score, never a read of today. The dial's band is the WINDOW of rungs today's signal allows; the held leg is chosen by danger from inside that window, so it need not match the dial's ● target rung - open the held row for the pick trace.">risk</th>` +
@@ -1250,7 +1314,8 @@ export function renderDangerField(field, d) {
   // sleeve+rgn+sector+danger+ew+sn+trend+mode+exo + N signals + risk + lag. The `+ 2` tail is
   // the `Lag` column — header, row cell and this constant are one change (a half-move
   // misaligns every `df-attrib` colspan silently).
-  const NCOLS = 9 + sigCols.length + 2;
+  const hiddenCols = [showSn, showTrend, showMode].filter((shown) => !shown).length;
+  const NCOLS = 9 - hiddenCols + sigCols.length + 2;
   const attribHtml = buildAttribHtml(d, d.t1dial, [...d.ladder, "Cash"], held, legRows);
   // Mode danger split = the SERVED leg green→amber cut (agrees with every other danger colouring
   // on /lab); a missing danger-model payload keeps sub-dangers.js's matching BAND_CUTS default.
@@ -1286,9 +1351,9 @@ export function renderDangerField(field, d) {
         `<td class="col-sector" title="${esc(l.sector)}">${esc(l.sec)}</td>` +
         `<td class="col-danger">${renderDangerNum(l)}${renderPillarBars(l)}</td>` +
         `<td class="col-ew">${renderEwSpeed(l)}${renderFamiliesLit(l, "earlyWarn")}</td>` +
-        `<td class="col-sn">${renderSnSpeed(l)}${renderFamiliesLit(l, "stressNow")}</td>` +
-        `<td class="col-trend">${renderTrend(l)}</td>` +
-        `<td class="col-mode">${marketModeCellHtml(marketMode(l.danger, l.growth, modeAmber))}</td>` +
+        (showSn ? `<td class="col-sn">${renderSnSpeed(l)}${renderFamiliesLit(l, "stressNow")}</td>` : "") +
+        (showTrend ? `<td class="col-trend">${renderTrend(l)}</td>` : "") +
+        (showMode ? `<td class="col-mode">${marketModeCellHtml(marketMode(l.danger, l.growth, modeAmber))}</td>` : "") +
         `<td class="col-exo">${renderExoGlyph(exo)}</td>` +
         sigCells +
         `<td class="col-risk">r${l.risk}${isHeld ? ' <span class="held-tag">◄ held</span>' : ""}</td>` +
@@ -1306,7 +1371,8 @@ export function renderDangerField(field, d) {
     })
     .join("");
 
-  setHTML(wrap, `<table class="df-grid" id="dfGrid"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`);
+  const dark = darkLabels.length ? `<p class="df-unmeasured">Not measured here: ${esc(darkLabels.join(", "))}.</p>` : "";
+  setHTML(wrap, `<table class="df-grid" id="dfGrid"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${dark}`);
   // Measure AFTER the write (the wrapper's clientWidth is stable, but the var must exist before the
   // reveal is first shown) and keep it true across orientation changes / window resizes.
   fitAttribWidth();
@@ -1560,7 +1626,7 @@ export function renderQuadrant(field, d) {
   // Mode legend: a swatch per danger×growth mode + the honesty line. The mode's danger split is the
   // SERVED amber cut, NOT the chart's centre vrule (drawn at danger 0.5), so a "high-danger" mode can sit
   // left of the centre line. State it so the stripe colour is not misread as flipping at the vrule.
-  const modeLegend =
+  const modeLegend = !pts.some(({ l }) => typeof l.growth === "number") ? "" :
     `<p class="rrg-modes">mode (danger×growth): ` +
     Object.values(MARKET_MODES)
       .map((m) => `<span class="rrg-mode-key"><i class="rrg-swatch ${marketModeClass(m)}"></i>${m}</span>`)

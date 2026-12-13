@@ -247,7 +247,7 @@ describe("the danger ledger's Lag column (lab-board.js source)", () => {
   const headBefore = head.slice(0, split);
   const headAfter = head.slice(head.indexOf(".join(", split));
   const row = codeOnly(src.slice(src.indexOf("const row ="), src.indexOf("const attribRow")));
-  const m = src.match(/const NCOLS = (\d+) \+ sigCols\.length \+ (\d+);/);
+  const m = src.match(/const NCOLS = (\d+) - hiddenCols \+ sigCols\.length \+ (\d+);/);
   const count = (s, tag) => (s.match(new RegExp(`<${tag}[\\s>]`, "g")) || []).length;
 
   it("NCOLS agrees with the fixed HEADER cells actually emitted around the signal columns", () => {

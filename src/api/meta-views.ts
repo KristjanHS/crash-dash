@@ -17,6 +17,7 @@ import {
   SUPER_GROUPS,
   SUPER_GROUP_OF,
   MEMBER_RELEVANCE,
+  LEG_SENSITIVITY,
   MEMBER_WEIGHT,
   MEMBER_LABEL,
   CLUSTERS,
@@ -199,6 +200,7 @@ export async function dangerModelView(): Promise<Response> {
     reriskConfirm: RERISK_CONFIRM,
     reriskDwellDays: RERISK_DWELL_DAYS,
     legRagCuts: { amber: DANGER_CUTS.amber, red: DANGER_CUTS.red },
+    legSensitivity: { ...LEG_SENSITIVITY },
     pillarIds: [...PILLAR_MEMBER_IDS],
   };
   return Response.json(body, { headers: VINTAGE_HEADERS });

@@ -1594,7 +1594,7 @@ components:
       required:
         [signalOf, familyOfSignal, superGroups, superGroupOf, memberRelevance,
          memberWeight, memberLabel, clusters, concThreshold, concWeight, deriskDeadband,
-         reriskDeadband, reriskConfirm, reriskDwellDays, legRagCuts, pillarIds]
+         reriskDeadband, reriskConfirm, reriskDwellDays, legRagCuts, legSensitivity, pillarIds]
       properties:
         signalOf:
           type: object
@@ -1649,6 +1649,10 @@ components:
           properties:
             amber: { type: number }
             red: { type: number }
+        legSensitivity:
+          type: object
+          description: per-leg danger sensitivity (LEG_SENSITIVITY); the ledger shows danger × this
+          additionalProperties: { type: number }
         pillarIds:
           type: array
           description: >-

@@ -15,7 +15,7 @@
 // this file is never deployed, and vite/vitest — which loads it via mock-gates-parity.test.js —
 // won't do the `.js`→`.ts` fallback for a `.mjs` importer. Same form as that test's `gates.ts` import.
 import { ALL_INDICATORS } from "../../src/registry.ts";
-import { MEMBER_LABEL, CLUSTERS, RERISK_CONFIRM, RERISK_DWELL_DAYS } from "../../src/danger-ladder.ts";
+import { LEG_SENSITIVITY, MEMBER_LABEL, CLUSTERS, RERISK_CONFIRM, RERISK_DWELL_DAYS } from "../../src/danger-ladder.ts";
 // The danger-model KNOBS are IMPORTED, never hand-mirrored (2026-08-07 review finding 5): the
 // hand-typed copies had drifted (concThreshold 0.3 vs 0.2412, legRagCuts.amber 0.129 vs 0.2412) and
 // `reriskConfirm: 2` actively drove the preview down `public/lab.js`'s RETIRED-gate branch, so
@@ -517,6 +517,7 @@ export const DANGER_MODEL = {
   // below (mock-danger-model-parity.test.js) now reds on any required key this block omits.
   reriskDwellDays: RERISK_DWELL_DAYS,
   legRagCuts: { amber: DANGER_CUTS.amber, red: DANGER_CUTS.red },
+  legSensitivity: { ...LEG_SENSITIVITY },
   pillarIds: [...PILLAR_MEMBER_IDS],
 };
 

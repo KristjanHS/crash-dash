@@ -27,11 +27,13 @@ describe("ledger numerals: the served share value, no % sub-numeral", () => {
     expect(html).not.toMatch(/\d%/);
   });
 
-  it("Own-Danger numeral === served `danger` on a row with no `reach`, title still 'of 100 = every input lit'", () => {
+  it("Own-Danger numeral === served `danger` on a row with no `reach`, the EW/SN titles still say 'of 100 = every input lit'", () => {
     const html = renderDangerNum({ ...LEG, danger: 0.61, reach: undefined });
     expect(num(html)).toBe("61");
     expect(band(html)).toBe("r");
-    expect(title(html)).toContain("OWN-DANGER 61 (of 100 = every input lit)");
+    expect(title(html)).toContain("OWN-DANGER 61 - red");
+    expect(title(html)).not.toContain("lit signals ×");
+    expect(title(renderDangerNum({ ...LEG, danger: 0.13, plainDanger: 0.41, sensitivity: 0.32 }))).toContain("41 lit signals × 0.32 sensitivity");
     expect(title(renderEwSpeed(LEG))).toContain("EARLY-WARN 40 (of 100 = every input lit)");
     expect(title(renderSnSpeed(LEG))).toContain("STRESS-NOW 10 (of 100 = every input lit)");
   });

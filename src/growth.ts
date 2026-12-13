@@ -21,7 +21,7 @@
  *
  * Expected: zero hits.
  */
-import { isLiveCell, type SignalCell } from "./danger-cell.js";
+import { type SignalCell } from "./danger-cell.js";
 import { familyLegWeight, type LegField, type SignalKey } from "./danger-ladder.js";
 import { LADDER } from "./families.js";
 import { LEG_SLUG, navReadingRow } from "./scoreboard.js";
@@ -123,10 +123,9 @@ function winsorZ(z: number): number {
 /**
  * One leg's growth pillar: a WEIGHTED MEAN over up to three live terms —
  *   1. Trend — per `GROWTH_SIGNALS` (=`["uT"]`) cell: `1 − wsev`, weight `familyLegWeight(family, sleeve)`.
- *      A `!isLiveCell(c)` cell (`na`/`insensitive`) is EXCLUDED from BOTH the numerator and the weight
- *      sum (never imputed). ⚠ `wsev === null` is NOT the test: since OQ-5 Stage 5.3
- *      a FULLY-UNOBSERVED measured cell is also `wsev: null`, and that one stays INCLUDED, folded at
- *      its pre-5.3 `1 − 0` (the A2 seam — see `isLiveCell` in `danger-cell.ts`).
+ *      A cell carrying no severity (`wsev === null`: `na`, `insensitive`, or a sensitive cell whose
+ *      members all went dark) is EXCLUDED from BOTH the numerator and the weight sum, never imputed:
+ *      an unmeasured trend is not a healthy one.
  *   2. RS — `winsorZ(rs)`, weight `GROWTH_RS_WEIGHT`. A `null` `rs` is EXCLUDED from both sums (never
  *      read as 0 or 0.5) — `LegRsResult.rs` documents `null` as "no defensible RS".
  *   3. Vol-adj momentum — `winsorZ(mom)`, weight `GROWTH_MOM_WEIGHT`. A `null` `mom` is EXCLUDED the
@@ -154,19 +153,12 @@ export function computeLegGrowth(
   let num = 0;
   let den = 0;
 
-  // Trend term(s) — one per GROWTH_SIGNALS cell; a cell carrying no severity (`!isLiveCell`) is
-  // excluded from both sums.
+  // Trend term(s) — one per GROWTH_SIGNALS cell; a cell carrying no severity is excluded from both sums.
   for (const c of cells) {
     if (!GROWTH_SIGNALS.includes(c.family)) continue;
-    // OQ-5 Stage 5.3 (Option A2): `isLiveCell`, not a bare
-    // `wsev === null`. Since 5.3 a FULLY-UNOBSERVED measured cell also carries `wsev: null`, and
-    // dropping it here would be wire-visible — the served growth on a leg whose `uT` cell reported
-    // nothing would change (`api/lab.test.ts` G1 "the trend term is live on every leg" is the pin).
-    // A2 stops the null at the aggregator: `na`/`insensitive` stay EXCLUDED, the
-    // fully-unobserved cell keeps its pre-5.3 fold at 0.
-    if (!isLiveCell(c)) continue; // no severity carried (na/insensitive) — never imputed
+    if (c.wsev === null) continue; // nothing measured (na / insensitive / every member dark)
     const w = familyLegWeight(c.family, leg.sleeve);
-    num += w * (1 - (c.wsev ?? 0));
+    num += w * (1 - c.wsev);
     den += w;
   }
 

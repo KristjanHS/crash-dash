@@ -54,7 +54,7 @@ export function isSensitiveState(s: CellState): boolean {
 }
 
 /** A cell counts as LIVE iff it carries a severity (`wsev !== null`) OR is a measured sensitive cell whose
- *  members all went dark (read as 0 by `computeLegGrowth` and the leg-percentile reach probe). */
+ *  members all went dark (read as 0 by the leg-percentile reach probe; `computeLegGrowth` skips it). */
 export function isLiveCell(c: SignalCell): boolean {
   return c.wsev !== null || isSensitiveState(c.cellState);
 }

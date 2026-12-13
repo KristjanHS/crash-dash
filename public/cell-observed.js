@@ -44,6 +44,24 @@ export function censusOf(cell) {
   return { fresh: n(o.fresh), lag: n(o.lag), absent: n(o.absent), deepLag: n(o.deepLag), absentIds };
 }
 
+/** `true` iff a cell that applies to this leg has NO member with data behind it, so its state is a
+ *  default, not a reading. A payload with no census (older cache) is never called unmeasured. */
+export function isUnmeasured(cell) {
+  const c = censusOf(cell);
+  return !!cell && cell.N > 0 && c.fresh + c.lag === 0 && c.absent > 0;
+}
+
+/** Scenario payloads fill a member that has no data as `calm` with `lag: "NO-DATA"`, which counts as
+ *  lagging in the census. When that is ALL a cell rests on, rewrite it to the live path's shape (every
+ *  member absent, no severity) so one predicate and one glyph serve both. A member the scenario sets is
+ *  not such a fill, so its cell comes back unchanged. `served` is `field.memberState`. */
+export function withoutFilledCalm(cell, memberIds, served) {
+  if (!cell || !(cell.N > 0) || censusOf(cell).fresh > 0) return cell;
+  const ids = memberIds.filter((id) => served && served[id]);
+  if (!ids.length || !ids.every((id) => served[id].sev === "calm" && served[id].lag === "NO-DATA")) return cell;
+  return { ...cell, wsev: null, held: null, observed: { fresh: 0, lag: 0, absent: cell.N, deepLag: 0, absentIds: ids } };
+}
+
 /** The tooltip clause naming the census, e.g. `obs 2 fresh · 1 lag · 1 absent`.
  *  Empty string when the cell quantifies over no members at all (`na` / structural cells) — an
  *  all-zero census is not a measurement and must not print as one.
@@ -131,17 +149,17 @@ export function heldAgeNote(h) {
 }
 
 /** The VISIBLE mark for a cell whose severity ARGMAX MEMBER was raised by the hold window: the
- *  `sig-held` class on the cell (styled in lab.html). `null` when the server named no held argmax.
+ *  `sig-held` class on the cell plus a small `h` (both styled in lab.css). `null` when the server named
+ *  no held argmax.
  *
- *  ⚠ NO GLYPH AND NO SUPERSCRIPT, deliberately. The number the cell shows is the severity; the hold
- *  changes WHERE it came from, not HOW MANY members reported (`absentMark`'s `<sup>` owns the count and
- *  must keep meaning exactly one thing). The member, age and window are in the drill-down panel's
+ *  ⚠ The `h` is a LETTER, never a number: the hold changes WHERE the severity came from, not HOW MANY
+ *  members reported (`absentMark`'s `<sup>` owns the count and must keep meaning exactly one thing). The member, age and window are in the drill-down panel's
  *  `ct-held` row (`cellTipHtml`, `cell-tip.js`), which states COUNTS AND FACTS ONLY — the served
  *  `member`/`closes`, no claim about WHY the member is held. */
 export function heldMark(cell) {
   const h = heldOf(cell);
   if (!h) return null;
-  return { cls: "sig-held", member: h.member, closes: h.closes };
+  return { cls: "sig-held", html: `<sup class="sig-held-h">h</sup>`, member: h.member, closes: h.closes };
 }
 
 /** The VISIBLE mark for a cell with ≥1 absent relevant member: a superscript count beside the

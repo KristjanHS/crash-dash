@@ -6,7 +6,7 @@
  */
 import { describe, expect, test } from "vitest";
 
-import { MEMBER_WEIGHT, RERISK_CONFIRM, RERISK_DWELL_DAYS } from "../src/danger-ladder.js";
+import { LEG_SENSITIVITY, MEMBER_WEIGHT, RERISK_CONFIRM, RERISK_DWELL_DAYS } from "../src/danger-ladder.js";
 import { CONC_THRESHOLD, CONC_WEIGHT, DANGER_CUTS, DERISK_DEADBAND, RERISK_DEADBAND } from "../src/danger-engine.js";
 import { VINTAGE_HEADERS } from "../src/api/http.js";
 import type { DangerModel } from "../src/api/types.js";
@@ -37,6 +37,7 @@ describe("GET /api/danger-model", () => {
   test("the renamed knobs and legRagCuts map to their source constants", () => {
     expect({
       legRagCuts: body.legRagCuts,
+      legSensitivity: body.legSensitivity,
       concThreshold: body.concThreshold,
       concWeight: body.concWeight,
       deriskDeadband: body.deriskDeadband,
@@ -45,6 +46,7 @@ describe("GET /api/danger-model", () => {
       reriskDwellDays: body.reriskDwellDays,
     }).toEqual({
       legRagCuts: { amber: DANGER_CUTS.amber, red: DANGER_CUTS.red },
+      legSensitivity: LEG_SENSITIVITY,
       concThreshold: CONC_THRESHOLD,
       concWeight: CONC_WEIGHT,
       deriskDeadband: DERISK_DEADBAND,

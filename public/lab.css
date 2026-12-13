@@ -2259,6 +2259,21 @@
         color: var(--elev);
         opacity: 0.75;
       }
+      .df-unmeasured {
+        position: sticky;
+        left: 0;
+        max-width: var(--attrib-w, 100%);
+        margin: 6px 8px 0;
+        font-size: var(--fs-0-7rem, 0.7rem);
+        color: var(--muted);
+      }
+      .df-grid .sig-held-h {
+        font-size: var(--fs-0-5rem);
+        font-family: var(--mono);
+        color: var(--elev);
+        vertical-align: super;
+        line-height: 1;
+      }
       .df-grid .sig-abs-n {
         font-size: var(--fs-0-5rem);
         font-family: var(--mono);

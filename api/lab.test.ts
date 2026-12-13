@@ -266,9 +266,8 @@ describe("GET /api/lab", () => {
 
     // G1 Stage 1.3b: every served leg row carries the FLATTENED growth pillar (number|null, not the
     // {value,live} object) + the raw volAdjMom. On a store with a run but NO LEGP_* series, rs/mom are
-    // null everywhere, so the served growth is the `uT` TREND TERM ALONE — which is what makes this a
-    // real check rather than a shape assertion.
-    test("G1: /lab leg rows carry a flattened growth (number|null) + volAdjMom; the trend term is live on every leg", async () => {
+    // null everywhere and no `uT` member reports, so growth has no real input at all.
+    test("G1: /lab leg rows carry a flattened growth (number|null) + volAdjMom; no measured input reads null", async () => {
       const rows = body.field.legRows as unknown as { sleeve: string; growth: number | null; volAdjMom: number | null }[];
       expect(rows.length).toBeGreaterThan(0);
       for (const l of rows) {
@@ -277,9 +276,9 @@ describe("GET /api/lab", () => {
         // Flattened at the boundary: a number or null, never the engine's {value,live} object.
         expect(l.growth === null || typeof l.growth === "number").toBe(true);
       }
-      // Still discriminating: with rs/mom null everywhere, growth is the trend term ALONE, so any
-      // regression that stops the `uT` cell resolving on a leg reds this.
-      expect(rows.every((l) => typeof l.growth === "number")).toBe(true);
+      // This fixture reports no trend member and no leg series, so nothing measured growth on any leg:
+      // null, never a fabricated 1.
+      expect(rows.every((l) => l.growth === null)).toBe(true);
     });
 
     test("every served leg row carries the display-only `familiesLit` counts", async () => {
