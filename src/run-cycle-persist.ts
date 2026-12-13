@@ -39,8 +39,8 @@ export interface StoredRows {
   sbStoredReadings: StoredReading[];
 }
 
-/** Mail the band only after a DELIVERED push (a suppressed or failed one cleared `pushedAt`); `force` bypasses that gate. @internal */
-export const bandMailDue = (push: boolean, pushedAt: string | null, force: boolean | undefined): boolean =>
+/** Mail the band only after a DELIVERED push (a suppressed or failed one cleared `pushedAt`); `force` bypasses that gate. */
+const bandMailDue = (push: boolean, pushedAt: string | null, force: boolean | undefined): boolean =>
   (push && pushedAt !== null) || force === true;
 
 export async function buildStoredRows(

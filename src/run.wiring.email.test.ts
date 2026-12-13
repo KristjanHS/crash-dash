@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import type { InMemoryStore } from "./store-memory.js";
 import { REASSERT_AFTER_DAYS } from "./ladder.js";
-import { bandMailDue } from "./run-cycle-persist.js";
+import { SEED_TAIL_SCOPE } from "./run-seeds.js";
 import { f1RedBothLegs, fakeFeeds, fakeNotify, fredMock, installRunTestHooks, runCycleWith } from "./run.test-helpers.js";
 import { makeAlert } from "./test-helpers.js";
 
@@ -72,8 +72,14 @@ describe("email fan-out", () => {
     expect(notify.sendBandEmail).not.toHaveBeenCalled();
   });
 
-  test("bandMailDue: a delivered push mails, a cleared pushed_at mails nobody, force bypasses the gate", () => {
-    const AT = "2026-06-24T22:00:00.000Z";
-    expect([bandMailDue(true, AT, false), bandMailDue(true, null, false), bandMailDue(false, null, true), bandMailDue(false, AT, false)]).toEqual([true, false, true, false]);
+  test("a push that only quotes last night's run log mails nobody", async () => {
+    store.subscribers.push("a@x.test");
+    await runCycleWith(fakeFeeds(), store);
+    store.alerts.at(-1)!.degraded = [{ scope: SEED_TAIL_SCOPE, reason: "NTFS aborted", effect: "trace", late: "notify" }];
+    const notify = fakeNotify();
+    const alert = await runCycleWith(fakeFeeds(), store, undefined, { notify });
+    expect(notify.pushNtfy.mock.calls.map(([m]) => m.body.includes("last run's seed tail"))).toEqual([true]);
+    expect(alert.pushedAt).toBe(alert.firedAt);
+    expect(notify.sendBandEmail).not.toHaveBeenCalled();
   });
 });
