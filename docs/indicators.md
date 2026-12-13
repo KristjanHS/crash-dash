@@ -82,7 +82,7 @@ Context: F5 feeds the trend family of the danger dial. It is amber-only and neve
 The rate indicators (R1–R4) come free from the US Federal Reserve (FRED). F1 and F2 (ICE credit
 spreads) and R5 (VIX) are FRED ids whose owners bar redistribution, so `REFUSED_SERIES` refuses them
 before any request and they degrade. The price ones (F4, F5) and R6 (MOVE, bond-market volatility;
-registry + fast confirmer) read daily closes, which have no free source here, so they degrade too.
+registry + fast confirmer) read daily closes, which the code has no source for, so they degrade too.
 The GEO channel is live as a hybrid of the auto G1 oil shock and manual flags (`geoBase` in
 `src/alert-band.ts`). Only F7 (CAPE valuation) is still a reserved seam. Term definitions live in the
 [glossary](glossary.md); the full rationale is in the [design doc](bigtech-crash-dashboard-design-v4.md) §4.

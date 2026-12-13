@@ -54,7 +54,8 @@ More detail: [running it](docs/running.md), [decoding a notification](docs/notif
 
 The live deployment is at [crash-dash-pearl.vercel.app](https://crash-dash-pearl.vercel.app).
 
-A value whose source bars republishing is left out of the public API: `value` and `delta20` are null and the row carries `redacted: true`, while its state is still served.
+In its public API some rows carry `redacted: true`: `value` and `delta20` are null, and the row's
+GREEN/AMBER/RED state is still served. A CRITICAL band can therefore sit beside null values.
 
 The screenshot is the live `/overview` at a 1280×800 viewport, captured by `npm run shot:readme`.
 
@@ -119,7 +120,7 @@ CI gates: workflows triggered on push / pull_request / merge_group; schedule- or
   check on that channel is automatic.
 - The database-backed integration suite is not a CI gate: `integration.yml` runs on manual dispatch
   only, so a push to main is checked by the unit suite and the notify-band oracle alone.
-- There is no credit-spread, volatility-index or daily ETF/index-close source, so every indicator
+- The code has no credit-spread, volatility-index or daily ETF/index-close source, so every indicator
   built on those (`REFUSED_SERIES`, `NoFreeSourceError`) degrades.
 - One run per weekday at 22:00 UTC plus Saturday 05:00 UTC (`vercel.json`), so the band trails an
   intraday move by up to a trading day.

@@ -6,7 +6,7 @@ Supabase, sends alerts, and serves the reading on a public page (`/overview`) an
 
 ## Supported version
 
-Only the latest `main` and the live deployment built from it
+Only the latest `main` and the live deployment
 ([crash-dash-pearl.vercel.app](https://crash-dash-pearl.vercel.app)) are supported. There are no
 maintained release branches, so a fix lands on `main` and ships from there.
 
@@ -34,8 +34,8 @@ once a fix is live.
   themselves (Vercel, Supabase, ntfy). Report those to their owners.
 - The Supabase publishable (anon) key that the browser receives. It is public by design; row-level
   security is what guards the data.
-- Rows marked `redacted: true` in the public API. Leaving out those values is intended: their sources do not
-  allow republishing them.
+- Rows marked `redacted: true` in the public API. Leaving out those values is intended
+  (see "Live deployment" in `README.md`).
 - The quality of the market signal. A wrong band or rung is a bug, not a vulnerability; open a normal
   issue.
 - Load, flood or denial-of-service testing against the live deployment, and automated scanner output

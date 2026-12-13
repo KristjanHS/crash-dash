@@ -1,9 +1,8 @@
 # Data licensing
 
 Where the data this repository's code reads comes from, what it fetches, what it stores, and how to
-credit each provider. Scope: **the code in this repository** (`src/`, `api/`). It describes
-what that code does, not any particular deployment of it; anyone running it is responsible for checking
-each provider's terms for their own use. Nothing here restates or interprets a licence: follow the
+credit each provider. Scope: **the code in this repository** (`src/`, `api/`).
+Anyone running it is responsible for checking each provider's terms for their own use. Nothing here restates or interprets a licence: follow the
 link and read the provider's terms.
 
 ## Sources the run cycle fetches
