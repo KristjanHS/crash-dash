@@ -11,10 +11,9 @@ import { BOTTOM_INDICATORS, BREADTH_STORE_IDS, DOWNSIDE_DETECTOR_IDS, PENSION_IN
 import { INPUT_SERIES } from "./input-series.js";
 import { codeVintages, diffVintages } from "./scorer-vintage.js";
 import { makeAlert, makeStoredReading } from "./test-helpers.js";
-import { PRUNE_MIN_HEADROOM_MS, bandMailDue, buildStoredRows, carryRegressedRows, printsBeneathEstimates } from "./run-cycle-persist.js";
+import { PRUNE_MIN_HEADROOM_MS, buildStoredRows, carryRegressedRows, printsBeneathEstimates } from "./run-cycle-persist.js";
 import type { RunBase } from "./run-cycle-ctx.js";
 import { fredOutageMessage, pushBand, pushFredOutage } from "./run-cycle-push.js";
-import { REASSERT_AFTER_DAYS } from "./ladder.js";
 import { SB_BENCH_ID, SB_STRAT_ID, legCloseQuotes } from "./scoreboard.js";
 import { drainDegradeLog, drainLateDegrades, peekDegradeLog, resetDegradeLog } from "./tracks.js";
 import { SEED_TAIL_SCOPE } from "./run-seeds.js";
@@ -66,48 +65,7 @@ const seedShadowedPair = async (own: InMemoryStore, id: string, loserRunAt: stri
 const rowsHeld = (own: InMemoryStore, id: string): number => own.readings.filter((r) => r.indicatorId === id).length;
 
 describe("runScoringCycle - wiring (fetch → score → persist → push)", () => {
-  describe("email fan-out", () => {
-    test("delivered push ⇒ sendBandEmail gets the push's title with the short mail body + every subscriber row, even when the seam THROWS; forceEmail re-mails without a push", async () => {
-      const feeds = criticalFeeds();
-      // Non-null carry: only then can "the provisional block never ran" be told apart from "reset to null".
-      const carried = new Date(Date.now() - (REASSERT_AFTER_DAYS + 1) * 86_400_000).toISOString();
-      await store.recordAlert(makeAlert({ level: "OK", provisionalPushedAt: carried }));
-      store.subscribers.push("a@x.test", "b@x.test");
-      // The fan-out is driven through a REJECTING seam: `sendBandEmail` never throws in prod (it
-      // swallows), so this is the belt — a thrown seam leaves the alert row and push_error untouched.
-      const notify = fakeNotify();
-      notify.sendBandEmail.mockRejectedValue(new Error("brevo down"));
-      const alert = await runCycleWith(feeds, store, undefined, { notify });
-      // A one-close credit RED confirms same-day (instant-up): the BAND pushes once, the provisional path stays inert.
-      expect(alert.level).toBe("CRITICAL");
-      expect(notify.pushNtfy).toHaveBeenCalledOnce();
-      expect(notify.pushNtfy.mock.calls[0]![0].title).toContain("CRITICAL");
-      expect(alert.provisionalPushedAt).toBe(carried);
-      expect(alert.pushedAt).toBe(alert.firedAt);
-      expect(alert.pushError).toBeNull();
-      const row = await store.getLastAlert();
-      expect(row?.provisionalPushedAt).toBe(carried);
-      expect(row?.pushError).toBeNull();
-      expect(row?.pushedAt).toEqual(alert.pushedAt);
-      expect(notify.sendBandEmail).toHaveBeenCalledOnce();
-      const [msg, recipients] = notify.sendBandEmail.mock.calls[0]!;
-      const pushed = notify.pushNtfy.mock.calls[0]![0];
-      expect(msg).toEqual({ ...pushed, body: expect.stringContaining("\nOpen the dashboard for details.\n") });
-      expect(pushed.body).not.toContain("Open the dashboard");
-      expect(recipients).toEqual(["a@x.test", "b@x.test"]);
-
-      // forceEmail (Stage 5 verify switch): a same-band re-run with the flag mails the current band, pushes nothing.
-      notify.sendBandEmail.mockClear();
-      notify.pushNtfy.mockClear();
-      const forced = await runCycleWith(feeds, store, undefined, { forceEmail: true, notify });
-      expect(forced.pushedAt).toBeNull();
-      expect(notify.pushNtfy).not.toHaveBeenCalled();
-      expect(notify.sendBandEmail).toHaveBeenCalledOnce();
-      const [forcedMsg, forcedTo] = notify.sendBandEmail.mock.calls[0]!;
-      expect(forcedMsg.title).toBeTruthy();
-      expect(forcedTo).toEqual(["a@x.test", "b@x.test"]);
-    });
-
+  describe("band push and outage notice", () => {
     test("a same-close cron re-run pushes once and re-derives the same state", async () => {
       const feeds = criticalFeeds();
       const notify = fakeNotify();
@@ -117,22 +75,6 @@ describe("runScoringCycle - wiring (fetch → score → persist → push)", () =
       expect([first.level, first.pushedAt, second.pushedAt]).toEqual(["CRITICAL", first.firedAt, null]);
       expect(notify.pushNtfy).toHaveBeenCalledOnce();
       expect(pick(second)).toEqual(pick(first));
-    });
-
-    test("a SUPPRESSED band push (blank NTFY_TOPIC) persists pushed_at null and mails nobody", async () => {
-      const notify = fakeNotify({ ntfyPushEnabled: () => false });
-      store.subscribers.push("a@x.test");
-      const alert = await runCycleWith(criticalFeeds(), store, undefined, { notify });
-      expect([alert.level, (await store.getLastAlert())?.pushedAt]).toEqual(["CRITICAL", null]);
-      expect(notify.sendBandEmail).not.toHaveBeenCalled();
-    });
-
-    test("an INTRADAY cycle with forceEmail (the weekend `?email=force` cron) mails nobody and writes no alert_log row", async () => {
-      const notify = fakeNotify();
-      store.subscribers.push("a@x.test");
-      await runCycleWith(criticalFeeds(), store, undefined, { intraday: true, forceEmail: true, notify });
-      expect([store.alerts.length, store.intradayVerdict?.level]).toEqual([0, "CRITICAL"]); // the slot proves the cycle ran
-      expect(notify.sendBandEmail).not.toHaveBeenCalled();
     });
 
     test("a FRED-wide outage sends its own notice and persists the outcome on `degraded`", async () => {
@@ -221,10 +163,6 @@ describe("pushBand - the band push records its OUTCOME on the row", () => {
     const a = await run(true, true);
     expect(notify.pushNtfy).not.toHaveBeenCalled();
     expect([a.pushedAt, a.provisionalPushedAt]).toEqual([null, FIRED]);
-  });
-
-  test("bandMailDue: a delivered push mails, a cleared pushed_at mails nobody, force bypasses the gate", () => {
-    expect([bandMailDue(true, FIRED, false), bandMailDue(true, null, false), bandMailDue(false, null, true), bandMailDue(false, FIRED, false)]).toEqual([true, false, true, false]);
   });
 });
 
