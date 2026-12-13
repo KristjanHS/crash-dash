@@ -597,9 +597,9 @@ export type LabResponse = FamilyPanelResult & {
   asOf?: string;
   /** the run id (AlertRecord.firedAt) whose readings this panel reduced. Live only. */
   firedAt?: string;
-  /** the LATEST EOD run's failed cron prune (`PRUNE_DEGRADE_SCOPE` on its `degraded`): that run's `firedAt` + the error.
-   *  LIVE ONLY; ABSENT on a clean prune. DISPLAY ONLY — never reaches band, pick or notify. */
-  pruneFailed?: { firedAt: string; reason: string };
+  /** the LATEST EOD run's failed cron prune (`PRUNE_DEGRADE_SCOPE` on its `degraded`): that run's `firedAt` + the error
+   *  (`reason` null on the served body). LIVE ONLY; ABSENT on a clean prune. DISPLAY ONLY — never reaches band, pick or notify. */
+  pruneFailed?: { firedAt: string; reason: string | null };
   /** the persisted band-reason (`alert-band.ts` BandReason: `regime` | `lag-hold` | `floor:<src>` |
    *  `no-dial`), read off the alert row so /lab explains the recorded divergence. LIVE ONLY (scenario
    *  shows the RAW dial band). `null` on a pre-migration row. */

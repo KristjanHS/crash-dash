@@ -280,7 +280,7 @@ async function pruneShadowedOnCron(ctx: RunBase): Promise<void> {
 export async function persistRun(
   ctx: RunBase,
   alert: AlertRecord,
-  notification: { push: boolean; message: NtfyMessage },
+  notification: { push: boolean; mail: NtfyMessage },
   storedReadings: StoredReading[],
   trackStoredReadings: StoredReading[],
   { globalStoredReadings, downsideStoredReadings, rsStoredReadings, sbStoredReadings }: StoredRows,
@@ -391,7 +391,7 @@ export async function persistRun(
   if (bandMailDue(notification.push, alert.pushedAt, ctx.opts.forceEmail)) {
     try {
       const recipients = await ctx.store.listSubscriberEmails();
-      const r = await ctx.notify.sendBandEmail(notification.message, recipients, { env: ctx.env });
+      const r = await ctx.notify.sendBandEmail(notification.mail, recipients, { env: ctx.env });
       const tag = ctx.opts.forceEmail === true ? " (forced)" : "";
       if (r.skipped === null) console.log(`[email] band mail${tag}: ${r.sent} sent, ${r.failed} failed`);
       else console.log(`[email] band mail${tag} skipped: ${r.skipped}`);

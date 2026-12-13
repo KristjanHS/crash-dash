@@ -1021,7 +1021,9 @@ describe("intraday verdict slot", () => {
     await store.putIntradayVerdict({ ...alert, firedAt: DAY_RUN_AT, date: "2026-06-26", degraded: [] });
     const body = (await (await GET()).json()) as LabResponse;
     expect(body.provisional).toBe(true);
-    expect(body.pruneFailed).toEqual({ firedAt: RUN_AT, reason: prune.reason });
+    // The error text is the run log: the full body only.
+    expect(body.pruneFailed).toEqual({ firedAt: RUN_AT, reason: null });
+    expect((await FULL()).pruneFailed).toEqual({ firedAt: RUN_AT, reason: prune.reason });
 
     store = new InMemoryStore();
     await store.recordRun(seed("2026-06-25"), RUN_AT, { ...alert, degraded: [{ scope: "[baa10y] feed down", reason: "x", effect: "notify" }] });

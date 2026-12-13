@@ -69,7 +69,7 @@ paths:
       operationId: getStatus
       summary: Latest verdict + per-indicator readings
       description: >-
-        Served redacted (R7) on an edge-cached vintage: the verdict's `vix`/`vix3m`/`fallVelocity` and each
+        Served redacted (R7) on an edge-cached vintage: the verdict's `vix`/`vix3m`/`fallVelocity`/`degraded` and each
         affected reading's `value`/`delta20` (`ReadingDTO.value` lists which rows). Any query param ⇒ 400 `no-store`.
       responses:
         "200":
@@ -381,8 +381,8 @@ paths:
         (the honest "warming up" shape — this endpoint needs no verdict row, so no
         /lab-style 404). Edge-cached (`VINTAGE_HEADERS`, `src/api/http.ts`): a day-long
         s-maxage+SWR that the cron's `Vercel-Cache-Tag: vintage` purge busts, not the TTL.
-        Served redacted: `arm.level` and `arm.roc` are null, and `summary`'s ROC slot reads `—` (3.5b: the
-        F1 30d change is a statistic over one licensed input).
+        Served redacted: `arm.level`, `arm.percentile`, `arm.roc` and `fire.maSpread` are null, and `summary` carries
+        no credit statistics (3.5b: each is read off one licensed input).
       responses:
         "200":
           description: The current exposure posture + ARM/FIRE keys (posture null when degraded / warming up)
@@ -1423,7 +1423,7 @@ components:
             asOf: { type: [string, "null"], format: date }
         summary:
           type: string
-          description: One-sentence behavioral-contract line, e.g. "credit calm (34th pct, +2bp/30d); trend clear of GT's cut -> Full (100% equity)". Its ROC slot reads "—" wherever `arm.roc` is null-redacted.
+          description: One-sentence behavioral-contract line, e.g. "credit calm (34th pct, +2bp/30d); trend clear of GT's cut -> Full (100% equity)". The served body omits the parenthesized credit statistics.
         asOf:
           type: [string, "null"]
           format: date
@@ -2685,10 +2685,10 @@ components:
           required: [firedAt, reason]
           description: >-
             live only: the LATEST EOD run's cron prune failed — its `degraded[]` carries the prune scope.
-            `firedAt` = that run, `reason` = the error. ABSENT on a clean prune. DISPLAY ONLY.
+            `firedAt` = that run, `reason` = the error (null on the served body). ABSENT on a clean prune. DISPLAY ONLY.
           properties:
             firedAt: { type: string, format: date-time }
-            reason: { type: string }
+            reason: { type: [string, "null"] }
         bandReason:
           type: [string, "null"]
           description: >-

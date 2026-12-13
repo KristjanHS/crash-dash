@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { isoDay } from "../src/dates.js";
+import { ARM_MIN_OBS, computeExposure, withholdExposureStats } from "../src/exposure.js";
 import { CADENCE_OF, compositeComponentLegIds } from "../src/feed-lag.js";
 import { INPUT_SERIES } from "../src/input-series.js";
 import { INTRADAY_CUTOFF_UTC_MIN } from "../src/intraday.js";
@@ -9,7 +11,7 @@ import { isSlotExcused } from "../src/market-closures.js";
 import { ALL_INDICATORS } from "../src/registry.js";
 import { releaseDelayFor } from "../src/release-delay.js";
 import { provenanceDegradeEvents } from "../src/run-cycle-persist.js";
-import type { AlertRecord } from "../src/store.js";
+import type { AlertRecord, SeriesPoint } from "../src/store.js";
 import { InMemoryStore } from "../src/store-memory.js";
 import { makeAlert } from "../src/test-helpers.js";
 import {
@@ -375,11 +377,15 @@ describe("c6 ntfy", () => {
 describe("c8 redacted fields", () => {
   const rosterStatusId = "F1";
   const freeId = ALL_INDICATORS.map((i) => i.id).find((id) => !isLicensedId(id));
+  /** A real computed result: its `summary` is the sentence the count's pattern has to read. */
+  const f1 = Array.from({ length: ARM_MIN_OBS + 30 }, (_, i) => ({ date: isoDay(new Date(Date.UTC(2025, 0, 1 + i))), value: 3 + i / 100 }) as SeriesPoint);
+  const computed = computeExposure(f1, []);
+  const exposure = { ...computed, arm: { ...computed.arm, level: null } };
   /** Bodies with every redacted field non-null — a broken redaction. */
   const full: Record<string, unknown> = {
     status: { readings: [{ indicatorId: rosterStatusId, value: 1.5 }, { indicatorId: freeId, value: 4 }] },
     history: [{ vix: null }, { vix: 17 }],
-    exposure: { arm: { level: null, percentile: 0.97, roc: null } },
+    exposure,
     series: { points: [{ value: 2 }] },
     replay: { episodes: [{ points: [{ price: null }] }, { points: [{ price: 3 }] }] },
   };
@@ -387,7 +393,7 @@ describe("c8 redacted fields", () => {
   const redacted: Record<string, unknown> = {
     status: { readings: [{ indicatorId: rosterStatusId, value: null }, { indicatorId: freeId, value: 4 }] },
     history: [{ vix: null, degraded: null }],
-    exposure: { arm: { level: null, percentile: null, roc: null } },
+    exposure: withholdExposureStats(exposure),
     series: { points: [{ value: 2 }], redacted: true },
     replay: { episodes: [{ points: [{ price: null }] }], redacted: true },
   };
@@ -401,6 +407,14 @@ describe("c8 redacted fields", () => {
   });
   it("PASS when every redacting URL answers redacted", async () => {
     expect(await c8(deps({ fetch: api((k) => redacted[k]) }))).toEqual({ ok: true });
+  });
+  it("FAIL anon-leak when only exposure's `summary` still quotes a credit statistic", async () => {
+    const served = withholdExposureStats(exposure);
+    expect(exposure.summary).toMatch(/\d(st|nd|rd|th) pct, \+\d+bp\/\d+d/);
+    for (const summary of [exposure.summary, "credit calm (34th pct); trend intact", "credit calm (pct n/a, -2bp/30d); trend intact"]) {
+      const body: Record<string, unknown> = { ...redacted, exposure: { ...served, summary } };
+      expect(await c8(deps({ fetch: api((k) => body[k]) })), summary).toEqual({ ok: false, reason: "exposure=anon-leak" });
+    }
   });
   it("FAIL anon-leak per URL serving a non-null redacted field, and anon-http-<n>", async () => {
     expect(await c8(deps({ fetch: api((k) => full[k]) }))).toEqual({ ok: false, reason: REDACTED_URLS.map((u) => `${u.key}=anon-leak`).join(",") });

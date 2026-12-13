@@ -442,6 +442,17 @@ describe("buildNotification", () => {
     expect(message.body).toContain(`\n[!] last run's seed tail: ${CAPE}`);
   });
 
+  test("`mail` is the push minus the late-degrade line: no degrade scope or reason reaches it", () => {
+    const now: DegradeEvent = { scope: "[now-scope]", reason: "now-reason 17.3", effect: "notify" };
+    const last = lateRow([{ reason: CAPE, effect: "notify" }]);
+    const { message, mail } = buildNotification(last, "WARNING", undefined, undefined, [mkReading("F1", "FIN", "RED")], "2026-06-26", { degradeEvents: [now] });
+    const line = `\n[!] last run's seed tail: ${CAPE}`;
+    expect(message.body).toContain(line);
+    expect(mail).toEqual({ ...message, body: message.body.replace(line, "") });
+    const text = `${mail.title}\n${mail.body}`;
+    expect([SCOPE, CAPE, now.scope, now.reason].filter((s) => text.includes(s))).toEqual([]);
+  });
+
   test("a late `trace` event (a routine seed warn) on the row before neither pushes nor renders", () => {
     const { push, message } = quiet(lateRow([{ reason: "[legp] off-ladder GLD close feed non-live this run: 429", effect: "trace" }]));
     expect([push, message.body.includes("last run's seed tail")]).toEqual([false, false]);

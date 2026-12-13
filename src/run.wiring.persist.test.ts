@@ -67,7 +67,7 @@ const rowsHeld = (own: InMemoryStore, id: string): number => own.readings.filter
 
 describe("runScoringCycle - wiring (fetch → score → persist → push)", () => {
   describe("email fan-out", () => {
-    test("delivered push ⇒ sendBandEmail gets the SAME message + every subscriber row, even when the seam THROWS; forceEmail re-mails without a push", async () => {
+    test("delivered push ⇒ sendBandEmail gets the pushed text + every subscriber row, even when the seam THROWS; forceEmail re-mails without a push", async () => {
       const feeds = criticalFeeds();
       // Non-null carry: only then can "the provisional block never ran" be told apart from "reset to null".
       const carried = new Date(Date.now() - (REASSERT_AFTER_DAYS + 1) * 86_400_000).toISOString();
@@ -91,7 +91,7 @@ describe("runScoringCycle - wiring (fetch → score → persist → push)", () =
       expect(row?.pushedAt).toEqual(alert.pushedAt);
       expect(notify.sendBandEmail).toHaveBeenCalledOnce();
       const [msg, recipients] = notify.sendBandEmail.mock.calls[0]!;
-      expect(msg).toBe(notify.pushNtfy.mock.calls[0]![0]);
+      expect(msg).toEqual(notify.pushNtfy.mock.calls[0]![0]);
       expect(recipients).toEqual(["a@x.test", "b@x.test"]);
 
       // forceEmail (Stage 5 verify switch): a same-band re-run with the flag mails the current band, pushes nothing.
@@ -593,6 +593,7 @@ describe("EOD post-tail trace write (updateRunTrace)", () => {
   // seen marker with its row (before `recordRun`); run 2 reads run 1's row (event + marker) and stays silent on it.
   test("a chronic late-notify seed failure surfaces once: the seen marker rides the committed row, the next night is silent", async () => {
     const own = new TraceStore();
+    own.subscribers.push("a@x.test");
     const NTFS_FAIL = "[input-series] NTFS seed non-live this run: aborted";
     await own.recordAlert(makeAlert({ degraded: [{ scope: SEED_TAIL_SCOPE, reason: NTFS_FAIL, effect: "trace", late: "notify" }] }));
     const feeds = fakeFeeds({ fetchNtfsSeries: () => Promise.reject(new Error("aborted")) });
@@ -601,6 +602,9 @@ describe("EOD post-tail trace write (updateRunTrace)", () => {
     const n1 = fakeNotify();
     await runCycleWith(feeds, own, undefined, { notify: n1 });
     expect(tailLines(n1)).toHaveLength(1);
+    // The same run's subscriber mail goes out without that line: the run log is the owner's.
+    expect(n1.sendBandEmail).toHaveBeenCalledOnce();
+    expect(n1.sendBandEmail.mock.calls[0]![0].body).not.toContain("NTFS");
     expect(own.atRecord?.degraded).toContainEqual(mark);
     // Run 2's `last` carries the event again (run 1's tail failed too), so its silence is the marker's doing.
     expect(own.traces.at(-1)?.[1].degraded).toContainEqual({ scope: SEED_TAIL_SCOPE, reason: NTFS_FAIL, effect: "trace", late: "notify" });

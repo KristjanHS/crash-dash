@@ -54,7 +54,7 @@ export function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * Mail body: the ntfy title + body verbatim (no second formatter — `buildNotification` is the
+ * Mail body: `msg`'s title + body verbatim (no second formatter — `buildNotification`'s `mail` is the
  * single source of the wording) plus a footer. With `recipient` the unsubscribe line is that
  * address's prefilled link; without it the generic one (the payload's top-level fallback). `dashboard`
  * undefined (`dashboardUrl` resolved nothing) ⇒ no footer — no Dashboard and no Unsubscribe line; the mail still

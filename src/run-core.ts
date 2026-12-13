@@ -52,8 +52,8 @@ interface AssembledRun {
   freshness: Freshness;
   alert: AlertRecord;
   storedReadings: StoredReading[];
-  /** `lateSeen`: the `LATE_NOTIFY_SEEN_SCOPE` markers (notify_format.ts) — inert here; the live IO shell records them. */
-  notification: { push: boolean; message: NtfyMessage; lateSeen: DegradeEvent[] };
+  /** `mail`: the subscribers' copy of `message`, without its run-log line. `lateSeen`: the `LATE_NOTIFY_SEEN_SCOPE` markers (notify_format.ts) — inert here; the live IO shell records them. */
+  notification: { push: boolean; message: NtfyMessage; mail: NtfyMessage; lateSeen: DegradeEvent[] };
   /** Provisional raw-RED push — MUST NOT touch the band, stored states or `alert.level`/`pushedAt`/`pushError`. */
   provisional: ProvisionalDecision;
   /** Every scored track's rows + `storedSeries(asOf)` newest — keep SEPARATE from `storedReadings` and fold

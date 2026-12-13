@@ -77,7 +77,7 @@ type LabBody = LabResponse | LabReplayBody;
 
 /**
  * The redacted response body: the r4 HY OAS field, the fall-shape velocity field and the band's r4 HY OAS row `value` are
- * withheld (single-input series served state-only); everything else is the raw body untouched. Only the
+ * withheld (single-input series served state-only), and so is `pruneFailed.reason` (run-log text); everything else is the raw body untouched. Only the
  * live body carries them as stored values: the scenario r4 HY OAS is the synthesized knob level (`R4_HY_TAIL` /
  * `R4_EXIT_HY - 1`) with no fall shape or band, and replay points carry no level, so both pass through unchanged.
  * 3.5b (ruled 2026-11-25): the statistics computed off ONE licensed input are withheld on the live AND scenario
@@ -97,6 +97,7 @@ function redactLab<B extends LabBody>(raw: B): B {
       ...(r5 ? { r5: withholdR5Stats(r5) } : {}),
     },
     ...(live && raw.band ? { band: withholdBandMemberValue(raw.band, R4_HY_OAS_MEMBER_ID) } : {}),
+    ...(live && raw.pruneFailed ? { pruneFailed: { ...raw.pruneFailed, reason: null } } : {}),
     ...(raw.growthRs ? { growthRs: withholdGrowthRs(raw.growthRs) } : {}),
     ...(raw.scoreboard ? { scoreboard: withholdScoreboardStats(raw.scoreboard) } : {}),
   };

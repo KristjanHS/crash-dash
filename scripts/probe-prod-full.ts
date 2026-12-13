@@ -436,6 +436,8 @@ export const REDACTED_SERIES_ID = "F1";
 type Count = (body: unknown) => number;
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const nonNull = (xs: unknown[], key: string): number => xs.filter((x) => obj(x)?.[key] != null).length;
+/** 1 when an exposure `summary` quotes a credit statistic: the percentile rank (`34th pct`) or the widening (`+2bp/30d`). */
+const quotesCredit = (summary: unknown): number => (/\d(st|nd|rd|th) pct|\dbp\/\d+d/.test(String(summary)) ? 1 : 0);
 /** A redacted body (`redacted: true`) counts 0 whatever it carries. */
 const unredacted = (count: Count): Count => (b) => (obj(b)?.redacted === true ? 0 : count(b));
 
@@ -443,7 +445,7 @@ const unredacted = (count: Count): Count => (b) => (obj(b)?.redacted === true ? 
 export const REDACTED_URLS: readonly { key: string; path: string; count: Count }[] = [
   { key: "status", path: "/api/status", count: (b) => nonNull(arr(obj(b)?.readings).filter((r) => isLicensedId(String(obj(r)?.indicatorId))), "value") + nonNull([obj(b)?.verdict], "degraded") },
   { key: "history", path: "/api/history", count: (b) => nonNull(arr(b), "vix") + nonNull(arr(b), "degraded") },
-  { key: "exposure", path: "/api/exposure", count: (b) => nonNull([obj(b)?.arm], "level") + nonNull([obj(b)?.arm], "percentile") + nonNull([obj(b)?.arm], "roc") },
+  { key: "exposure", path: "/api/exposure", count: (b) => nonNull([obj(b)?.arm], "level") + nonNull([obj(b)?.arm], "percentile") + nonNull([obj(b)?.arm], "roc") + quotesCredit(obj(b)?.summary) },
   { key: "series", path: `/api/series?id=${REDACTED_SERIES_ID}`, count: unredacted((b) => nonNull(arr(obj(b)?.points), "value")) },
   { key: "replay", path: "/api/replay", count: unredacted((b) => arr(obj(b)?.episodes).reduce((n: number, ep) => n + nonNull(arr(obj(ep)?.points), "price"), 0)) },
 ];

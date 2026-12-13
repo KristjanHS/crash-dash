@@ -477,7 +477,7 @@ export function buildNotification(
     /** GLOBAL-channel prints — rendered ONLY as the line a head-moved member's `est.` clause rides. */
     globalReadings?: Reading[];
   } = {},
-): { push: boolean; message: NtfyMessage; lateSeen: DegradeEvent[] } {
+): { push: boolean; message: NtfyMessage; mail: NtfyMessage; lateSeen: DegradeEvent[] } {
   // CHART-ONLY ids (`CHART_ONLY_IDS`, registry.ts) are persisted and charted but must NEVER reach
   // notify ("persist + chart, stay OFF
   // notify"). B.1 put VTP into `readings[]`, and the three structural reasons that keep it off the
@@ -681,14 +681,18 @@ export function buildNotification(
     ? `crash-dash - hold changed ${hold.prevHeld === null ? "—" : sleeveLabel(hold.prevHeld)} -> ${sleeveLabel(hold.held)}`
     : `crash-dash - ${transition ?? (reassert ? `still ${band}` : band)}`;
 
+  // `mail` (the subscribers' copy) is the push without `priorLateNote`: that line quotes the run log, which only the
+  // owner's push carries. A new line embedding a degrade `scope`/`reason` must go through `lateNote` too.
+  const render = (lateNote: string): NtfyMessage => ({
+    title,
+    body: `${transitionLine}${dialNote}${r4Note}${cashOverlayNote}${ceilingNote}${guidanceNote}${lagNote}${verdictHoldLegsNote}${degradeNote}${lateNote}\n\n${bodyBlock.join("\n")}\n${summary}${holdSuffix}${diffusionNote}\nas of ${asOf}\n\n${DISCLAIMER_SHORT}`,
+    tags: LEVEL_TAGS[band],
+    priority: LEVEL_PRIORITY[band],
+  });
   return {
     push,
-    message: {
-      title,
-      body: `${transitionLine}${dialNote}${r4Note}${cashOverlayNote}${ceilingNote}${guidanceNote}${lagNote}${verdictHoldLegsNote}${degradeNote}${priorLateNote}\n\n${bodyBlock.join("\n")}\n${summary}${holdSuffix}${diffusionNote}\nas of ${asOf}\n\n${DISCLAIMER_SHORT}`,
-      tags: LEVEL_TAGS[band],
-      priority: LEVEL_PRIORITY[band],
-    },
+    message: render(priorLateNote),
+    mail: render(""),
     lateSeen,
   };
 }
