@@ -6,6 +6,13 @@ A daily market-danger gauge that says which risk-ladder rung to hold.
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KristjanHS/crash-dash/badge)](https://scorecard.dev/viewer/?uri=github.com/KristjanHS/crash-dash)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+Agents write the code; I decide how it is checked. A separate agent reviews every finished change. Of the
+reviews with a recorded tally, 26% caught a Critical problem and another 64% an Important one
+([how that is counted](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/outcomes.md#what-reviews-catch);
+it comes from the history before release, so you can't recount it here).
+
+[How it was built](docs/how-it-was-built.md) walks through five cases with their diffs.
+
 ![The live overview page: the danger chain from score to band, above the seven family cards](docs/img/overview.png)
 
 ## Quick start
@@ -52,10 +59,9 @@ More detail: [running it](docs/running.md), [decoding a notification](docs/notif
 
 ## Live deployment
 
-The live deployment is at [crash-dash-pearl.vercel.app](https://crash-dash-pearl.vercel.app).
-
-In its public API some rows carry `redacted: true`: `value` and `delta20` are null, and the row's
-GREEN/AMBER/RED state is still served. A CRITICAL band can therefore sit beside null values.
+Open [/overview](https://crash-dash-pearl.vercel.app/overview), no account needed. It shows today's alert band,
+which of the seven danger families are firing, and what lifted the band. It is scored after each weekday's US
+close and never trades.
 
 The screenshot is the live `/overview` at a 1280×800 viewport, captured by `npm run shot:readme`.
 
@@ -70,19 +76,16 @@ loose cells, and the rule for the next re-measure sits beside the table.
 **What a human verified.** I set the goals, review the plans and make the calls marked `[USER]` in the
 code and docs.
 
-**How it is checked.** Every finished change is reviewed by a separate agent that did not write it
-(the [reviewer definition](https://github.com/KristjanHS/claudeconf/blob/main/.claude/agents/code-reviewer.md) is in claudeconf).
+**How it is checked.** Every finished change is reviewed by [a separate agent](https://github.com/KristjanHS/claudeconf/blob/main/.claude/agents/code-reviewer.md)
+that did not write it.
 What worked best was asking the agent to turn a claim into a check that can fail: the notify-band
 simulator asserts the exact band for every scenario in CI, and the deploy step decodes the database key
 and refuses to publish anything but the public one. `npm run check` re-runs the local gates, [Tests](#tests)
 lists what CI gates on, and a hook (`.claude/hooks/guard-ask.sh`) warns the agent before it edits a gate.
 
 The worked trails, each with its diff and the check that guards it now, are in
-[docs/how-it-was-built.md](docs/how-it-was-built.md). The method behind the agent setup lives in [claudeconf](https://github.com/KristjanHS/claudeconf).
-
-For engineering managers: this repo is one worked example of the
-[delivery process](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) I describe in
-claudeconf; the [measurements](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/README.md) are there too.
+[docs/how-it-was-built.md](docs/how-it-was-built.md). They follow the same
+[plan, review and gate loop](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) as every other change.
 
 Outcomes, as shares of the commits an agent co-authored, from this repo's git history up to this
 README's last edit (`node scripts/outcome-stats.mjs`; `scripts/outcome-stats.test.ts` checks each figure against that history, locally: CI's shallow clone skips it):
@@ -90,7 +93,7 @@ README's last edit (`node scripts/outcome-stats.mjs`; `scripts/outcome-stats.tes
 | Outcome | Share | Definition |
 |---|---|---|
 | Agent commits later reverted | 1% | non-merge commits with a `Co-Authored-By: Claude` trailer that a later `Revert` commit undoes |
-| Agent commits that fix a review finding | 1% | the same commits whose subject is a `fix:` that names a review |
+| Agent commits that fix a review finding | 1% | the same commits whose subject is a `fix:` that names a review, so it undercounts |
 
 ## Tests
 
