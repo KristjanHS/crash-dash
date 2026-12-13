@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { guardToken, isCurrent } from "./app-state.js";
 import { topIndicatorsFor, TOP_N, DEFAULT_LEG, OFF_LADDER_LEGS } from "./leg-top.js";
-import { DETAIL_LIMIT, LONG_WINDOW } from "./chart-primitives.js";
+import { DETAIL_LIMIT, LONG_WINDOW, STACK_CH } from "./chart-primitives.js";
 import { LEG_CHART_ID } from "./leg-chart.js";
 import { renderDetailTab, fetchDetailSeries, chipWindow, readDetailWindow, writeDetailWindow, DETAIL_WINDOW_KEY } from "./detail-tab.js";
 import { sleeveLabel } from "./sleeve-label.js";
@@ -22,6 +22,8 @@ const METAS = [
   ...LEG_IDS.map((id) => ({ id, label: `${id} label`, family: "credit" })),
   ...Object.values(LEG_CHART_ID).map(legMeta),
 ];
+// The leg's members, each on the leg chart's real wire spec — `METAS` leaves them spec-less, which draws no chart.
+const CHARTED = LEG_IDS.map((id) => ({ ...legMeta(LEG_CHART_ID[DEFAULT_LEG]), id, label: `${id} label` }));
 const LEG_PTS = [
   { date: "2026-01-01", value: 100 },
   { date: "2026-01-02", value: 110 },
@@ -110,6 +112,57 @@ describe("detail-tab seam", () => {
     expect((html.match(/No history yet/g) ?? []).length).toBe(TOP_N);
     expect(html).not.toContain("leg-chart-pos");
     expect(h.setStates).toEqual([["zoneD", { details: Array(TOP_N).fill(null) }]]);
+  });
+
+  it("hideEmpty (/overview): leg slots without points are dropped; the rest paint in row order, one detail each", async () => {
+    const full = [LEG_IDS[1], LEG_IDS[4], LEG_IDS[7]];
+    const h = harness({ legId: DEFAULT_LEG });
+    delete h.deps.legSlot;
+    h.deps.hideEmpty = true;
+    h.state.indicators = CHARTED;
+    h.deps.fetchSeries = async (id) => ({ points: full.includes(id) ? LEG_PTS : [] });
+    await renderDetailTab(h.panel, h.state, h.deps);
+    const html = h.writes.at(-1).html;
+    expect(html).not.toContain("No history yet");
+    expect([...html.matchAll(/data-chart-slot="(\d+)"/g)].map((m) => m[1])).toEqual(["0", "1", "2"]);
+    const at = full.map((id) => html.indexOf(`${id} label`, html.indexOf("data-chart-slot")));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    const { details } = h.setStates.at(-1)[1];
+    expect(details).toHaveLength(full.length);
+    expect(details.every(Boolean)).toBe(true);
+  });
+
+  it("hideEmpty: a lone surviving leg chart keeps the stacked frame that names it; none left reads the no-ranked line", async () => {
+    const h = harness({ legId: DEFAULT_LEG });
+    delete h.deps.legSlot;
+    h.deps.hideEmpty = true;
+    h.state.indicators = CHARTED;
+    h.deps.fetchSeries = async (id) => ({ points: id === LEG_IDS[2] ? LEG_PTS : [] });
+    await renderDetailTab(h.panel, h.state, h.deps);
+    const html = h.writes.at(-1).html;
+    const svg = html.slice(html.indexOf('<svg class="chart" data-chart-slot="0"'));
+    expect(svg).toContain(`viewBox="0 0 ${STACK_CH.w} ${STACK_CH.h}"`);
+    expect(svg).toContain(`${LEG_IDS[2]} label`);
+
+    h.deps.fetchSeries = async () => ({ points: [] });
+    await renderDetailTab(h.panel, h.state, h.deps);
+    expect(h.writes.at(-1).html).toContain("No ranked indicators for this leg yet.");
+    expect(h.setStates.at(-1)).toEqual(["zoneD", { details: [] }]);
+  });
+
+  it("hideEmpty keeps the message for a failed fetch (null series) and for an indicator picked by hand", async () => {
+    const leg = harness({ legId: DEFAULT_LEG });
+    delete leg.deps.legSlot;
+    leg.deps.hideEmpty = true;
+    leg.deps.fetchSeries = async (id) => (id === LEG_IDS[0] ? null : { points: [] });
+    await renderDetailTab(leg.panel, leg.state, leg.deps);
+    expect(leg.writes.at(-1).html.match(/No history yet for [^<]*? - /g)).toEqual([`No history yet for ${LEG_IDS[0]} label - `]);
+
+    const hand = harness({ indicatorId: LEG_IDS[0] });
+    hand.deps.hideEmpty = true;
+    await renderDetailTab(hand.panel, hand.state, hand.deps);
+    expect(hand.writes.at(-1).html).toContain(`No history yet for ${LEG_IDS[0]} label`);
   });
 
   it("places the leg chart at the chosen 1-based legChartPos slot", async () => {

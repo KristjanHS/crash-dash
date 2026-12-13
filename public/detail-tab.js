@@ -16,6 +16,8 @@
  *     legSlot                                OPTIONAL — `true` ⇒ leg mode adds the leg's LEG_CHART_ID
  *                                            indicator chart + the "leg chart at" picker; absent
  *                                            (/overview) ⇒ members-only stack
+ *     hideEmpty                              OPTIONAL — `true` ⇒ leg mode drops eagerly fetched slots
+ *                                            whose series has no points; absent ⇒ a message row
  *     topIndicatorsFor(legKey, memberWeight) leg-top.js (via deps so /overview can swap ranking)
  *     guardToken(state, paths), isCurrent(state, token)  app-state.js, over THIS `state`
  *     setState(slice, patch)                 called exactly as `setState("zoneD", { details })`
@@ -36,7 +38,7 @@ import { setHTML } from "./help-bar.js";
 import { INDICATOR_DESC } from "./indicator-desc.js";
 import { idIfDistinct } from "./leading-name.js";
 import { legImpactClauses } from "./leg-impact.js";
-import { TOP_N, OFF_LADDER_LEGS, OFF_LADDER_LABEL } from "./leg-top.js";
+import { OFF_LADDER_LEGS, OFF_LADDER_LABEL } from "./leg-top.js";
 import { LEG_DESC } from "./leg-desc.js";
 import { linkList, holdingList } from "./ext-links.js";
 import { detailChart, splitLegend } from "./detail-chart.js";
@@ -226,9 +228,7 @@ export async function renderDetailTab(panel, state, deps) {
   // i.e. a tooltip with no mobile path at all. The `.ctl-label` carries the same text and IS
   // tap-readable (`#zone-d .ctl-label[title]`, HELP_CARVEOUT_SELECTOR); the select keeps its
   // `aria-label`. Same reason the two indicator pickers below dropped theirs.
-  // Count DERIVED from TOP_N — the seat count has moved once (5 -> 8) and this copy went
-  // stale-by-construction when it carried a literal.
-  const legTitle = `Replace the chart with the ${TOP_N} indicators that most affect this leg's risk, most important first.`;
+  const legTitle = "Replace the chart with the indicators that most affect this leg's risk, most important first.";
   // Leg-chart position control: same `.ctl-label`-hosts-the-help rule as the leg picker above. Only
   // meaningful in leg mode, so it renders ONLY when a leg is selected. Options DERIVED from
   // LEG_CHART_POSITIONS (never a literal 1..9): a seat-count change to leg-top.js moves them.
@@ -286,7 +286,7 @@ export async function renderDetailTab(panel, state, deps) {
   // Leg mode adds the leg's own indicator chart (`legChartId`, a plain member slot) at `legChartPos`
   // (placeLegChart clamps it); a member that IS that chart is dropped first, so none draws twice.
   const memberSlot = (id) => ({ kind: "indicator", meta: metas.find((m) => m.id === id) ?? null, id });
-  const chartsIn = legPick
+  const slots = legPick
     ? legChart
       ? placeLegChart(legPick.ids.filter((id) => id !== legChartId), state.zoneD.legChartPos).map((slot) =>
           memberSlot(slot.kind === "leg" ? legChartId : slot.id),
@@ -310,8 +310,15 @@ export async function renderDetailTab(panel, state, deps) {
   const deferred = (c) => lazy && !!c.meta;
   const gen = (renderGen.get(state) ?? 0) + 1;
   renderGen.set(state, gen);
-  const got = await Promise.all(chartsIn.map((c) => (deferred(c) ? null : fetchSlot(c))));
+  const fetched = await Promise.all(slots.map((c) => (deferred(c) ? null : fetchSlot(c))));
   if (!deps.isCurrent(state, token)) return; // selection moved on
+
+  // `hideEmpty`: leg-mode slots without points are dropped; a failed fetch (null series) keeps its row.
+  // Slots and results filter together, so `data-chart-slot` still indexes `details`.
+  const hideEmpty = !!legPick && deps.hideEmpty === true;
+  const keep = (_, k) => !(hideEmpty && fetched[k]?.[0]?.series?.points?.length === 0);
+  const chartsIn = slots.filter(keep);
+  const got = fetched.filter(keep);
 
   // Leg mode swaps the primary-only blurb for a CLOSED <details> basis/why block (leg-desc.js) —
   // no provenance line: the ranking's source is stated inside that block, not above the stack.
@@ -320,7 +327,8 @@ export async function renderDetailTab(panel, state, deps) {
   // `?mult` rides the shared getSeries envelope, so every chart's bands retune
   // identically — ONE panel-level badge above the stack covers all charts.
   const whatIf = whatIfBadge(got.find((g) => g?.[0]?.series)?.[0].series.mult);
-  const stacked = chartsIn.length > 1;
+  // Counted BEFORE the filter: a lone surviving leg chart keeps the stacked frame that names it.
+  const stacked = slots.length > 1;
   // Compare mode: legends split off each chart and re-slotted below the whole stack,
   // so the charts sit flush against each other. Returns `{ html, detail, legend }` (msg slots ⇒ null detail).
   const paintSlot = (c, k, f) => {

@@ -127,6 +127,7 @@ const detailDeps = {
   },
   fetchSeries,
   topIndicatorsFor,
+  hideEmpty: true,
   guardToken,
   isCurrent,
   setState,
