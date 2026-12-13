@@ -513,7 +513,9 @@ export function resolveField(d, model = dangerModel) {
     const l = {
       ...served,
       cells: served.cells.map((c) =>
-        withoutFilledCalm(c, relevantMembers(c, served, membersByFamily, model || {}), d.field.memberState),
+        d.mode === "scenario"
+          ? withoutFilledCalm(c, relevantMembers(c, served, membersByFamily, model || {}), d.field.memberState)
+          : c,
       ),
     };
     // What this leg stands to feel: the share of its signals that are lit × its fixed sensitivity — the
@@ -526,11 +528,11 @@ export function resolveField(d, model = dangerModel) {
     danger: scaled ? l.danger * sens : l.danger,
     plainDanger: l.danger,
     sensitivity: scaled ? sens : null,
-    // The per-leg feed-lag roll-up, computed in the pure seam over the RAW served cells
+    // The per-leg feed-lag roll-up, computed in the pure seam over the undecorated cells
     // (they still carry `observed`; the decorated ones below do not) so there is exactly ONE
     // census-reading path. `null` when no cell of the leg fires.
     lagMark: unstamped ? unmeasuredLagMark() : legLagMark(l.cells),
-    // The `◌` half of the same column, rolled up over the same RAW cells for the same
+    // The `◌` half of the same column, rolled up over the same undecorated cells for the same
     // reason (exactly one census-reading path; the decorated cells below have dropped `observed`).
     // Suppressed with no stamp: the COUNT is the false claim (`◌⁶`), and the `—` above already says
     // the honest thing once.
@@ -723,7 +725,7 @@ export function dangerFieldSkeletonHtml() {
       <div class="df-head">
         <h2 class="df-title sec-tip"${secTip("dangerLedger")}>Danger ledger</h2>
         <button class="df-toggle" id="dfToggle" type="button" aria-expanded="false" aria-controls="dfGrid">+ region/sector</button>
-        <span class="df-note">sorted by own-danger (lit signals × the leg's sensitivity), not risk-rank</span>
+        <span class="df-note">sorted by own-danger, not risk-rank</span>
         <button class="df-legend-toggle" id="dfLegendToggle" type="button" aria-expanded="false" aria-controls="dfLegend">LEGEND ▸</button>
       </div>
       <p class="df-live-line" id="dfFlipLegend"></p>
@@ -743,7 +745,7 @@ export function dangerFieldSkeletonHtml() {
             <h3 class="df-lgd-t">How the cell was reached</h3>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="sig-abs-n">ⁿ</span></span><span>n members carried no observation into this cell's max</span></div>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="lg-absent">&nbsp;&nbsp;&nbsp;&nbsp;</span></span><span><b>dashed rule</b> - those n are simply absent</span></div>
-            <div class="df-lgd-row"><span class="df-lgd-k"><span class="lg-held">&nbsp;&nbsp;&nbsp;&nbsp;</span></span><span><b>overline</b> - the member THIS NUMBER came from was RAISED by the signal-hold window: its state is an earlier close's, while the family chips show today (hover for which member, how many closes back its severity was printed, and the window)</span></div>
+            <div class="df-lgd-row"><span class="df-lgd-k"><span class="lg-held">&nbsp;&nbsp;&nbsp;&nbsp;</span></span><span><b>overline + h</b> - the member THIS NUMBER came from was RAISED by the signal-hold window: its state is an earlier close's, while the family chips show today (hover for which member, how many closes back its severity was printed, and the window)</span></div>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="leg-held">held</span></span><span><b>held</b> - the state shown is not today's live close. Two mechanisms, one word: on a board chip it is the directional 2-close FOLD (raw state disagrees with confirmed, standing down after N clean closes); the cell overline above is the signal-hold WINDOW. Hover either for which and how long.</span></div>
             <p class="df-lgd-foot">The overline follows the NUMBER, not the member: only the member that WON the cell's max is marked, so a held member out-weighed by a live one leaves the cell bare - yet its held state still enters the family's share (the weighted mean of every reporting member), so a bare cell is no proof the hold added nothing, while its own row in the drill-down still reads <i>held</i> - the same member can be overlined on one leg and not the next, because each leg weights it differently. And it never claims the cell would read calmer unheld. The hold ends the moment that member prints green, so its window is an upper bound, not a countdown.</p>
           </section>
@@ -961,9 +963,9 @@ export function renderTrend(l) {
 const DANGER_DRIVERS = "the max of EARLY-WARN, STRESS-NOW, the gated trend term and the exogenous term";
 const DANGER_NUM_TITLE = {
   na: "OWN-DANGER - no live pillar covers this leg; the number is absent, not zero",
-  g: (n) => `OWN-DANGER ${n} - calm: ${DANGER_DRIVERS}, times this leg's sensitivity, is low; it sorts to the bottom of the board`,
-  a: (n) => `OWN-DANGER ${n} - amber: ${DANGER_DRIVERS}, times this leg's sensitivity, is elevated; it sorts up the board`,
-  r: (n) => `OWN-DANGER ${n} - red: ${DANGER_DRIVERS}, times this leg's sensitivity, is firing; it sorts to the top of the board`,
+  g: (n) => `OWN-DANGER ${n} - calm: ${DANGER_DRIVERS} is low; it sorts to the bottom of the board`,
+  a: (n) => `OWN-DANGER ${n} - amber: ${DANGER_DRIVERS} is elevated; it sorts up the board`,
+  r: (n) => `OWN-DANGER ${n} - red: ${DANGER_DRIVERS} is firing; it sorts to the top of the board`,
 };
 
 /** The sort-key numeral (`danger` ×100, band-coloured), leading its column ahead of the
@@ -1138,8 +1140,9 @@ function coverageClause(coverage, superGroup) {
 // A thin COMPOSER: the per-bar markup lives in the pure seam `sub-dangers.js` `pillarBarHtml`, which its own suite tests by import. Only
 // the ticks and `coverageClause` stay here — the clause because `leg-coverage-badge.test.js` lifts it
 // out of THIS file by regex, and the ticks because they are a per-render constant of the pair.
-// The bars sit beside the danger numeral, so they carry the same sensitivity: the longer bar ends where
-// the numeral says. The EW / SN columns keep the unscaled share. `showSn` false drops the S track (no leg has one).
+// The bars sit beside the danger numeral, so they carry the same sensitivity (the numeral can still be
+// higher when oil or trend leads). The EW / SN columns keep the unscaled share, and the bar's title takes
+// its state words from that share, so bar and column never describe one pillar two ways. `showSn` false drops the S track (no leg has one).
 function renderPillarBars(l, showSn) {
   const onDanger = (p) =>
     p && p.kind === "scored" && typeof l.sensitivity === "number" ? { ...p, value: p.value * l.sensitivity } : p;
@@ -1153,13 +1156,21 @@ function renderPillarBars(l, showSn) {
     .join("");
   // The bar row is label + track only. `clauses` is the seam's open-ended tooltip-suffix channel —
   // append to the array, never concatenate into `titles`.
+  const titlesFor = (lbl, pillar) => {
+    const raw = pillarValue(pillar);
+    if (raw === null || typeof l.sensitivity !== "number") return BAR_TITLE[lbl];
+    const words =
+      BAR_TITLE[lbl][bandClass(raw)](String(Math.round(raw * 100))) +
+      ` · bar = × ${l.sensitivity.toFixed(2)} sensitivity = ${Math.round(raw * l.sensitivity * 100)}`;
+    return { ...BAR_TITLE[lbl], g: () => words, a: () => words, r: () => words };
+  };
   const bar = (lbl, pillar, superGroup) =>
-    pillarBarHtml(lbl, pillar, {
+    pillarBarHtml(lbl, onDanger(pillar), {
       ticksHtml: ticks,
       clauses: [coverageClause(l.coverage, superGroup)],
-      titles: BAR_TITLE[lbl],
+      titles: titlesFor(lbl, pillar),
     });
-  return `<span class="lg-bars">${bar("E", onDanger(sd.earlyWarn), "EARLY-WARN")}${showSn ? bar("S", onDanger(sd.stressNow), "STRESS-NOW") : ""}</span>`;
+  return `<span class="lg-bars">${bar("E", sd.earlyWarn, "EARLY-WARN")}${showSn ? bar("S", sd.stressNow, "STRESS-NOW") : ""}</span>`;
 }
 
 /** The feed-lag footnote under the ledger. The MARKUP lives in the pure seam
@@ -1247,9 +1258,9 @@ export function renderDangerField(field, d) {
   };
   const dangerBySleeve = new Map(legRows.map((r) => [r.sleeve, r.danger]));
   // EXO weather glyph state — computed ONCE per render off G1's live confirmed state (same wire as
-  // the signal grid) + the served `exogenous.floor`.
+  // the signal grid) + the smallest oil danger on any leg, on the Danger column's own scale.
   // ⚠ There is no overlay — each leg carries its OWN weighted oil danger inside `r.danger`,
-  // and `exogenous.floor` is the MINIMUM of those across the 9 legs. The glyph is a G1 weather read
+  // and the number passed below is the MINIMUM of those across the 9 legs. The glyph is a G1 weather read
   // (per-member `gp` state is not served), not a status read-out of the engine term — see
   // `exoGlyph`'s docblock in sub-dangers.js for that scope note.
   // An unreported G1 is `undefined` here (no key), and it is
@@ -1259,7 +1270,7 @@ export function renderDangerField(field, d) {
   // measurement of calm oil.
   const exo = exoGlyph(
     buildMemberState(d)["G1"],
-    (d.field && d.field.exogenous && d.field.exogenous.floor) || 0,
+    Math.round(Math.min(...legRows.map((l) => (l.subDangers?.gp ?? 0) * (l.sensitivity ?? 1))) * 100),
   );
   // Rows sorted by own-danger desc (design §4): vertical position encodes danger, NOT risk.
   // Copy before sorting — the field is shared across the 3 renderers + cached (no in-place mutate).
@@ -1295,7 +1306,7 @@ export function renderDangerField(field, d) {
     `<th class="col-sector" title="Exposure / sector - the leg's defining trait (short code, never colour)">Sector</th>` +
     `<th class="col-danger" title="Own-danger = max(EARLY-WARN, STRESS-NOW, gated TREND, capped OIL share) × this leg's sensitivity (how hard the leg takes the same signals: Semis 1.00, the defensive legs least) - the number the held pick reads and the board's sort key (rows run danger desc) · paired anatomy bars: E = EARLY-WARN, S = STRESS-NOW (fill = level, ticks = amber/red cuts) - side by side so you can read whether the two pillars agree">Danger` +
     // The bar axis stated ONCE, DERIVED from `BAR_FULL_SCALE` — never a second literal.
-    `<span class="col-axis">full bar = ${Math.round(BAR_FULL_SCALE * 100)}, × the leg's sensitivity</span></th>` +
+    `<span class="col-axis">full bar = ${Math.round(BAR_FULL_SCALE * 100)}${anyLeg((l) => typeof l.sensitivity === "number") ? ", lit signals × the leg's sensitivity" : ""}</span></th>` +
     `<th class="col-ew" title="EARLY-WARN pillar on this leg's own scale (100 = every input lit) + its 20-close speed arrow - forward-looking gauges (monthly/quarterly members), stress building before prices confirm">EW</th>` +
     (showSn ? `<th class="col-sn" title="STRESS-NOW pillar on this leg's own scale (100 = every input lit) + its 5-close speed arrow - live market stress hitting this leg right now">SN</th>` : "") +
     (showTrend ? `<th class="col-trend" title="CONFIRMING trend (uT) on this leg's own scale (100 = every input lit; a leg with little trend exposure tops out lower) - the 3rd term in max(EW, SN, gatedTrend, capped oil share). Bright = counting (EW or SN lit, so it counts toward danger; full weight once either reaches the floor); dimmed (n) = present but gated off; - = no live trend cell">Trend</th>` : "") +
@@ -1754,7 +1765,7 @@ function buildAttribHtml(d, t1, ladder, held, legRows) {
   // different objects (a rung is a leg's fixed SEAT on the 1..9 ladder, the band is the window of
   // seats today allows, the ● is the dial's target inside it) and selection reads the WINDOW, never
   // the ●. Read off the SERVED field (`legRows`, `field.held`), never re-derived: the in-band test
-  // mirrors `pickHeld`'s IN-BAND set (`risk ∈ [lo,hi]`, danger-deadband.ts) and the numerals are the served `danger` ×100, the rows' Own-Danger numeral. It stops THERE by design: `pickHeld` narrows that set again to
+  // mirrors `pickHeld`'s IN-BAND set (`risk ∈ [lo,hi]`, danger-deadband.ts) and the numerals are the rows' Own-Danger numeral (`danger` ×100, scaled by `resolveField`). It stops THERE by design: `pickHeld` narrows that set again to
   // `effDanger ≤ dMin + deadband`, and neither the deadband's direction nor the post-concentration
   // `effDanger` it compares is on the /api wire, so the FE lists the WINDOW and names the held leg
   // rather than pretending to reproduce the buffer. Listed by RUNG, not by danger — the list is the band's window read

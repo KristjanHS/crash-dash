@@ -3,8 +3,8 @@
  * (no allowJs) ignores it — same seam idiom as sub-dangers.js / tile-members.js.
  *
  * A per-leg danger×growth QUADRANT label, DISPLAY-ONLY. The mode never touches selection or danger
- * math — it is a read-time re-expression of the two SERVED scalars `LegRowDTO.danger` +
- * `LegRowDTO.growth`. The display-only invariant (no mode string reaches `computeField`) holds BY
+ * math — it is a read-time re-expression of the ledger row's `danger` (scaled by
+ * `resolveField`) and `growth`. The display-only invariant (no mode string reaches `computeField`) holds BY
  * CONSTRUCTION: the mode exists only here, in a FE-only `public/*.js` seam that `src/*.ts` cannot
  * import at runtime.
  *
@@ -72,7 +72,7 @@ const MODE_CLASS = Object.freeze({
 /**
  * Pure danger×growth quadrant label, or `null` when growth is absent / non-finite.
  *
- * @param {number} danger  served `LegRowDTO.danger` (always finite).
+ * @param {number} danger  the ledger row's `danger`, scaled by `resolveField` (always finite).
  * @param {number|null} growth  served `LegRowDTO.growth` (null on a non-live pillar).
  * @param {number} amber  the SERVED `DANGER_CUTS.amber` (leg green→amber cut) — REQUIRED, no
  *   default literal here; the caller passes the served cut so the mode's danger boundary agrees

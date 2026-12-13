@@ -191,9 +191,9 @@ describe("exoGlyph - verdict 6 EXOGENOUS weather glyph from G1's confirmed state
     expect(exoGlyph("lit", 0.5)).toMatchObject({ glyph: "▲▲", band: "r" });
     // The served number is the MINIMUM per-leg weighted oil danger, not a uniform floor, so the
     // title says "at least N", not "every leg floored at N".
-    expect(exoGlyph("lit", 0.5).title).toContain("at least 0.5");
+    expect(exoGlyph("lit", 50).title).toContain("at least 50");
     expect(exoGlyph("lit", 0.5).title).not.toContain("every leg");
-    expect(exoGlyph("elev", 0.25).title).toContain("at least 0.25");
+    expect(exoGlyph("elev", 25).title).toContain("at least 25");
     expect(exoGlyph("calm").title).toContain("WTI calm");
   });
   it("absent/unknown G1 state ⇒ the calm OUTCOME (an absent member can never manufacture danger)", () => {
@@ -364,7 +364,7 @@ describe("D1 - the EW percentile stacks UNDER the sort-key numeral in the danger
   });
 
   it("…and `renderPillarBars` no longer rides it on the trailing badge slot", () => {
-    const call = labSrc.match(/pillarBarHtml\(lbl, pillar, \{[\s\S]*?\}\)/);
+    const call = labSrc.match(/pillarBarHtml\(lbl, onDanger\(pillar\), \{[\s\S]*?\}\)/);
     expect(call[0]).not.toContain("pctBadge");
   });
 
@@ -396,10 +396,10 @@ describe("lab-board.js wiring - renderPillarBars composes the seam with its own 
   // shipped caller actually passes BAR_TITLE — without it, lab.js could render clause-less titles
   // with every assertion above still green.
   const labSrc = readFileSync(here("./lab-board.js"), "utf8");
-  it("passes ticksHtml, the coverage CLAUSE and BAR_TITLE[lbl] into pillarBarHtml", () => {
-    const call = labSrc.match(/pillarBarHtml\(lbl, pillar, \{[\s\S]*?\}\)/);
+  it("passes ticksHtml, the coverage CLAUSE and the band copy into pillarBarHtml", () => {
+    const call = labSrc.match(/pillarBarHtml\(lbl, onDanger\(pillar\), \{[\s\S]*?\}\)/);
     expect(call).not.toBeNull();
-    expect(call[0]).toContain("titles: BAR_TITLE[lbl]");
+    expect(call[0]).toContain("titles: titlesFor(lbl, pillar)");
     // The `covHtml` badge slot is retired: coverage reaches the seam as a
     // tooltip clause. Pinned as an exact whole-slot match — a `toContain` would still pass if the
     // badge markup were re-prepended beside the clause.

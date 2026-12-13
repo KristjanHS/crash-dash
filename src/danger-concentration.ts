@@ -12,7 +12,7 @@ export const SEV_CUTS = { amber: 0.25, red: 0.75 } as Readonly<{ amber: Sev; red
 export const DANGER_CUTS = { amber: 0.3362, red: 0.5435 } as Readonly<{ amber: Danger; red: Danger }>;
 
 /** #R2 sibling "elevated" LEVEL (= cuts.amber, a level — never collapse with the `RERISK_DEADBAND` distance). The badge
- *  reads `LEG_SENSITIVITY`-scaled sibling danger (`ownDanger`) while the board paints plain, so they may disagree by design. */
+ *  reads `LEG_SENSITIVITY`-scaled sibling danger (`ownDanger`), the same number the ledger paints. */
 export const CONC_THRESHOLD = concThresholdOf(DANGER_CUTS);
 
 /** #R2 elevated level at `cuts` — `shareArm` passes its own; `CONC_THRESHOLD` = this at `DANGER_CUTS`. */

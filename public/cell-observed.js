@@ -53,8 +53,8 @@ export function isUnmeasured(cell) {
 
 /** Scenario payloads fill a member that has no data as `calm` with `lag: "NO-DATA"`, which counts as
  *  lagging in the census. When that is ALL a cell rests on, rewrite it to the live path's shape (every
- *  member absent, no severity) so one predicate and one glyph serve both. A member the scenario sets is
- *  not such a fill, so its cell comes back unchanged. `served` is `field.memberState`. */
+ *  member absent, no severity) so one predicate and one glyph serve both. A member the scenario sets to
+ *  AMBER or RED is not such a fill, so its cell comes back unchanged. Scenario payloads only. `served` is `field.memberState`. */
 export function withoutFilledCalm(cell, memberIds, served) {
   if (!cell || !(cell.N > 0) || censusOf(cell).fresh > 0) return cell;
   const ids = memberIds.filter((id) => served && served[id]);
