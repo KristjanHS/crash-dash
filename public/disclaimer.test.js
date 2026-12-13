@@ -205,14 +205,16 @@ describe("legal pages", () => {
       for (const name of [/Source: US Treasury/, /Source: Federal Reserve Board/, /Source: Deutsche Bundesbank/]) expect(attribution).toMatch(name);
     });
 
-    it("about.html names the same sources as the X-Data-Terms header, and no other feed", () => {
+    it("about.html names the sources a public run fetches, and no other feed", () => {
       const about = read("about.html").replace(/\s+/g, " ");
       const sources = about.match(/Free public sources only: (.*?)\. The credit/)?.[1];
       expect(sources).toBe(
-        "FRED (Federal Reserve Bank of St. Louis), the European Central Bank, the US Treasury, the Federal Reserve Board and the Deutsche Bundesbank",
+        "FRED (Federal Reserve Bank of St. Louis), the European Central Bank, the US Treasury and the Federal Reserve Board",
       );
-      const terms = readFileSync(new URL("../vercel.json", import.meta.url), "utf8").match(/Sources: ([^"]*)\."/)?.[1];
-      expect(terms).toBe("FRED (Federal Reserve Bank of St. Louis), ECB, US Treasury, Federal Reserve Board, Deutsche Bundesbank");
+      // The Bundesbank is credited on /attribution, but only probe scripts fetch it.
+      const feeds = readFileSync(new URL("../src/feed-ports.ts", import.meta.url), "utf8");
+      for (const m of ["ebp", "gsw", "treasury"]) expect(feeds).toContain(`from "./${m}.js"`);
+      expect(feeds).not.toContain("bundesbank");
     });
 
     it("about.html says a past band can be recomputed from revised data", () => {
