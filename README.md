@@ -15,6 +15,8 @@ it comes from the history before release, so you can't recount it here).
 
 ![The live overview page: the danger chain from score to band, above the seven family cards](docs/img/overview.png)
 
+![The danger ledger further down the same page: one row per sleeve, sorted by its own danger score, with one signal cell per indicator family](docs/img/danger-ledger.png)
+
 ## Quick start
 
 Needs Node 24 (`.nvmrc`).
@@ -63,7 +65,8 @@ Open [/overview](https://crash-dash-pearl.vercel.app/overview), no account neede
 which of the seven danger families are firing, and what lifted the band. It is scored after each weekday's US
 close and never trades.
 
-The screenshot is the live `/overview` at a 1280×800 viewport, captured by `npm run shot:readme`.
+The screenshots are the live `/overview` at a 1280×800 viewport and its danger ledger, captured by
+`npm run shot:readme`.
 
 ## How it was built
 

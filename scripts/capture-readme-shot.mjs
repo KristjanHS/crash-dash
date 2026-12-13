@@ -1,4 +1,5 @@
-// README screenshot: the live /overview page, first desktop viewport, written to docs/img/overview.png.
+// README screenshots of the live /overview page, written to docs/img/: overview.png (first desktop viewport) and
+// danger-ledger.png (the ledger alone; the pointer never enters it, so no cell tooltip is open).
 //
 //   npm run shot:readme                      # live deployment
 //   SHOT_URL=http://localhost:4321/overview npm run shot:readme   # mock preview (`npm run preview`)
@@ -10,6 +11,7 @@ import { DISMISS_KEY } from "../public/disclaimer.js";
 
 const URL_ = process.env.SHOT_URL || "https://crash-dash-pearl.vercel.app/overview";
 const OUT = fileURLToPath(new URL("../docs/img/overview.png", import.meta.url));
+const LEDGER_OUT = fileURLToPath(new URL("../docs/img/danger-ledger.png", import.meta.url));
 const MAX_BYTES = 400_000;
 
 let chromium;
@@ -30,11 +32,17 @@ try {
   const res = await page.goto(URL_, { waitUntil: "networkidle", timeout: 30_000 });
   if (!res || !res.ok()) throw new Error(`GET ${URL_} → HTTP ${res?.status() ?? "no response"}`);
   await page.screenshot({ path: OUT, fullPage: false });
-  const { size } = await stat(OUT);
-  console.log(`${URL_} → ${OUT} (${size} bytes)`);
-  if (size > MAX_BYTES) {
-    console.error(`FAILED: ${size} bytes exceeds the ${MAX_BYTES}-byte budget for a README image`);
-    exitCode = 1;
+  const ledger = page.locator("#dangerField");
+  // The skeleton has no signal cells: wait for a painted row, or an empty table gets photographed.
+  await ledger.locator("td.sig").first().waitFor({ timeout: 30_000 });
+  await ledger.screenshot({ path: LEDGER_OUT });
+  for (const out of [OUT, LEDGER_OUT]) {
+    const { size } = await stat(out);
+    console.log(`${URL_} → ${out} (${size} bytes)`);
+    if (size > MAX_BYTES) {
+      console.error(`FAILED: ${size} bytes exceeds the ${MAX_BYTES}-byte budget for a README image`);
+      exitCode = 1;
+    }
   }
 } catch (e) {
   console.error(`FAILED: ${e.message}`);
