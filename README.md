@@ -6,16 +6,22 @@ A daily market-danger gauge that says which risk-ladder rung to hold.
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/KristjanHS/crash-dash/badge)](https://scorecard.dev/viewer/?uri=github.com/KristjanHS/crash-dash)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+## ▶ [Open the live app](https://crash-dash-pearl.vercel.app/overview)
+
+No account needed. Scored after each weekday's US close.
+
+[![The live overview page: the danger chain from score to band, above the seven family cards](docs/img/overview.png)](https://crash-dash-pearl.vercel.app/overview)
+
+[![The danger ledger further down the same page: one row per sleeve, sorted by its own danger score, with one signal cell per indicator family](docs/img/danger-ledger.png)](https://crash-dash-pearl.vercel.app/overview)
+
+## How it is checked
+
 Agents write the code; I decide how it is checked. A separate agent reviews every finished change. Of the
 reviews with a recorded tally, 26% caught a Critical problem and another 64% an Important one
 ([how that is counted](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/outcomes.md#what-reviews-catch);
 it comes from the history before release, so you can't recount it here).
 
 [How it was built](docs/how-it-was-built.md) walks through five cases with their diffs.
-
-![The live overview page: the danger chain from score to band, above the seven family cards](docs/img/overview.png)
-
-![The danger ledger further down the same page: one row per sleeve, sorted by its own danger score, with one signal cell per indicator family](docs/img/danger-ledger.png)
 
 ## Quick start
 
