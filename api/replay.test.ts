@@ -91,6 +91,7 @@ describe("GET /api/replay", () => {
     expect(body.episodes).toHaveLength(EPISODES.length);
 
     for (const ep of body.episodes) {
+      expect(ep.rationale, "an episode note carries no index level").not.toMatch(/peak \d/);
       expect(ep).toMatchObject({
         id: expect.any(String),
         label: expect.any(String),
