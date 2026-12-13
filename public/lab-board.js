@@ -466,7 +466,8 @@ export function resolveField(d, model = dangerModel) {
   // `absentIds` (the family's dark roster ids) join the present members: the drill-down roster
   // must include the member an absent census count refers to (a member once counted `1 absent` on
   // the vl cell while missing from the panel entirely). decorateCell's relevance
-  // filter still scopes them per leg; memberState has no entry for them ⇒ they render `∅ absent`.
+  // filter still scopes them per leg; memberState has no entry for them ⇒ they read `absent`: counted, or
+  // listed as `∅` rows once `nameAbsentMembers` has run.
   for (const f of d.globalFamilies || [])
     membersByFamily[f.key] = [...(f.members || []).map((m) => m.id), ...(f.absentIds || [])];
   // id → normalised `fold` off the LIVE panel — the SAME `foldOf` the chip badge reads, so a
@@ -503,7 +504,7 @@ export function resolveField(d, model = dangerModel) {
  *  `clear()` on each rebuild is what stops a retired cell's panel outliving its cell. */
 const cellTips = new Map();
 
-/** Off: the drill-down counts the absent members, as the family tiles count their dark ones. */
+/** Off (/overview): the drill-down counts the absent members, as the family tiles count their dark ones. /lab lists them. */
 let nameAbsent = false;
 
 /** List the absent members by name from the next render on. */

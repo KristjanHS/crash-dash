@@ -25,7 +25,7 @@ import {
   observedNote,
   lagMark,
 } from "./cell-observed.js";
-import { resolveField } from "./lab-board.js";
+import { nameAbsentMembers, resolveField } from "./lab-board.js";
 
 /** `lab.css` with every CSS comment stripped: a comment naming a selector is not a rule. */
 const labStyleSansComments = () =>
@@ -486,5 +486,35 @@ describe("resolveField - the fold overlap clause survives the real board join", 
     expect(tip).toContain("carried by the hold window");
     // …but the overlap clause is absent, so its presence above is a measurement of the joined fold.
     expect(tip).not.toContain("is itself held by the fold");
+  });
+});
+
+// Last in the file: the switch stays on for the rest of the module's life.
+describe("resolveField - absent members are counted until a page asks for their names", () => {
+  const model = {
+    familyOfSignal: { vl: "volatility" },
+    memberRelevance: { R5: ["equity"] },
+    memberLabel: { R5: "VIX" },
+    memberWeight: { R5: { equity: 0.6 } },
+  };
+  const observed = { fresh: 0, lag: 0, absent: 1, absentIds: ["R5"] };
+  const cells = [{ family: "vl", cellState: "calm", M: 0, N: 1, observed, held: null }];
+  const d = {
+    globalFamilies: [{ key: "volatility", members: [], absentIds: ["R5"] }],
+    field: { band: null, held: null, memberState: {}, legRows: [{ sleeve: "equity", cells }] },
+  };
+  const tip = () => resolveField(d, model).legRows[0].cells[0].tip;
+
+  it("counts by default, lists after `nameAbsentMembers`", () => {
+    expect(tip()).toContain("+1 absent");
+    expect(tip()).not.toMatch(/R5|VIX/);
+    nameAbsentMembers();
+    expect(tip()).toContain("1 absent (R5 VIX)");
+  });
+
+  it("/overview never asks for them", () => {
+    const src = readFileSync(new URL("./overview.js", import.meta.url), "utf8");
+    expect(src).toContain("lab-board.js");
+    expect(src).not.toContain("nameAbsentMembers");
   });
 });

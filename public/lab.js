@@ -38,7 +38,7 @@ import { defaultEpisodeId } from "./exposure-view.js";
 import { SCENARIO_WALK_DAYS } from "./held-path.js";
 import { groupMetasByFamily } from "./picker-groups.js";
 import { INDICATOR_DESC } from "./indicator-desc.js";
-import { buildBandPanel, buildDangerField, buildQuadrant, buildScoreboard, buildStructureMap, cacheLast, cacheLastD, dangerModel, dfFootDefault, dangerFieldSkeletonHtml, breakerFootHtml, feedLagFoot, feedLagPanel, loadDangerModel, renderDangerField, renderQuadrant, renderScoreboard, renderStructureMap, resetScnMomentum, resolveField } from "./lab-board.js";
+import { buildBandPanel, buildDangerField, buildQuadrant, buildScoreboard, buildStructureMap, cacheLast, cacheLastD, dangerModel, dfFootDefault, dangerFieldSkeletonHtml, breakerFootHtml, feedLagFoot, feedLagPanel, loadDangerModel, nameAbsentMembers, renderDangerField, renderQuadrant, renderScoreboard, renderStructureMap, resetScnMomentum, resolveField } from "./lab-board.js";
 import { LAB_LOOKBACK } from "./lab-lookback.js";
 import { feedLagReduce, FEED_LAG_INIT } from "./feed-lag-panel.js";
 import { renderReader } from "./lab-reader.js";
@@ -63,6 +63,7 @@ if (!(await prefetchThenGate(BOOT_URLS, canViewPage, apiFetch))) {
   location.replace("/overview");
   await new Promise(() => {}); // hold the module while the navigation lands
 }
+nameAbsentMembers();
 
 
 const LOOKBACK = LAB_LOOKBACK; // the shared /api/lab?hist= key (lab-lookback.js) — one constant so the edge-cache key can never split
