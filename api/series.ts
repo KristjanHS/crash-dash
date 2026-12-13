@@ -636,6 +636,7 @@ async function dispersionSeries(
   limit: number,
 ): Promise<{ points: SeriesPointDTO[] }> {
   const { points: padded } = await gatedSeries(rd, indicator, limit, DISP_PAD);
+  if (padded.length === 0) return { points: [] }; // the confirm fold below throws on an empty history
   const cut = earlierCut(DISP_CORR, true, (rd.multiplierOf ?? resolveMultiplier)(indicator.id)); // DISP mult 1.0 ⇒ cut 0.75
   // The scorer masks a degenerate day's corr to NaN before ranking; mask the stored forced 0 back out
   // or the read-path p90 sits below the cron's.

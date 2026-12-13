@@ -321,6 +321,11 @@ describe("GET /api/series - DISP B2 deepener re-scored on read (2026-09-08)", ()
     return s;
   };
 
+  test("no stored history answers 200 without points", async () => {
+    const res = await withStore(new InMemoryStore(), () => GET(new Request("https://x/api/series?id=DISP")));
+    expect([res.status, ((await res.json()) as SeriesResponse).points]).toEqual([200, []]);
+  });
+
   test("the deepener fires on read at the warm-up boundary, and forced-0 rows are NOT observations", async () => {
     const body = await withStore(await seedDisp(), async () =>
       JSON.parse(await (await GET(new Request("https://x/api/series?id=DISP"))).text()) as SeriesResponse,
