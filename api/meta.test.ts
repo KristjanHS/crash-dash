@@ -159,7 +159,7 @@ describe("GET /api/history - vix/vix3m withheld from every body", () => {
 describe("GET /api/history - raw rows vs served body", () => {
   const hist = new InMemoryStore();
   const ALERTS = [
-    makeAlert({ vix: 18.5, vix3m: 20.1, ratio: 0.92, fallVelocity: -0.4 }),
+    makeAlert({ vix: 18.5, vix3m: 20.1, ratio: 0.92, fallVelocity: -0.4, degraded: [{ scope: "[log] SENTINEL", reason: "SENTINEL", effect: "trace" }] }),
     makeAlert({ date: "2026-06-26", firedAt: "2026-06-26T21:00:00.000Z", vix: 22, vix3m: 21, ratio: 1.05, fallVelocity: -1.2 }),
   ];
   const at = (req: Request) => historyView(req, () => hist);
@@ -173,10 +173,10 @@ describe("GET /api/history - raw rows vs served body", () => {
     ])) as [AlertRecord[], AlertRecord[]];
   });
 
-  test("the served body nulls only vix/vix3m/fallVelocity, row for row", () => {
+  test("the served body nulls only vix/vix3m/fallVelocity and the run log, row for row", () => {
     // The narrow history read drops the panel blob; newest first.
     const seeded = ALERTS.map(({ panelState: _p, ...a }) => a).reverse();
     expect(raw).toEqual(seeded);
-    expect(redacted).toEqual(seeded.map((a) => ({ ...a, vix: null, vix3m: null, fallVelocity: null })));
+    expect(redacted).toEqual(seeded.map((a) => ({ ...a, vix: null, vix3m: null, fallVelocity: null, degraded: null })));
   });
 });

@@ -110,9 +110,10 @@ export async function historyView(req: Request, storeOf: () => ReadStore): Promi
   return serveRedactable(storeOf().getRecentAlerts(limit), redactHistory);
 }
 
-/** The redacted `/history` rows: each row's VIXCLS/VXVCLS levels (and the velocity read off them) null; `ratio` (2-input) stays. */
+/** The redacted `/history` rows: each row's VIXCLS/VXVCLS levels (and the velocity read off them) null, and the run log
+ *  (`degraded`, free text) null; `ratio` (2-input) stays. */
 function redactHistory(alerts: AlertRecord[]): AlertRecord[] {
-  return alerts.map((a) => ({ ...a, vix: null, vix3m: null, fallVelocity: null }));
+  return alerts.map((a) => ({ ...a, vix: null, vix3m: null, fallVelocity: null, degraded: null }));
 }
 
 /**

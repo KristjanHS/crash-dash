@@ -615,8 +615,8 @@ function ordinal(n: number): string {
   return `${n}${t === 1 && h !== 11 ? "st" : t === 2 && h !== 12 ? "nd" : t === 3 && h !== 13 ? "rd" : "th"}`;
 }
 
-/** `rocText` overrides the ROC slot verbatim (`withholdExposureStats`'s "—"); absent ⇒ rendered off `arm.roc`. */
-function summarize(arm: ArmKey, fire: FireKey, posture: Posture | null, rocText?: string): string {
+/** `withheld` drops the credit statistics (percentile rank, ROC) from the sentence (`withholdExposureStats`). */
+function summarize(arm: ArmKey, fire: FireKey, posture: Posture | null, withheld = false): string {
   let credit: string;
   if (arm.degraded) {
     credit = "credit data insufficient";
@@ -626,12 +626,8 @@ function summarize(arm: ArmKey, fire: FireKey, posture: Posture | null, rocText?
       // The window is INTERPOLATED from `ARM_ROC_WINDOW`, never typed — this string reaches the
       // page and the push, so a retune of the constant must move it too (review finding 2026-07-31;
       // it read `bp/30d` while the same constant was already on the wire as `armRocWindow`).
-      rocText !== undefined
-        ? rocText
-        : arm.roc === null
-          ? "ROC n/a"
-          : `${arm.roc >= 0 ? "+" : ""}${Math.round(arm.roc * 100)}bp/${ARM_ROC_WINDOW}d`;
-    credit = `${arm.armed ? "credit stressed" : "credit calm"} (${pct}, ${roc})`;
+      arm.roc === null ? "ROC n/a" : `${arm.roc >= 0 ? "+" : ""}${Math.round(arm.roc * 100)}bp/${ARM_ROC_WINDOW}d`;
+    credit = `${arm.armed ? "credit stressed" : "credit calm"}${withheld ? "" : ` (${pct}, ${roc})`}`;
   }
   // Wording tracks the RULE: FIRE is GT's band now, and GT's amber sits above MA200, so
   // "above MA200" would read true on a fired day. Name the cut, don't restate a condition.
@@ -670,18 +666,18 @@ export function computeExposure(f1: SeriesPoint[], gt: SeriesPoint[]): ExposureR
 }
 
 /**
- * The redacted `/exposure` view of a served result (3.5b, ruled 2026-11-25): the F1 30d change is a statistic
- * over ONE licensed input, so `arm.roc` nulls and `summary` re-renders against the SAME posture with its ROC
- * slot "—" (the rest of the sentence — percentile rank, trend, posture — is unchanged). `fire.maSpread` nulls
+ * The redacted `/exposure` view of a served result: the F1 percentile rank and 30d change are statistics over ONE
+ * licensed input, so `arm.percentile` and `arm.roc` null and `summary` re-renders against the SAME posture without
+ * them (the rest of the sentence — credit state, trend, posture — is unchanged). `fire.maSpread` nulls
  * too: it is GT's persisted decision — ACWI's distance from its MA200, a statistic over a licensed level that
  * `/api/series` already withholds for GT — while `fire.fired` / `approaching` (the verdicts) stay. Pure; a copy.
  */
 export function withholdExposureStats<T extends ExposureResult>(served: T): T {
   return {
     ...served,
-    arm: { ...served.arm, roc: null },
+    arm: { ...served.arm, percentile: null, roc: null },
     fire: { ...served.fire, maSpread: null },
-    summary: summarize(served.arm, served.fire, served.posture, "—"),
+    summary: summarize(served.arm, served.fire, served.posture, true),
   };
 }
 

@@ -804,7 +804,7 @@ components:
           description: push OUTCOME (audit rank 1) — error text when a warranted push failed to deliver (pushedAt then null), else null
         degraded:
           type: [array, "null"]
-          description: persisted degrade trace (audit rank 6) — every degrade() feed fallback this run as {scope, reason, effect}; [] = fully live, null = pre-migration row
+          description: persisted degrade trace (audit rank 6) — every degrade() feed fallback this run as {scope, reason, effect}; [] = fully live, null = pre-migration row; always null on the served body
           items:
             type: object
             required: [scope, reason, effect]
@@ -1408,7 +1408,7 @@ components:
             approaching: { type: boolean, description: "pre-alert tier: not armed but 30d ROC ≥ ARM_ROC_APPROACH_BP (+28bp); always false when armed or degraded" }
             degraded: { type: boolean, description: true when F1 has < ARM_MIN_OBS points }
             level: { type: [number, "null"], description: "latest F1 HY-OAS level (%); null on the served body (redacted)" }
-            percentile: { type: [number, "null"], description: "trailing-window percentile RANK of the latest F1 value [0,1] — the fraction of the last ARM_RANGE_WINDOW observations at or below it; null on a flat window. NOT a position-in-range: a rank at cut c arms on ~(1−c) of days by construction, a range position has no such floor." }
+            percentile: { type: [number, "null"], description: "trailing-window percentile RANK of the latest F1 value [0,1] — the fraction of the last ARM_RANGE_WINDOW observations at or below it; null on a flat window and on the served body. NOT a position-in-range: a rank at cut c arms on ~(1−c) of days by construction, a range position has no such floor." }
             roc: { type: [number, "null"], description: "30d widening (value[last] − value[last−30]), OAS points; null on the served body (3.5b)" }
             asOf: { type: [string, "null"], format: date }
         fire:

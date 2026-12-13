@@ -45,9 +45,9 @@ function ordinal(n) {
   return `${n}${t === 1 && h !== 11 ? "st" : t === 2 && h !== 12 ? "nd" : t === 3 && h !== 13 ? "rd" : "th"}`;
 }
 
-/** Percentile fraction (0..1) → "34th pct", or the flat-window / n/a fallbacks. */
+/** Percentile fraction (0..1) → "34th pct", or "rank n/a" (a flat window, or not served). */
 function pctLabel(percentile) {
-  if (percentile === null || percentile === undefined) return "flat window";
+  if (percentile === null || percentile === undefined) return "rank n/a";
   return `${ordinal(Math.round(percentile * 100))} pct`;
 }
 

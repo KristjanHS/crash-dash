@@ -604,8 +604,8 @@ export type SubDangersDTO = SubDangers;
  *  posture/key shape can't drift from the engine (the AlertRecordDTO pattern); `asOf`
  *  is one of two hand-added envelope fields. Empty pre-first-cron DB ⇒ posture null.
  *  `thresholds` is the other: the served ARM/FIRE cuts (`EXPOSURE_THRESHOLDS`) the chip
- *  footnotes print, so `public/` holds no numeric copy of a cut (R1 seam ruling). 3.5b: `arm.roc` and `fire.maSpread`
- *  are null and `summary`'s ROC slot "—" on the served body (`withholdExposureStats`). */
+ *  footnotes print, so `public/` holds no numeric copy of a cut (R1 seam ruling). `arm.percentile`, `arm.roc` and
+ *  `fire.maSpread` are null and `summary` carries no credit statistics on the served body (`withholdExposureStats`). */
 export type ExposureResponse = ExposureResult & {
   asOf: string | null;
   thresholds: ExposureThresholds;

@@ -441,8 +441,9 @@ const unredacted = (count: Count): Count => (b) => (obj(b)?.redacted === true ? 
 
 /** The read endpoints that null redacted fields (`serveRedactable`, src/api/read-route.ts) → a count of non-null redacted fields. */
 export const REDACTED_URLS: readonly { key: string; path: string; count: Count }[] = [
-  { key: "status", path: "/api/status", count: (b) => nonNull(arr(obj(b)?.readings).filter((r) => isLicensedId(String(obj(r)?.indicatorId))), "value") },
-  { key: "history", path: "/api/history", count: (b) => nonNull(arr(b), "vix") },
+  { key: "status", path: "/api/status", count: (b) => nonNull(arr(obj(b)?.readings).filter((r) => isLicensedId(String(obj(r)?.indicatorId))), "value") + nonNull([obj(b)?.verdict], "degraded") },
+  { key: "history", path: "/api/history", count: (b) => nonNull(arr(b), "vix") + nonNull(arr(b), "degraded") },
+  { key: "exposure", path: "/api/exposure", count: (b) => nonNull([obj(b)?.arm], "level") + nonNull([obj(b)?.arm], "percentile") + nonNull([obj(b)?.arm], "roc") },
   { key: "series", path: `/api/series?id=${REDACTED_SERIES_ID}`, count: unredacted((b) => nonNull(arr(obj(b)?.points), "value")) },
   { key: "replay", path: "/api/replay", count: unredacted((b) => arr(obj(b)?.episodes).reduce((n: number, ep) => n + nonNull(arr(obj(ep)?.points), "price"), 0)) },
 ];

@@ -107,7 +107,7 @@ describe("GET /api/exposure", () => {
     expect(body.asOf).not.toBeNull();
   });
 
-  test("the raw F1 level, 30d ROC and GT's MA200 spread stay in the full body only — the wire gets arm.level/arm.roc/fire.maSpread null and summary's ROC slot \"—\", the rest unchanged", async () => {
+  test("the raw F1 level, percentile rank, 30d ROC and GT's MA200 spread stay in the full body only — null on the wire and absent from summary, the rest unchanged", async () => {
     store = new InMemoryStore();
     await seedF1(store as InMemoryStore, CALM_F1);
     await seedGT(store as InMemoryStore, [GT_CUT, GT_QUIET]);
@@ -116,17 +116,19 @@ describe("GET /api/exposure", () => {
     const r = JSON.parse(JSON.stringify(full)) as ExposureResponse;
     expect(r.arm.level).toBe(CALM_F1.at(-1));
     expect(a.arm.level).toBeNull();
-    // 3.5b: the F1 30d change (a statistic over ONE licensed input) — the full body carries it (non-vacuity), the served body does not.
-    const ROC_SLOT = /[+-]\d+bp\/\d+d/;
+    // The F1 rank and 30d change (statistics over ONE licensed input) — the full body carries them (non-vacuity), the served body does not.
+    const STATS = / \(\d+(st|nd|rd|th) pct, [+-]\d+bp\/\d+d\)/;
+    expect(r.arm.percentile).not.toBeNull();
     expect(r.arm.roc).not.toBeNull();
-    expect(r.summary).toMatch(ROC_SLOT);
+    expect(r.summary).toMatch(STATS);
+    expect(a.arm.percentile).toBeNull();
     expect(a.arm.roc).toBeNull();
-    expect(a.summary).toBe(r.summary.replace(ROC_SLOT, "—"));
+    expect(a.summary).toBe(r.summary.replace(STATS, ""));
     // GT's persisted decision IS ACWI's MA200 spread — a statistic over a licensed level (`/api/series` drops GT's decision too).
     expect(r.fire.maSpread).not.toBeNull();
     expect(a.fire.maSpread).toBeNull();
     expect(a.fire.fired).toBe(r.fire.fired); // the verdict stays
-    expect({ ...a, arm: { ...a.arm, level: r.arm.level, roc: r.arm.roc }, fire: { ...a.fire, maSpread: r.fire.maSpread }, summary: r.summary }).toEqual(r);
+    expect({ ...a, arm: { ...a.arm, level: r.arm.level, percentile: r.arm.percentile, roc: r.arm.roc }, fire: { ...a.fire, maSpread: r.fire.maSpread }, summary: r.summary }).toEqual(r);
   });
 
   test("approaching tier rides the DTO (E3 Decision 1)", async () => {

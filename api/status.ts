@@ -56,7 +56,7 @@ const passesRedaction = (id: string): boolean => !hidesLevel(id) && !isLicensedI
 export function redactStatus(raw: StatusResponse, licensedEstimates: { has(r: ReadingDTO): boolean }): StatusResponse {
   return {
     ...raw,
-    verdict: { ...raw.verdict, vix: null, vix3m: null, fallVelocity: null },
+    verdict: { ...raw.verdict, vix: null, vix3m: null, fallVelocity: null, degraded: null },
     readings: raw.readings.map((r) =>
       passesRedaction(r.indicatorId) && !licensedEstimates.has(r)
         ? r

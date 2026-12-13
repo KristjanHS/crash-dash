@@ -39,9 +39,9 @@ export async function GET(): Promise<Response> {
   return handle(getStore("ro", readEnv()));
 }
 
-/** The redacted response body: `arm.level` (the raw F1 HY-OAS print) nulled, `arm.roc` (the F1 30d change) nulled with
- *  `summary`'s ROC slot "—", and `fire.maSpread` (GT's ACWI-vs-MA200 spread) nulled (`withholdExposureStats`, 3.5b —
- *  statistics over ONE licensed input); the percentile, verdicts and posture stay. Pure — `serveRedactable`'s redact. */
+/** The redacted response body: `arm.level` (the raw F1 HY-OAS print) nulled, `arm.percentile` and `arm.roc` (the F1 rank
+ *  and 30d change) nulled and left out of `summary`, and `fire.maSpread` (GT's ACWI-vs-MA200 spread) nulled (`withholdExposureStats`, 3.5b —
+ *  statistics over ONE licensed input); the verdicts and posture stay. Pure — `serveRedactable`'s redact. */
 function redactExposure<T extends ExposureResult>(raw: T): T {
   const withheld = withholdExposureStats(raw);
   return { ...withheld, arm: { ...withheld.arm, level: null } };

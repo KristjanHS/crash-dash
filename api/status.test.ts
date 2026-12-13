@@ -107,7 +107,7 @@ const licStore = new InMemoryStore();
 await licStore.recordRun(
   [makeStoredReading("F1", { value: 4.2, delta20: 0.3 }), makeStoredReading("R1", { value: 1.5, delta20: 0.1 })],
   RUN_AT,
-  makeAlert({ vix: 18.5, vix3m: 20.1, ratio: 0.92, fallVelocity: -0.4 }),
+  makeAlert({ vix: 18.5, vix3m: 20.1, ratio: 0.92, fallVelocity: -0.4, degraded: [{ scope: "[log] SENTINEL-427.03", reason: "SENTINEL-427.03", effect: "trace" }] }),
 );
 const getLic = (req?: Request) => handle(() => licStore, req, { env: {}, freshness: noFreshness });
 
@@ -121,6 +121,13 @@ describe("GET /api/status - licensed values withheld from every body", () => {
       expect(byId.get("R1")).not.toHaveProperty("redacted");
       expect(body.verdict).toMatchObject({ vix: null, vix3m: null, fallVelocity: null, ratio: 0.92 });
     }
+  });
+
+  test("the run log is in the full body only", async () => {
+    expect(await (await full(() => licStore, { freshness: noFreshness })).text()).toContain("SENTINEL-427.03");
+    const served = await (await getLic()).text();
+    expect(served).not.toContain("SENTINEL");
+    expect((JSON.parse(served) as StatusResponse).verdict.degraded).toBeNull();
   });
 
   test("the full body (`statusBody`) carries F1 + verdict vix/vix3m — the fixture the redaction above bites on", async () => {
@@ -379,7 +386,7 @@ describe("GET /api/status - served body = redactStatus(raw body)", () => {
           "coincident": "GREEN",
           "creditDwellCloses": null,
           "date": "2026-06-25",
-          "degraded": [],
+          "degraded": null,
           "dialBand": null,
           "dialState": null,
           "dialTargetRung": null,

@@ -379,13 +379,15 @@ describe("c8 redacted fields", () => {
   const full: Record<string, unknown> = {
     status: { readings: [{ indicatorId: rosterStatusId, value: 1.5 }, { indicatorId: freeId, value: 4 }] },
     history: [{ vix: null }, { vix: 17 }],
+    exposure: { arm: { level: null, percentile: 0.97, roc: null } },
     series: { points: [{ value: 2 }] },
     replay: { episodes: [{ points: [{ price: null }] }, { points: [{ price: 3 }] }] },
   };
   /** The served shape (`serveRedactable`): redacted fields null, the off-roster row kept. */
   const redacted: Record<string, unknown> = {
     status: { readings: [{ indicatorId: rosterStatusId, value: null }, { indicatorId: freeId, value: 4 }] },
-    history: [{ vix: null }],
+    history: [{ vix: null, degraded: null }],
+    exposure: { arm: { level: null, percentile: null, roc: null } },
     series: { points: [{ value: 2 }], redacted: true },
     replay: { episodes: [{ points: [{ price: null }] }], redacted: true },
   };
@@ -403,6 +405,9 @@ describe("c8 redacted fields", () => {
   it("FAIL anon-leak per URL serving a non-null redacted field, and anon-http-<n>", async () => {
     expect(await c8(deps({ fetch: api((k) => full[k]) }))).toEqual({ ok: false, reason: REDACTED_URLS.map((u) => `${u.key}=anon-leak`).join(",") });
     expect(await c8(deps({ fetch: api((k) => (k === "history" ? full : redacted)[k]) }))).toEqual({ ok: false, reason: "history=anon-leak" });
+    // The run log alone is a leak: free text can quote any value.
+    const log: Record<string, unknown> = { ...redacted, history: [{ vix: null, degraded: [] }], status: { readings: [], verdict: { degraded: [] } } };
+    expect(await c8(deps({ fetch: api((k) => log[k]) }))).toEqual({ ok: false, reason: "status=anon-leak,history=anon-leak" });
     const http401 = REDACTED_URLS.map((u) => `${u.key}=anon-http-401`).join(",");
     expect(await c8(deps({ fetch: () => Promise.resolve(json({}, 401)) }))).toEqual({ ok: false, reason: http401 });
   });

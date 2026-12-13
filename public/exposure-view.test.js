@@ -144,9 +144,9 @@ describe("armChipModel", () => {
     });
   });
 
-  it("flat window / null ROC fall back to honest labels", () => {
+  it("null percentile / null ROC fall back to honest labels", () => {
     expect(armChipModel({ arm: { armed: false, degraded: false, percentile: null, roc: null } }).detail).toBe(
-      "flat window · ROC n/a",
+      "rank n/a · ROC n/a",
     );
   });
 });
