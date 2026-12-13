@@ -141,8 +141,8 @@ The problem. `scripts/publish-calibration-prod.sh` captured the publish step's o
 Under `set -euo pipefail`, a failing command substitution inside an assignment exits on the spot, so the
 print never ran. A publish that died left only a generic "publish failed" line in the ship log.
 
-What the agent did. The script had just been edited for start-up speed (`fa061a58a`). The capture bug was
-fixed in a separate commit, `dead712a5`:
+What the agent did. The script had just been edited for start-up speed (`5a9d0c957`). The capture bug was
+fixed in a separate commit, `fdcff1546`:
 
 ```diff
 -out="$("${TSX[@]}" scripts/backtest/publish-calibration.ts "$@" 2>&1)"; rc=$?
