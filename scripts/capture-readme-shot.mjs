@@ -31,10 +31,11 @@ try {
   await page.addInitScript((k) => localStorage.setItem(k, "1"), DISMISS_KEY);
   const res = await page.goto(URL_, { waitUntil: "networkidle", timeout: 30_000 });
   if (!res || !res.ok()) throw new Error(`GET ${URL_} → HTTP ${res?.status() ?? "no response"}`);
-  await page.screenshot({ path: OUT, fullPage: false });
   const ledger = page.locator("#dangerField");
-  // The skeleton has no signal cells: wait for a painted row, or an empty table gets photographed.
-  await ledger.locator("td.sig").first().waitFor({ timeout: 30_000 });
+  // Before either shot: only a cell with drill-down content carries `data-tip`, so neither the skeleton nor the
+  // "signals n/a" fallback grid is photographed.
+  await ledger.locator("td.sig[data-tip]").first().waitFor({ timeout: 30_000 });
+  await page.screenshot({ path: OUT, fullPage: false });
   await ledger.screenshot({ path: LEDGER_OUT });
   for (const out of [OUT, LEDGER_OUT]) {
     const { size } = await stat(out);
