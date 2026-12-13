@@ -1138,7 +1138,11 @@ function coverageClause(coverage, superGroup) {
 // A thin COMPOSER: the per-bar markup lives in the pure seam `sub-dangers.js` `pillarBarHtml`, which its own suite tests by import. Only
 // the ticks and `coverageClause` stay here — the clause because `leg-coverage-badge.test.js` lifts it
 // out of THIS file by regex, and the ticks because they are a per-render constant of the pair.
-function renderPillarBars(l) {
+// The bars sit beside the danger numeral, so they carry the same sensitivity: the longer bar ends where
+// the numeral says. The EW / SN columns keep the unscaled share. `showSn` false drops the S track (no leg has one).
+function renderPillarBars(l, showSn) {
+  const onDanger = (p) =>
+    p && p.kind === "scored" && typeof l.sensitivity === "number" ? { ...p, value: p.value * l.sensitivity } : p;
   const sd = l.subDangers || {};
   // `bandTicks`' `band` field REACHES the markup as a class, so each
   // hairline can take its own colour: a bright #f9a825 backdrop caps ANY light neutral near 1.9
@@ -1155,7 +1159,7 @@ function renderPillarBars(l) {
       clauses: [coverageClause(l.coverage, superGroup)],
       titles: BAR_TITLE[lbl],
     });
-  return `<span class="lg-bars">${bar("E", sd.earlyWarn, "EARLY-WARN")}${bar("S", sd.stressNow, "STRESS-NOW")}</span>`;
+  return `<span class="lg-bars">${bar("E", onDanger(sd.earlyWarn), "EARLY-WARN")}${showSn ? bar("S", onDanger(sd.stressNow), "STRESS-NOW") : ""}</span>`;
 }
 
 /** The feed-lag footnote under the ledger. The MARKUP lives in the pure seam
@@ -1291,7 +1295,7 @@ export function renderDangerField(field, d) {
     `<th class="col-sector" title="Exposure / sector - the leg's defining trait (short code, never colour)">Sector</th>` +
     `<th class="col-danger" title="Own-danger = max(EARLY-WARN, STRESS-NOW, gated TREND, capped OIL share) × this leg's sensitivity (how hard the leg takes the same signals: Semis 1.00, the defensive legs least) - the number the held pick reads and the board's sort key (rows run danger desc) · paired anatomy bars: E = EARLY-WARN, S = STRESS-NOW (fill = level, ticks = amber/red cuts) - side by side so you can read whether the two pillars agree">Danger` +
     // The bar axis stated ONCE, DERIVED from `BAR_FULL_SCALE` — never a second literal.
-    `<span class="col-axis">bars: full = ${Math.round(BAR_FULL_SCALE * 100)} (×100, absolute), numerals = leg's own scale</span></th>` +
+    `<span class="col-axis">full bar = ${Math.round(BAR_FULL_SCALE * 100)}, × the leg's sensitivity</span></th>` +
     `<th class="col-ew" title="EARLY-WARN pillar on this leg's own scale (100 = every input lit) + its 20-close speed arrow - forward-looking gauges (monthly/quarterly members), stress building before prices confirm">EW</th>` +
     (showSn ? `<th class="col-sn" title="STRESS-NOW pillar on this leg's own scale (100 = every input lit) + its 5-close speed arrow - live market stress hitting this leg right now">SN</th>` : "") +
     (showTrend ? `<th class="col-trend" title="CONFIRMING trend (uT) on this leg's own scale (100 = every input lit; a leg with little trend exposure tops out lower) - the 3rd term in max(EW, SN, gatedTrend, capped oil share). Bright = counting (EW or SN lit, so it counts toward danger; full weight once either reaches the floor); dimmed (n) = present but gated off; - = no live trend cell">Trend</th>` : "") +
@@ -1349,7 +1353,7 @@ export function renderDangerField(field, d) {
         `<span class="sleeve-name"${SLEEVE_ETF[l.sleeve] ? ` title="e.g. ${esc(SLEEVE_ETF[l.sleeve])}"` : ""}>${esc(l.sleeve)}</span>${concBadge}</td>` +
         `<td class="col-rgn" title="${esc(l.region)}">${esc(l.rgn)}</td>` +
         `<td class="col-sector" title="${esc(l.sector)}">${esc(l.sec)}</td>` +
-        `<td class="col-danger">${renderDangerNum(l)}${renderPillarBars(l)}</td>` +
+        `<td class="col-danger">${renderDangerNum(l)}${renderPillarBars(l, showSn)}</td>` +
         `<td class="col-ew">${renderEwSpeed(l)}${renderFamiliesLit(l, "earlyWarn")}</td>` +
         (showSn ? `<td class="col-sn">${renderSnSpeed(l)}${renderFamiliesLit(l, "stressNow")}</td>` : "") +
         (showTrend ? `<td class="col-trend">${renderTrend(l)}</td>` : "") +
@@ -1371,7 +1375,7 @@ export function renderDangerField(field, d) {
     })
     .join("");
 
-  const dark = darkLabels.length ? `<p class="df-unmeasured">Not measured here: ${esc(darkLabels.join(", "))}.</p>` : "";
+  const dark = darkLabels.length ? `<p class="df-unmeasured">Not measured for these legs: ${esc(darkLabels.join(", "))}.</p>` : "";
   setHTML(wrap, `<table class="df-grid" id="dfGrid"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>${dark}`);
   // Measure AFTER the write (the wrapper's clientWidth is stable, but the var must exist before the
   // reveal is first shown) and keep it true across orientation changes / window resizes.

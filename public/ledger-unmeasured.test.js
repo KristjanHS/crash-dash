@@ -72,7 +72,7 @@ describe("unmeasured is not calm", () => {
       expect(html).not.toContain("○");
       expect(heads(html)).toContain("cr");
       for (const gone of ["vl", "uT", "col-sn", "col-trend", "col-mode"]) expect(heads(html)).not.toContain(gone);
-      expect(html).toContain("Not measured here: volatility label, trend label.");
+      expect(html).toContain("Not measured for these legs: volatility label, trend label.");
     });
 
     it(`${kind}: one measured leg keeps the column; the dark legs draw ∅`, () => {
@@ -84,7 +84,7 @@ describe("unmeasured is not calm", () => {
       for (const kept of ["vl", "uT", "col-sn", "col-trend", "col-mode"]) expect(heads(html)).toContain(kept);
       expect(html.match(/○/g)).toHaveLength(2);
       expect(html.match(/sig sg-absent/g)).toHaveLength(2 * (LEGS.length - 1));
-      expect(html).not.toContain("Not measured here");
+      expect(html).not.toContain("Not measured for these legs");
     });
   }
 
@@ -126,6 +126,15 @@ describe("danger is scaled by the leg's sensitivity", () => {
     const scaled = order.map((s) => LEG_SENSITIVITY[s]);
     expect(scaled).toHaveLength(LEGS.length);
     expect(scaled).toEqual([...scaled].sort((a, b) => b - a));
+  });
+
+  it("the bar beside the numeral has the numeral's length, and there is no S track without a reading", () => {
+    const html = paint(payload("live"));
+    expect(html).not.toContain(">S<");
+    const health = html.split('<tr class="df-row').find((r) => r.includes(">Health<"));
+    const danger = health.slice(health.indexOf("col-danger"), health.indexOf("col-ew"));
+    const width = (danger.match(/lg-bar-fill[^>]*data-css-width="([\d.]+)/) ?? [])[1];
+    expect(Number(width)).toBe(Math.round(40 * LEG_SENSITIVITY.Health));
   });
 
   it("keeps the served share when the model did not load", () => {
