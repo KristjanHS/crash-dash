@@ -477,7 +477,7 @@ export function buildNotification(
     /** GLOBAL-channel prints — rendered ONLY as the line a head-moved member's `est.` clause rides. */
     globalReadings?: Reading[];
   } = {},
-): { push: boolean; message: NtfyMessage; mail: NtfyMessage; lateSeen: DegradeEvent[] } {
+): { push: boolean; mailDue: boolean; message: NtfyMessage; mail: NtfyMessage; lateSeen: DegradeEvent[] } {
   // CHART-ONLY ids (`CHART_ONLY_IDS`, registry.ts) are persisted and charted but must NEVER reach
   // notify ("persist + chart, stay OFF
   // notify"). B.1 put VTP into `readings[]`, and the three structural reasons that keep it off the
@@ -507,7 +507,9 @@ export function buildNotification(
   // so they trigger THIS one — a no-push day would otherwise drop them for good (the next row no longer carries them).
   // Only the ones `last` did not already mark seen; `lateSeen` is the marker the IO shell records on THIS run's row.
   const { surface: priorLate, seen: lateSeen } = priorLateNotifyEvents(last?.degraded ?? null, last?.pushError != null);
-  const push = upwardPush || reassert || !!hold?.changed || priorLate.length > 0;
+  // A run-log line alone pushes to the owner only: the mail would have nothing to say.
+  const mailDue = upwardPush || reassert || !!hold?.changed;
+  const push = mailDue || priorLate.length > 0;
 
   // `lines` (the FULL per-reading list) is deliberately NOT read here — the console transcript
   // (`run-core.ts`) keeps it as the run receipt; the push carries `bodyBlock` below instead.
@@ -690,6 +692,7 @@ export function buildNotification(
   };
   return {
     push,
+    mailDue,
     message,
     // The subscribers' copy: the move and the guidance only. Readings, estimates and run-log lines stay in the owner's push.
     mail: { ...message, body: `${transitionLine}${guidanceNote}\nOpen the dashboard for details.\n${tail}` },

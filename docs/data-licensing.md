@@ -29,7 +29,7 @@ The FRED, Federal Reserve, ECB and Bundesbank requests send a `User-Agent` namin
 | Service | Use | Module | Key |
 |---|---|---|---|
 | ntfy (`ntfy.sh`) | Push notification of the alert band | `src/ntfy.ts` | `NTFY_TOPIC` (the topic name is the shared secret) |
-| Brevo | Optional email of the same push to subscribers | `src/email.ts` | `BREVO_API_KEY` |
+| Brevo | Optional short email to subscribers when a push goes out: the band move and guidance, no readings | `src/email.ts` | `BREVO_API_KEY` |
 
 ## What is stored
 

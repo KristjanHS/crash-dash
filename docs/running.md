@@ -90,8 +90,8 @@ browser can open:
 - the holdings journal (`/journal`), a private log of which ladder leg you hold and how much cash sits beside
   it, with a snapshot of what the dial said at the time. Row-level security limits each row to its owner.
 
-Email alerts come from subscribing on `/subscribe`, not from signing in: each band push also goes by email,
-through Brevo, to every subscribed address (`src/email.ts`). Nothing is sent unless both `BREVO_API_KEY` and
+Email alerts come from subscribing on `/subscribe`, not from signing in: each band push also sends a short
+mail without readings, through Brevo, to every subscribed address (`src/email.ts`). Nothing is sent unless both `BREVO_API_KEY` and
 `EMAIL_FROM` are set; without them `sendBandEmail` logs a warning and skips the send.
 
 The `/api` reads serve the same redacted body whether or not you are signed in.

@@ -280,7 +280,7 @@ async function pruneShadowedOnCron(ctx: RunBase): Promise<void> {
 export async function persistRun(
   ctx: RunBase,
   alert: AlertRecord,
-  notification: { push: boolean; mail: NtfyMessage },
+  notification: { mailDue: boolean; mail: NtfyMessage },
   storedReadings: StoredReading[],
   trackStoredReadings: StoredReading[],
   { globalStoredReadings, downsideStoredReadings, rsStoredReadings, sbStoredReadings }: StoredRows,
@@ -388,7 +388,7 @@ export async function persistRun(
   // Email fan-out — placed AFTER recordRun (persist first; a hanging Brevo could hit maxDuration). Runs only
   // after a DELIVERED push (a failed push re-asserts next run, so no subscriber gets a band the owner didn't).
   // Own try/catch (best-effort).
-  if (bandMailDue(notification.push, alert.pushedAt, ctx.opts.forceEmail)) {
+  if (bandMailDue(notification.mailDue, alert.pushedAt, ctx.opts.forceEmail)) {
     try {
       const recipients = await ctx.store.listSubscriberEmails();
       const r = await ctx.notify.sendBandEmail(notification.mail, recipients, { env: ctx.env });

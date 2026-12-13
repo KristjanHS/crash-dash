@@ -437,8 +437,9 @@ describe("buildNotification", () => {
   const CAPE = "[tail.cape] F7 skipped - unsettled at the run hard deadline";
 
   test("the last run's late-notify seed-tail degrade triggers this push and names its reason", () => {
-    const { push, message } = quiet(lateRow([{ reason: CAPE, effect: "notify" }]));
+    const { push, mailDue, message } = quiet(lateRow([{ reason: CAPE, effect: "notify" }]));
     expect(push).toBe(true);
+    expect(mailDue, "the run log alone mails no subscriber").toBe(false);
     expect(message.body).toContain(`\n[!] last run's seed tail: ${CAPE}`);
   });
 
@@ -446,7 +447,8 @@ describe("buildNotification", () => {
     const now: DegradeEvent = { scope: "[now-scope]", reason: "now-reason 17.3", effect: "notify" };
     const last = lateRow([{ reason: CAPE, effect: "notify" }]);
     const f1: Reading = { ...mkReading("F1", "FIN", "RED"), level: 3.14159 };
-    const { message, mail } = buildNotification(last, "WARNING", undefined, undefined, [f1], "2026-06-26", { degradeEvents: [now] });
+    const { mailDue, message, mail } = buildNotification(last, "WARNING", undefined, undefined, [f1], "2026-06-26", { degradeEvents: [now] });
+    expect(mailDue).toBe(true);
     expect(message.body).toContain("3.14");
     expect(message.body).toContain(`\n[!] last run's seed tail: ${CAPE}`);
     expect(mail).toEqual({
