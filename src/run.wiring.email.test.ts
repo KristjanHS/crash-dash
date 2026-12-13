@@ -1,6 +1,7 @@
 /** The subscribers' band mail: when it goes out and to whom. */
 import { describe, expect, test } from "vitest";
 import type { InMemoryStore } from "./store-memory.js";
+import type { DegradeEvent } from "./store.js";
 import { REASSERT_AFTER_DAYS } from "./ladder.js";
 import { SEED_TAIL_SCOPE } from "./run-seeds.js";
 import { f1RedBothLegs, fakeFeeds, fakeNotify, fredMock, installRunTestHooks, runCycleWith } from "./run.test-helpers.js";
@@ -19,7 +20,9 @@ describe("email fan-out", () => {
     const feeds = criticalFeeds();
     // Non-null carry: only then can "the provisional block never ran" be told apart from "reset to null".
     const carried = new Date(Date.now() - (REASSERT_AFTER_DAYS + 1) * 86_400_000).toISOString();
-    await store.recordAlert(makeAlert({ level: "OK", provisionalPushedAt: carried }));
+    // Last night's late seed failure rides this band push; the run log is the owner's, so the mail leaves it out.
+    const degraded: DegradeEvent[] = [{ scope: SEED_TAIL_SCOPE, reason: "NTFS aborted", effect: "trace", late: "notify" }];
+    await store.recordAlert(makeAlert({ level: "OK", provisionalPushedAt: carried, degraded }));
     store.subscribers.push("a@x.test", "b@x.test");
     // The fan-out is driven through a REJECTING seam: `sendBandEmail` never throws in prod (it
     // swallows), so this is the belt — a thrown seam leaves the alert row and push_error untouched.
@@ -42,6 +45,7 @@ describe("email fan-out", () => {
     const pushed = notify.pushNtfy.mock.calls[0]![0];
     expect(msg).toEqual({ ...pushed, body: expect.stringContaining("\nOpen the dashboard for details.\n") });
     expect(pushed.body).not.toContain("Open the dashboard");
+    expect([pushed.body.includes("NTFS"), msg.body.includes("NTFS")]).toEqual([true, false]);
     expect(recipients).toEqual(["a@x.test", "b@x.test"]);
 
     // forceEmail (Stage 5 verify switch): a same-band re-run with the flag mails the current band, pushes nothing.
