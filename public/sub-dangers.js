@@ -199,7 +199,7 @@ export function exoGlyph(g1State, floor = 0) {
       glyph: "▶",
       band: "g",
       title:
-        "WTI not reporting - this glyph reads WTI only; OVX is not shown here and may still be adding danger to every leg",
+        "WTI not reporting - this glyph reads WTI only; oil volatility is not shown here and may still be adding danger to every leg",
     };
   if (g1State === "lit")
     return {
@@ -217,7 +217,7 @@ export function exoGlyph(g1State, floor = 0) {
     glyph: "▶",
     band: "g",
     title:
-      "WTI calm - this glyph reads WTI only; OVX is not shown here and may still be adding danger to every leg",
+      "WTI calm - this glyph reads WTI only; oil volatility is not shown here and may still be adding danger to every leg",
   };
 }
 

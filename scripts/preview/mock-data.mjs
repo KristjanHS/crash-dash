@@ -368,7 +368,7 @@ const US_FAMILIES = [
     desc: "Leading: HY/IG credit-spread stress — spreads widening from their trough (widening = risk-off); stress shows here first." },
   { key: "rates", label: familyLabelOf("rates"), ids: ["R1", "R2", "R3", "R4", "R7", "R6"],
     note: "US Treasury curve + MOVE bond-vol — no Bund/JGB.",
-    desc: "Leading: interest-rate / term-structure stress — curve inversion / rate shock + bond-vol (MOVE) (inverted polarity — lower/negative = worse)." },
+    desc: "Leading: interest-rate / term-structure stress — curve inversion / rate shock + bond-market volatility (inverted polarity — lower/negative = worse)." },
   { key: "valuation", label: familyLabelOf("valuation"), ids: ["ECY"],
     note: "ECY (excess CAPE yield, GT trend-gated) — RED only when expensive AND trend-broken; F7 CAPE stays a CONTEXT card.",
     awaiting:
@@ -381,7 +381,7 @@ const US_FAMILIES = [
     desc: "Coincident fear + leading complacency: the realized/implied volatility regime (VIX level, term structure) folded with stretched-positioning warnings — acceleration, suppressed vol, duration-of-calm (fires in CALM markets too)." },
   { key: "cross-asset", label: familyLabelOf("cross-asset"), ids: ["CG"],
     note: "US proxy (copper/gold) — dispersion + FX-haven legs are global-only.",
-    desc: "Coincident risk-on/risk-off across assets: safe-haven demand (FX haven + copper/gold) plus the breadth of a systemic, all-regions-falling move (dispersion) — havens bid + is stress broad or isolated." },
+    desc: "Coincident risk-on/risk-off across assets: safe-haven demand (in currencies and metals) plus the breadth of a systemic, all-regions-falling move (dispersion) — havens bid + is stress broad or isolated." },
   { key: "trend", label: familyLabelOf("trend"), ids: ["F4", "F5", "NVDA"],
     note: "US-tech proxies; can fire at market highs (F5 amber = 12-mo high & rising); F5/NVDA never RED.",
     desc: "Coincident: global trend + breadth (GT/GB) plus the US-tech proxies (F4/F5 + NVDA) of a big-tech drawdown — index vs trend + participation (real signal at bottoms, noisy at tops)." },

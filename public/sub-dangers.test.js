@@ -216,7 +216,7 @@ describe("exoGlyph - verdict 6 EXOGENOUS weather glyph from G1's confirmed state
   // negative: it would point the wrong way.
   it("never claims the exogenous FAMILY is quiet when only WTI is calm/absent", () => {
     for (const title of [exoGlyph("calm").title, exoGlyph(undefined).title]) {
-      expect(title).toContain("OVX");
+      expect(title).toContain("oil volatility is not shown here");
       expect(title).not.toMatch(/adds nothing|no exogenous danger claimed|no exogenous shock/);
     }
   });

@@ -9,7 +9,7 @@
  * ⚠ IT ASSERTS NOTHING THE SERVER DID NOT MEASURE. Same copy discipline as `observedNote`/`heldOf`:
  * every number here is served (`M`, `N`, the census counters, `held.member`/`held.closes`/`held.ageCloses`,
  * the weight table), the ordering is derived from served values, and no row explains WHY a member is
- * absent or held.
+ * absent or held. Absent members are COUNTED, and named only when the caller passes `nameAbsent`.
  *
  * ⚠ NO `title=` AND NO ⓘ ANYWHERE IN THIS MARKUP. The panel IS the tooltip; a `title=` inside it would
  * make `decorateHelp` inject a glyph into a hover surface, and a nested native tooltip would race the
@@ -90,15 +90,15 @@ function contribution(m) {
 /** The census + hold footer, as its own labelled line. Reuses `censusOf`/`heldOf` — the same
  *  normalisers, so the numbers and their defensive degrades are unchanged. Empty when the cell
  *  quantifies over no members (an all-zero census is not a measurement and must not print as one). */
-function footer(cell, unstamped, labels, members) {
+function footer(cell, unstamped, labels, members, nameAbsent) {
   const c = censusOf(cell);
   const total = c.fresh + c.lag + c.absent;
   if (total === 0) return "";
   // The census's `absent` counts the ENGINE roster (FAMILY_MEMBERS × leg-relevance), which is
   // NARROWER than the panel roster the rows above join against (the display family carries the
   // SLOW ids; the engine's does not) — so N absent rows above can stand beside a smaller count
-  // here. Naming the served `absentIds` is what makes the count investigable.
-  const absentNames = (c.absentIds || [])
+  // here. Naming the served `absentIds` (`nameAbsent`) is what makes the count investigable.
+  const absentNames = (nameAbsent ? c.absentIds || [] : [])
     .map((id) => (labels && labels[id] ? memberName({ id, label: labels[id] }) : id))
     .join(", ");
   const absentClause = c.absent > 0 && absentNames ? `${c.absent} absent (${esc(absentNames)})` : `${c.absent} absent`;
@@ -148,9 +148,10 @@ function foldLabel(folded) {
  *        `sev` is `ABSENT_SEV` for a member with no entry in that map.
  * @param {Record<string, string>} [labels] served `memberLabel` map (id → short name) — names the
  *        census footer's `absentIds`; omitted/missing ids degrade to the raw id, never to silence.
+ * @param {boolean} [nameAbsent] list the absent members by name; off, the fold and the census give their count only.
  * @returns {string} markup, or "" when there is nothing to drill into.
  */
-export function cellTipHtml(cell, members, unstamped, labels) {
+export function cellTipHtml(cell, members, unstamped, labels, nameAbsent = false) {
   if (!cell) return "";
   const fam = cell.family || "";
   // `N === 0` is the structural "this family does not apply to this leg" cell. It has no roster and
@@ -159,17 +160,21 @@ export function cellTipHtml(cell, members, unstamped, labels) {
   const rows = [...(members || [])].sort((a, b) => contribution(b) - contribution(a));
   const drivers = rows.filter(isDriver);
   const folded = rows.filter((m) => !isDriver(m));
-  // The fold shows the calm AND absent members with their weights: /lab prints a member's per-leg
+  // The fold shows the calm (and, with `nameAbsent`, the absent) members with their weights: /lab prints a member's per-leg
   // weight on no other surface, so folding them away without it would remove the only place the
   // weight table is legible.
-  const fold = folded.length
-    ? `<button type="button" class="ct-fold" aria-expanded="false">+${foldLabel(folded)} ▸</button>` +
-      `<div class="ct-folded" hidden>${folded.map(memberRow).join("")}</div>`
-    : "";
+  const listed = nameAbsent ? folded : folded.filter((m) => m.sev === "calm");
+  let fold = "";
+  if (listed.length)
+    fold =
+      `<button type="button" class="ct-fold" aria-expanded="false">+${foldLabel(folded)} ▸</button>` +
+      `<div class="ct-folded" hidden>${listed.map(memberRow).join("")}</div>`;
+  // Nothing to open: the count alone, not a button.
+  else if (folded.length) fold = `<div class="ct-census">+${foldLabel(folded)}</div>`;
   return (
     `<div class="ct-head">${esc(fam)} · ${esc(String(cell.M))}/${esc(String(cell.N))} firing</div>` +
     `<div class="ct-rows">${drivers.map(memberRow).join("")}</div>` +
     fold +
-    footer(cell, unstamped, labels, members)
+    footer(cell, unstamped, labels, members, nameAbsent)
   );
 }

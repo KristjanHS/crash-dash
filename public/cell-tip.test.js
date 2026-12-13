@@ -47,7 +47,7 @@ describe("cellTipHtml - reading order", () => {
   });
 
   it("an absent member folds but never borrows calm's glyph or word", () => {
-    const html = cellTipHtml(cell(), [m("R2", "absent", 0.8, "10y Δ")]);
+    const html = cellTipHtml(cell(), [m("R2", "absent", 0.8, "10y Δ")], false, undefined, true);
     expect(html).toContain("∅");
     expect(html).toContain("ct-absent");
     expect(html).not.toContain(">calm<");
@@ -90,15 +90,29 @@ describe("cellTipHtml - footer states only what the server measured", () => {
   // (no ids) keeps the bare count — never invented names.
   it("the census NAMES the served absentIds - labelled, raw-id fallback, silent when unserved", () => {
     const c = cell({ observed: { fresh: 2, lag: 0, absent: 1, absentIds: ["AT1"] } });
-    expect(cellTipHtml(c, [], false, { AT1: "CoCo" })).toContain(
+    expect(cellTipHtml(c, [], false, { AT1: "CoCo" }, true)).toContain(
       "observed 2 fresh · 0 lag · 1 absent (AT1 CoCo)",
     );
     // no label map (older /api/danger-model cache) → the raw id still names the member
-    expect(cellTipHtml(c, [])).toContain("1 absent (AT1)");
+    expect(cellTipHtml(c, [], false, undefined, true)).toContain("1 absent (AT1)");
     // pre-absentIds cached /api/lab response → the bare count, unchanged
     expect(
-      cellTipHtml(cell({ observed: { fresh: 2, lag: 0, absent: 1 } }), [], false, { AT1: "CoCo" }),
+      cellTipHtml(cell({ observed: { fresh: 2, lag: 0, absent: 1 } }), [], false, { AT1: "CoCo" }, true),
     ).toContain("observed 2 fresh · 0 lag · 1 absent");
+  });
+
+  it("without `nameAbsent` an absent member is counted in the fold and the census, and named in neither", () => {
+    const c = cell({ observed: { fresh: 1, lag: 0, absent: 1, absentIds: ["R6"] } });
+    const absent = m("R6", "absent", 0.8, "MOVE");
+    const mixed = cellTipHtml(c, [m("R1", "calm", 1, "10y−3m"), absent], false, { R6: "MOVE" });
+    expect(mixed).toContain("+1 calm · 1 absent ▸");
+    expect(mixed).toContain("R1 10y−3m");
+    expect(mixed).toContain("0 lag · 1 absent</div>");
+    expect(mixed).not.toMatch(/R6|MOVE/);
+    // Only absent members: nothing to open, so the count is not a button.
+    const alone = cellTipHtml(c, [absent], false, { R6: "MOVE" });
+    expect(alone).toContain("+1 absent</div>");
+    expect(alone).not.toMatch(/R6|MOVE|<button/);
   });
 
   // ⚠ Every `closes`/`ageCloses` literal below is a MADE-UP SERVED number, NOT a real hold window — the

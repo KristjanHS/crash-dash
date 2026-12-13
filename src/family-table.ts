@@ -79,7 +79,7 @@ export const US_FAMILIES = [
     // Don't add a member-order pin there; it would be vacuous by construction.
     ids: ["F1", "EBP", "F3", "F2"],
     note: "US$ spreads only - no EUR/EM credit.",
-    desc: "Leading: HY/IG credit-spread stress - spreads widening from their trough (widening = risk-off); stress shows here first.",
+    desc: "Leading: corporate credit-spread stress - spreads widening from their trough (widening = risk-off); stress shows here first.",
   },
   {
     key: "rates",
@@ -95,7 +95,7 @@ export const US_FAMILIES = [
     // roster with. (T5YIFR/T10YIE moved OUT to `valuation` — Stage B.)
     ids: ["R1", "R6", "R7", "R4", "R3", "R2", "R8"],
     note: "US Treasury curve + MOVE bond-vol - no Bund/JGB.",
-    desc: "Leading: interest-rate / term-structure stress - curve inversion / rate shock + bond-vol (MOVE) (inverted polarity - lower/negative = worse).",
+    desc: "Leading: interest-rate / term-structure stress - curve inversion / rate shock + bond-market volatility (inverted polarity - lower/negative = worse).",
   },
   {
     key: "valuation",
@@ -114,7 +114,7 @@ export const US_FAMILIES = [
     // `valuation` (the CONFIRM_TIERS.valuation stand-down buffer applies to them too).
     ids: ["ECY", "T5YIFR", "T10YIE"],
     note: "ECY (excess CAPE yield, GT trend-gated) - the weighted member, RED only when expensive AND trend-broken; T5YIFR/T10YIE inflation breakevens are rowless CONTEXT rows, dial-inert by construction; F7 CAPE stays a CONTEXT card.",
-    desc: "Leading: stretched equity valuation - ECY (excess-CAPE-yield, the weighted member) says a rich market has further to fall; the 5y5y forward and 10y breakeven inflation rates are rowless CONTEXT rows measuring the inflation wedge in that same discounting story, dial-inert by construction.",
+    desc: "Leading: stretched equity valuation - the weighted member says a rich market has further to fall; the 5y5y forward and 10y breakeven inflation rates are rowless CONTEXT rows measuring the inflation wedge in that same discounting story, dial-inert by construction.",
     // Set on US_FAMILIES ONLY — GLOBAL_FAMILIES shares this family object BY REFERENCE
     // (no `valuation` re-point branch exists), so it propagates to both sets for free.
     awaiting: "regional CAPE (EU / ex-US / EM): no keyless source. ECY covers US valuation only.",
@@ -132,14 +132,14 @@ export const US_FAMILIES = [
     // the dashboard's Volatility channel title (public/app.js `renderChannelCards`). Keep the
     // closing clause location-free: the SLOW legs' durable fact is display-only — filtered out
     // of `DIAL_FAMILIES` via `SLOW_INDICATOR_IDS` (danger-ladder.ts), absent from the dial.
-    desc: "Coincident fear: the realized/implied volatility regime - VIX level and VIX term structure. Slower bubble-state warnings (which fire in CALM markets too) belong to this family but are display-only - excluded from the dial score.",
+    desc: "Coincident fear: the realized/implied volatility regime - the level of implied volatility and its term structure. Slower bubble-state warnings (which fire in CALM markets too) belong to this family but are display-only - excluded from the dial score.",
   },
   {
     key: "cross-asset",
     label: "Cross-asset",
     ids: ["CG"],
     note: "US proxy (copper/gold) - dispersion + FX-haven legs are global-only.",
-    desc: "Coincident risk-on/risk-off across assets: safe-haven demand (FX haven + copper/gold) plus the breadth of a systemic, all-regions-falling move (dispersion) - havens bid + is stress broad or isolated.",
+    desc: "Coincident risk-on/risk-off across assets: safe-haven demand (in currencies and metals) plus the breadth of a systemic, all-regions-falling move (dispersion) - havens bid + is stress broad or isolated.",
   },
   {
     key: "trend",
@@ -148,14 +148,14 @@ export const US_FAMILIES = [
     // market-stress-level literature — treated as overfit risk.
     ids: ["SPCONC", "F5", "F4"],
     note: "US-tech proxies + broad-market concentration; F5/SPCONC now carry a full expanding-percentile band (RED at p95), worst-of into the trend family and the tech-confirmer dial.",
-    desc: "Coincident: global trend + breadth (ACWI trend / Global breadth) plus the US-tech proxies (SMH / QQQ/QQQE) of a big-tech drawdown and the broad-market concentration read (SPY/RSP) - index vs trend + participation (real signal at bottoms, noisy at tops).",
+    desc: "Coincident: global trend + breadth plus the US-tech proxies of a big-tech drawdown and the broad-market concentration read - index vs trend + participation (real signal at bottoms, noisy at tops).",
   },
   {
     key: "geopolitics",
     label: "Geopolitics",
     ids: ["G1", "OVX", "BRENT"],
     note: "auto: WTI spike + oil implied vol + Brent as a GEO-escalator input",
-    desc: "oil/commodity + geopolitical shock (WTI spike + OVX crude-oil implied vol + Brent ROC/level as a GEO-escalator input - Brent carries no leg weight).",
+    desc: "oil/commodity + geopolitical shock (WTI spike + crude-oil implied vol + Brent ROC/level as a GEO-escalator input - Brent carries no leg weight).",
   },
 ] satisfies readonly FamilyDef[];
 

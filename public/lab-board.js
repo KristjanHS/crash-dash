@@ -429,6 +429,7 @@ function decorateCell(cell, leg, memberState, membersByFamily, foldByMember, uns
     // Names the census footer's served `absentIds` — the engine-roster members behind the absent
     // count, which the panel roster above may not even list.
     labels,
+    nameAbsent,
   );
   const mark = absentMark(cell);
   // The cell's severity may come from the HOLD WINDOW rather than from today's reading, which
@@ -501,6 +502,14 @@ export function resolveField(d, model = dangerModel) {
  *  Held OUT of the grid markup so only the open panel's rows exist in the DOM (see the render site).
  *  `clear()` on each rebuild is what stops a retired cell's panel outliving its cell. */
 const cellTips = new Map();
+
+/** Off: the drill-down counts the absent members, as the family tiles count their dark ones. */
+let nameAbsent = false;
+
+/** List the absent members by name from the next render on. */
+export function nameAbsentMembers() {
+  nameAbsent = true;
+}
 
 /** Closes the open drill-down panel, if one is open. Assigned by `wireCellTip`; a no-op until the
  *  bench is built. `renderDangerField` calls it BEFORE refilling `cellTips`: the panel's markup is a
