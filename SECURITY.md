@@ -34,8 +34,8 @@ once a fix is live.
   themselves (Vercel, Supabase, ntfy). Report those to their owners.
 - The Supabase publishable (anon) key that the browser receives. It is public by design; row-level
   security is what guards the data.
-- Rows marked `redacted: true` in the public API. Leaving out those values is intended
-  (see "Live deployment" in `README.md`).
+- Answers and rows marked `redacted: true` in the public API, such as `/api/replay`. Leaving out those
+  values is intended: their sources do not allow republishing them.
 - The quality of the market signal. A wrong band or rung is a bug, not a vulnerability; open a normal
   issue.
 - Load, flood or denial-of-service testing against the live deployment, and automated scanner output

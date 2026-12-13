@@ -37,8 +37,8 @@ First tagged release. Everything below is in it.
 - A read API under `api/` (health, status, history, indicators, families, danger model, config, series,
   lab, exposure, replay), with its contract in `openapi.yaml` and a test that fails when the two drift.
 - Series whose owners bar redistribution are refused before any request (`REFUSED_SERIES`).
-- Redacted rows in the public API: `value` and `delta20` are null, `redacted` is true, and the row's state
-  is still served.
+- Redacted answers in the public API: a value whose source bars republishing is null and its row or answer
+  carries `redacted: true`. A redacted row still serves its state.
 
 ### Local development
 

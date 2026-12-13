@@ -204,5 +204,19 @@ describe("legal pages", () => {
       const attribution = read("attribution.html");
       for (const name of [/Source: US Treasury/, /Source: Federal Reserve Board/, /Source: Deutsche Bundesbank/]) expect(attribution).toMatch(name);
     });
+
+    it("about.html names the same sources as the X-Data-Terms header, and no other feed", () => {
+      const about = read("about.html").replace(/\s+/g, " ");
+      const sources = about.match(/Free public sources only: (.*?)\. The credit/)?.[1];
+      expect(sources).toBe(
+        "FRED (Federal Reserve Bank of St. Louis), the European Central Bank, the US Treasury, the Federal Reserve Board and the Deutsche Bundesbank",
+      );
+      const terms = readFileSync(new URL("../vercel.json", import.meta.url), "utf8").match(/Sources: ([^"]*)\."/)?.[1];
+      expect(terms).toBe("FRED (Federal Reserve Bank of St. Louis), ECB, US Treasury, Federal Reserve Board, Deutsche Bundesbank");
+    });
+
+    it("about.html says a past band can be recomputed from revised data", () => {
+      expect(read("about.html").replace(/\s+/g, " ")).toMatch(/Past days can be recomputed from the revised data/);
+    });
   });
 });
