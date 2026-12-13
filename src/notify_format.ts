@@ -110,7 +110,7 @@ function priorLateNotifyEvents(previous: DegradeEvent[] | null, lastPushFailed =
   const late = prior.filter((p) => p.late === "notify");
   return {
     surface: late.filter((e) => !marked.has(lateNotifyKey(e))),
-    seen: late.map((e) => ({ scope: LATE_NOTIFY_SEEN_SCOPE, reason: lateNotifyKey(e), effect: "trace" })),
+    seen: late.map((e) => ({ scope: LATE_NOTIFY_SEEN_SCOPE, reason: lateNotifyKey(e), effect: "trace", kind: "note" })),
   };
 }
 

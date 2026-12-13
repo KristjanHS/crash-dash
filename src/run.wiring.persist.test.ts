@@ -536,7 +536,7 @@ describe("EOD post-tail trace write (updateRunTrace)", () => {
     const NTFS_FAIL = "[input-series] NTFS seed non-live this run: aborted";
     await own.recordAlert(makeAlert({ degraded: [{ scope: SEED_TAIL_SCOPE, reason: NTFS_FAIL, effect: "trace", late: "notify" }] }));
     const feeds = fakeFeeds({ fetchNtfsSeries: () => Promise.reject(new Error("aborted")) });
-    const mark = { scope: LATE_NOTIFY_SEEN_SCOPE, reason: `${SEED_TAIL_SCOPE}: [input-series] NTFS`, effect: "trace" };
+    const mark = { scope: LATE_NOTIFY_SEEN_SCOPE, reason: `${SEED_TAIL_SCOPE}: [input-series] NTFS`, effect: "trace", kind: "note" };
     const tailLines = (n: ReturnType<typeof fakeNotify>) => n.pushNtfy.mock.calls.filter(([m]) => m.body.includes("last run's seed tail"));
     const n1 = fakeNotify();
     await runCycleWith(feeds, own, undefined, { notify: n1 });

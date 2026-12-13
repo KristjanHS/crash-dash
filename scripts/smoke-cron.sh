@@ -129,7 +129,7 @@ edge_fired_at() { # the same fact as the EDGE serves it — purge visibility, ne
     | python3 -c 'import sys,json; print(json.load(sys.stdin)["verdict"]["firedAt"])' 2>/dev/null || true
 }
 
-run_degrades() { # echoes one line per `degraded` scope on the alert_log row fired at $1 ("" when healthy)
+run_degrades() { # echoes one line per `degraded` scope on the alert_log row fired at $1 ("" when healthy); a `note` is no degrade
   set +x # ⛔ same service-key xtrace guard as fired_at
   # A degraded indicator is OMITTED from the run's readings by design (ECY 2026-08-11), so the id set
   # alone cannot tell omission from a feed another path writes; the run's own `degraded` trace can.
@@ -137,7 +137,7 @@ run_degrades() { # echoes one line per `degraded` scope on the alert_log row fir
   curl -fsS --connect-timeout 6 --max-time 12 \
     -H "apikey: $SUPABASE_SERVICE_KEY" -H "authorization: Bearer $SUPABASE_SERVICE_KEY" \
     "$SUPABASE_URL/rest/v1/alert_log?select=degraded&fired_at=eq.$ts&limit=1" 2>/dev/null \
-    | python3 -c 'import sys,json; [print(d.get("scope","?")) for d in (json.load(sys.stdin)[0]["degraded"] or [])]' 2>/dev/null \
+    | python3 -c 'import sys,json; [print(d.get("scope","?")) for d in (json.load(sys.stdin)[0]["degraded"] or []) if d.get("kind") != "note"]' 2>/dev/null \
     || echo "(degraded trace unreadable)"
 }
 # .replace("Z",..) so a Zulu-suffixed timestamp parses on Python < 3.11 (GH

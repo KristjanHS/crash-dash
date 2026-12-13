@@ -20,6 +20,7 @@
  * daily feed is legitimately several days behind on a Monday, and a weekly one (FXH / H.10) rides
  * a whole release cycle. The report FLAGS, it does not decide.
  */
+import { pathToFileURL } from "node:url";
 import { getStore, type AlertRecord, type StoredReading } from "../src/store.js";
 import { familyOf } from "../src/families.js";
 import type { State } from "../src/domain-types.js";
@@ -83,15 +84,15 @@ function printAlert(a: AlertRecord): void {
   console.log(`  dialBand   = ${a.dialBand ?? "(null — no dial / degraded run)"}   (raw regime band, pre-floor/lag)`);
   console.log(`  coincident = ${a.coincident}   finReds = ${a.finReds}   geoFlags = ${a.geoFlags}`);
   console.log(`  pushedAt   = ${a.pushedAt ?? "(silent)"}   pushError = ${a.pushError ?? "-"}`);
-  const deg = a.degraded;
-  if (deg === null) {
-    console.log("  degraded   = (null — pre-migration row; non-live feeds NOT recoverable)");
-  } else if (deg.length === 0) {
-    console.log("  degraded   = [] — every feed was LIVE this run");
-  } else {
-    console.log(`  degraded   = ${deg.length} feed(s) fell back to a stored/proxy vintage:`);
-    for (const d of deg) console.log(`      - ${d.scope} :: ${d.reason}`);
-  }
+  for (const line of degradedLines(a.degraded)) console.log(line);
+}
+
+/** The `degraded` block of the report; a `note` event is no fallback, so it is neither listed nor counted. */
+export function degradedLines(degraded: AlertRecord["degraded"]): string[] {
+  if (degraded === null) return ["  degraded   = (null — pre-migration row; non-live feeds NOT recoverable)"];
+  const deg = degraded.filter((d) => d.kind !== "note");
+  if (deg.length === 0) return ["  degraded   = [] — every feed was LIVE this run"];
+  return [`  degraded   = ${deg.length} feed(s) fell back to a stored/proxy vintage:`, ...deg.map((d) => `      - ${d.scope} :: ${d.reason}`)];
 }
 
 function printReadings(readings: StoredReading[], firedAt: string): void {
@@ -126,7 +127,9 @@ function printReadings(readings: StoredReading[], firedAt: string): void {
   }
 }
 
-main().catch((e) => {
-  console.error("trace-fired failed:", e instanceof Error ? e.message : e);
-  process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  main().catch((e) => {
+    console.error("trace-fired failed:", e instanceof Error ? e.message : e);
+    process.exit(1);
+  });
+}

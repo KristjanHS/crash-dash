@@ -471,14 +471,14 @@ describe("buildNotification", () => {
   const night = (prev: AlertRecord, tailFails: boolean | readonly string[]) => {
     resetDegradeLog();
     const out = quiet(prev);
-    for (const m of out.lateSeen) recordDegrade(m.scope, m.reason, "trace");
+    for (const m of out.lateSeen) recordDegrade(m.scope, m.reason, "trace", { kind: m.kind });
     const committed = drainDegradeLog();
     for (const r of tailFails === true ? [CAPE] : tailFails === false ? [] : tailFails) recordDegrade(SCOPE, r, "notify");
     const degraded = [...committed, ...drainLateDegrades()];
     resetDegradeLog();
     return { push: out.push, line: out.message.body.includes("last run's seed tail"), body: out.message.body, row: { level: "OK", degraded, nonLiveFamilies: [] } as unknown as AlertRecord };
   };
-  const MARK = { scope: LATE_NOTIFY_SEEN_SCOPE, reason: `${SCOPE}: [tail.cape] F7`, effect: "trace" };
+  const MARK = { scope: LATE_NOTIFY_SEEN_SCOPE, reason: `${SCOPE}: [tail.cape] F7`, effect: "trace", kind: "note" as const };
 
   // A chronic task's reason text changes night to night (variable error detail; rejected <-> deadline-skipped) - still one push.
   test.each([

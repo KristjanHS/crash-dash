@@ -123,8 +123,9 @@ export interface DegradeEvent {
    *  run's push decision, so `effect` is stored `trace` and this keeps the effect it was recorded with. The NEXT
    *  EOD push surfaces a `late: "notify"` event once (`priorLateNotifyEvents`, notify_format.ts). */
   late?: DegradeEffect;
-  /** Set on a `NoFreeSourceError` fallback (`degrade()`, or `recordDegrade`'s `kind`): by design, not an outage — outage counters skip it. Absent otherwise. */
-  kind?: "no-free-source";
+  /** `no-free-source`: a `NoFreeSourceError` fallback (`degrade()`, or `recordDegrade`'s `kind`): by design, not an outage — outage counters skip it.
+   *  `note`: a record kept for a later run; nothing fell back, so a list of the run's degrades leaves it out. Absent otherwise. */
+  kind?: "no-free-source" | "note";
 }
 
 /** One non-live roster member behind a `CoverageDegrade` — recorded at run time and served verbatim,

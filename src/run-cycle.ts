@@ -188,7 +188,7 @@ export async function runScoringCycle(clock: Clock, opts: RunCycleOptions): Prom
     assembleRun(runOpts);
   // The late-notify-seen markers ride THIS row (`degraded`, so above persistRun's drain) whether surfaced or
   // suppressed — the next run's dedupe key (`priorLateNotifyEvents`). Here, not in `assembleRun`: a re-derive twin never records them.
-  for (const m of notification.lateSeen) recordDegrade(m.scope, m.reason, "trace");
+  for (const m of notification.lateSeen) recordDegrade(m.scope, m.reason, "trace", { kind: m.kind });
   // `run_inputs`: the SAME opts object + the heads the dials folded, so a re-derive replays exactly what this run assembled.
   alert.runInputs = toRunInputs(runOpts, estimateRows);
 

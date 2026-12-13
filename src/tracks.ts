@@ -113,7 +113,7 @@ function logDegrade(event: DegradeEvent): void {
  *  exactly one caller in run-cycle-dial.ts: `coverage` (the `[coverage]` emitter's per-family non-live
  *  trace), so `/api/lab` can name the holding members without parsing the prose `scope`. An omitted
  *  key is ABSENT from the pushed event, so every other call site persists a byte-identical row.
- *  `kind` tags a no-free-source fallback recorded outside `degrade()`. */
+ *  `kind` tags a no-free-source fallback recorded outside `degrade()`, or a note that is no fallback. */
 export function recordDegrade(
   scope: string,
   reason: string,
