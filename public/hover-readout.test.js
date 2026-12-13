@@ -88,15 +88,16 @@ function node(tag, cls = "", extra = {}) {
 }
 
 /** One `svg.chart[data-chart-slot=i]` carrying the same layer `hoverLayer({chip:true})` emits. */
-function chartNode(slot) {
+function chartNode(slot, geo = CH) {
   const text = node("text", "", { getBBox: () => ({ x: 0, y: -8, width: 40, height: 10 }) });
   const chip = node("g", "hover-chip").append(node("rect"), text);
   const layer = node("g", "hover-layer").append(node("line", "xhair"), node("circle", "hover-dot"), chip);
   layer.setAttribute("visibility", "hidden");
   const svg = node("svg", "chart", {
     dataset: { chartSlot: String(slot) },
-    getBoundingClientRect: () => ({ left: 0, top: 0, width: CH.w, height: CH.h }),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: geo.w, height: geo.h }),
   });
+  svg.setAttribute("viewBox", `0 0 ${geo.w} ${geo.h}`); // the scrub reads its frame off this
   svg.setAttribute("data-chart-slot", String(slot));
   return svg.append(layer);
 }
@@ -135,9 +136,9 @@ beforeEach(() => {
 });
 
 /** A host with `n` charts + the `#hover-bar` stand-in, already wired. `details` is live. */
-function harness(details, { withBar = true } = {}) {
+function harness(details, { withBar = true, geo = CH } = {}) {
   const host = node("section", "zone zone-d");
-  const charts = details.map((_, i) => chartNode(i));
+  const charts = details.map((_, i) => chartNode(i, geo));
   host.append(...charts);
   let bar = null;
   if (withBar) {
@@ -182,7 +183,7 @@ describe("wireHoverReadout (the seam /overview was missing)", () => {
     const hovered = { n: 1, samples: [sample({ date: "2026-03-02", readout: "hovered" })] };
     const linked = { n: 1, samples: [sample({ x: 200, date: "2026-03-02" })] };
     const elsewhere = { n: 1, samples: [sample({ date: "2020-01-01" })] };
-    const { host, charts, layer, bar } = harness([hovered, linked, elsewhere]);
+    const { host, charts, layer, bar } = harness([hovered, linked, elsewhere], { geo: STACK_CH });
     // A 3-chart stack scrubs under STACK_CH, whose plot band is narrower than CH's: `lastX`
     // (CH's last sample) lands on STACK_CH's right margin and the plot gate hides it.
     host.fire("pointermove", { target: charts[0], clientX: STACK_CH.ml + plotW(STACK_CH) });
@@ -191,6 +192,15 @@ describe("wireHoverReadout (the seam /overview was missing)", () => {
     expect(layer(1).querySelector(".xhair").getAttribute("x1")).toBe("200");
     expect(layer(2).getAttribute("visibility")).toBe("hidden");
     expect(bar.textContent).toBe("hovered"); // ONE bar, the chart actually under the pointer
+  });
+
+  it("a lone chart drawn in the stacked frame scrubs under that frame - the sample under the pointer, not CH's", () => {
+    const samples = Array.from({ length: 101 }, (_, i) => sample({ x: i, date: `d${String(i).padStart(3, "0")}`, readout: `s${i}` }));
+    const { host, charts, bar } = harness([{ n: samples.length, samples }], { geo: STACK_CH });
+    for (const i of [10, 25, 75, 90]) {
+      host.fire("pointermove", { target: charts[0], clientX: STACK_CH.ml + (plotW(STACK_CH) * i) / 100 });
+      expect(bar.textContent).toBe(`s${i}`);
+    }
   });
 
   it("a null-primary sample paints NO dot - a floor-pinned dot over a gap is a phantom point", () => {

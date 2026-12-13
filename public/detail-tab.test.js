@@ -151,13 +151,17 @@ describe("detail-tab seam", () => {
     expect(h.setStates.at(-1)).toEqual(["zoneD", { details: [] }]);
   });
 
-  it("hideEmpty keeps the message for a failed fetch (null series) and for an indicator picked by hand", async () => {
+  it("hideEmpty keeps the message for a failed fetch (null series), an unserved member and an indicator picked by hand", async () => {
     const leg = harness({ legId: DEFAULT_LEG });
     delete leg.deps.legSlot;
     leg.deps.hideEmpty = true;
     leg.deps.fetchSeries = async (id) => (id === LEG_IDS[0] ? null : { points: [] });
     await renderDetailTab(leg.panel, leg.state, leg.deps);
     expect(leg.writes.at(-1).html.match(/No history yet for [^<]*? - /g)).toEqual([`No history yet for ${LEG_IDS[0]} label - `]);
+
+    leg.state.indicators = METAS.filter((m) => m.id !== LEG_IDS[1]); // a member the served list lacks
+    await renderDetailTab(leg.panel, leg.state, leg.deps);
+    expect(leg.writes.at(-1).html).toContain(`Unknown indicator "${LEG_IDS[1]}"`);
 
     const hand = harness({ indicatorId: LEG_IDS[0] });
     hand.deps.hideEmpty = true;

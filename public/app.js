@@ -884,7 +884,6 @@ async function renderBubbleTab(panel) {
 
   // Three charts ⇒ the flush stack frame, exactly as the detail tab's compare/leg stacks: each
   // chart names itself in the SVG head band and its legend is re-slotted below the whole stack.
-  // onScrub picks its scrub geometry off `details.length > 1`, so this MUST stay STACK_CH.
   const details = [];
   const legends = [];
   const blocks = charts.map((c, k) => {

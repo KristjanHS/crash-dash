@@ -194,10 +194,10 @@ export function wireHoverReadout({ host, bar: barEl, getDetails, timers = global
     if (!svg || !details) return bailHover();
     const own = details[Number(svg.dataset.chartSlot)];
     if (!own) return bailHover();
-    // Every stack chart renders the flush STACK_CH frame iff more than one entry is in the
-    // stack (msg slots included) — scrubIndex's letterbox correction reads g.w/g.h, so the
-    // scrub geometry MUST match the render geometry or the sample index comes back wrong.
-    const geo = details.length > 1 ? STACK_CH : CH;
+    // The frame is read off the drawn chart, never off the entry count: a lone leg chart still
+    // renders STACK_CH. scrubIndex's letterbox correction reads g.w/g.h, so the scrub geometry
+    // MUST match the render geometry or the sample index comes back wrong.
+    const geo = svg.getAttribute("viewBox") === `0 0 ${STACK_CH.w} ${STACK_CH.h}` ? STACK_CH : CH;
     const rect = svg.getBoundingClientRect();
     // Margins clamp, not hide (`[USER]` 2026-09-13, hit area re-expanded): `scrubIndex` clamps
     // a pointer over the y-label margins to the first/last sample so the edge datapoints are
