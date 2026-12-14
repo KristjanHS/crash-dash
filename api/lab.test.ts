@@ -812,10 +812,12 @@ describe("GET /api/lab - Stage 2b BAND drill-down (response.band)", () => {
       const body = await runWith(["VT"]); // R5 absent from the volatility roster
       const coverage = body.band!.floors.find((f) => f.id === "coverage")!;
       expect(coverage.level).toBe("WATCH");
-      // The synthetic row IS the family (no indicator behind it), and the note names the absent
-      // roster member — the display half of the claim, beside the level.
+      // The synthetic row IS the family (no indicator behind it). The full body's note names the absent
+      // roster member; R5 has no data, so the served note does not.
       expect(coverage.members.map((m) => m.id)).toEqual(["volatility"]);
-      expect(coverage.members[0]!.note).toContain("R5");
+      expect(coverage.members[0]!.note).not.toContain("R5");
+      const full = (await FULL()).band!.floors.find((f) => f.id === "coverage")!;
+      expect(full.members[0]!.note).toContain("computed without R5");
     });
   });
 });
@@ -1067,10 +1069,84 @@ describe("ewPctCell - a failed read or probe degrades to warmup and LOGS", () =>
   });
 });
 
+/** A store where every board member has printed GREEN: a scenario on it folds the whole roster. */
+async function printedStore(): Promise<InMemoryStore> {
+  const s = new InMemoryStore();
+  await s.recordRun([...new Set(GLOBAL_FAMILIES.flatMap((f) => f.ids))].map((id) => sr(id, "GREEN")), RUN_AT, makeAlert({}));
+  return s;
+}
+
+describe("GET /api/lab - an input with no data is counted, never named", () => {
+  const HAS = ["F3", "EBP", "R1", "R4"];
+  const DARK = [...new Set(GLOBAL_FAMILIES.flatMap((f) => f.ids))].filter((id) => !HAS.includes(id));
+  const seedHas = async (prior = makeAlert({})): Promise<void> => {
+    store = new InMemoryStore();
+    await store.recordRun(HAS.map((id) => sr(id, "GREEN")), RUN_AT, prior);
+  };
+  /** Every place in `v` that holds a dark id, as a value or a key; the scenario's own echo aside. */
+  const named = (v: unknown, at = ""): string[] => {
+    if (typeof v === "string") return DARK.includes(v) ? [`${at}=${v}`] : [];
+    if (Array.isArray(v)) return v.flatMap((x) => named(x, `${at}[]`));
+    if (v === null || typeof v !== "object") return [];
+    return Object.entries(v).flatMap(([k, x]) =>
+      at === "" && ["states", "members", "knobs"].includes(k) ? [] : [...(DARK.includes(k) ? [`${at}.{${k}}`] : []), ...named(x, `${at}.${k}`)]);
+  };
+  const read = async (q: string): Promise<LabResponse> => (await (await GET(new Request(`https://lab.test/api/lab${q}`))).json()) as LabResponse;
+
+  test.each(["", "?s=F3:RED", "?s=volatility:RED", "?s=F1:RED"])("'%s' names no dark input, and the full body does", async (q) => {
+    await seedHas();
+    expect(named(await FULL(new Request(`https://lab.test/api/lab${q}`))).length, "the scan sees them before the response rule").toBeGreaterThan(0);
+    expect(named(await read(q))).toEqual([]);
+  });
+
+  test("a dark member no scenario sets stays out of the fold; one set by hand counts", async () => {
+    await seedHas();
+    const credit = (b: LabResponse) => b.globalFamilies.find((f) => f.key === "credit")!;
+    const f3 = await read("?s=F3:RED");
+    expect(credit(f3).members.map((m) => m.id).sort()).toEqual(["EBP", "F3"]);
+    expect(Object.keys(f3.field.memberState!).sort()).toEqual([...HAS].sort());
+    const dark = (b: LabResponse) => b.globalFamilies.find((f) => f.key === "volatility")!;
+    expect(dark(f3).live).toBe(false);
+    const vol = await read("?s=volatility:RED");
+    expect(dark(vol)).toMatchObject({ live: true, state: "RED", members: [] });
+    const calm = await read("?s=");
+    expect(dark(vol).absent, "set by hand, so not absent").toBe(0);
+    const danger = (b: LabResponse) => Math.max(...b.field.legRows.map((l) => l.danger));
+    expect(danger(vol)).toBeGreaterThan(danger(calm));
+    store = await printedStore();
+    const whole = await read("?s=");
+    expect(credit(f3).absent).toBe(credit(whole).members.length - 2);
+    expect(dark(calm).absent).toBe(dark(whole).members.length);
+  });
+
+  // The store has no F1 and no VT, the two levels the cash breaker reads.
+  const ALL_RED = "F3:RED,EBP:RED,rates:RED,valuation:RED,cross-asset:RED,trend:RED,geopolitics:RED,tail:1";
+  test.each([
+    { name: "entry: from equity into cash", q: `?s=${ALL_RED}&walk=6`, prior: {}, first: "cash", last: "cash" },
+    { name: "exit: from cash back to equity", q: "?s=daysInCash:3&walk=12", prior: { r4Phase: "cash", r4EntryFiredAt: "2026-06-22T21:00:00.000Z" } as const, first: "reentry", last: "equity" },
+  ])("the walk reads the levels `overlays.r4` reads - $name", async ({ q, prior, first, last }) => {
+    await seedHas(makeAlert(prior));
+    const body = await read(q);
+    const path = body.walkPath!.map((p) => p.r4Phase);
+    expect(body.overlays.r4!.fields.find((f) => f.label === "phase")?.value).toBe(first);
+    expect(path[0]).toBe(first);
+    expect(path.at(-1)).toBe(last);
+  });
+
+  test("leaving dark members out raises a scenario's danger: they no longer dilute it as calm", async () => {
+    await seedHas();
+    const partial = await read("?s=F3:RED");
+    store = await printedStore();
+    const whole = await read("?s=F3:RED");
+    const semis = (b: LabResponse) => b.field.legRows.find((l) => l.sleeve === "Semis")!.danger;
+    expect(semis(partial)).toBeGreaterThan(semis(whole));
+  });
+});
+
 describe("GET /api/lab?s= - scenario path", () => {
   // Slice 2.1: the scenario path DOES read the store now (member history + held sleeve), so the
   // standing pin here is the one that survived: a COLD store must degrade, never 404.
-  test("valid ?s= → seeded scenario panel on an empty store (mode=scenario, no-store, no 404)", async () => {
+  test("valid ?s= → on an empty store only the family it sets is live (mode=scenario, no-store, no 404)", async () => {
     store = new InMemoryStore(); // empty — a scenario must degrade, not 404
     const res = await GET(new Request("https://lab.test/api/lab?s=credit:RED"));
     expect(res.status).toBe(200);
@@ -1079,7 +1155,7 @@ describe("GET /api/lab?s= - scenario path", () => {
 
     expect(body.mode).toBe("scenario");
     expect(body.states).toEqual({ credit: "RED" });
-    expect(body.liveFamilyCount).toBe(7); // all 7 live families seeded (valuation live via ECY, 2026-08-11)
+    expect(body.liveFamilyCount).toBe(1); // nothing has printed, so nothing but the set family folds
     expect(body.firingCount).toBe(1); // Credit red alone fires
     // Ledger Stage 2: `regime` rides every wire leg row (openapi enum calm|deter|stress|recov) — pinned
     // here on the empty store (nothing to inherit) so the assertion can't flake.
@@ -1192,7 +1268,8 @@ describe("GET /api/lab?s= - scenario path", () => {
     expect(body.states).toEqual({ credit: "RED" }); // (5) family key
     expect(body.members).toEqual({ F2: "AMBER" }); // (6) per-member override
     // …and the parsed members reach the panel (the override rule itself: families.test.ts).
-    expect(body.globalFamilies.find((f) => f.key === "credit")!.members.find((m) => m.id === "F2")!.state).toBe("AMBER");
+    const full = await FULL(new Request(`https://lab.test/api/lab?s=${encodeURIComponent(s)}`));
+    expect(full.globalFamilies.find((f) => f.key === "credit")!.members.find((m) => m.id === "F2")!.state).toBe("AMBER");
     expect(body.knobs).toEqual({
       tail: true, // (1)
       sustained: true, // (2)
@@ -1237,7 +1314,7 @@ describe("GET /api/lab?s= - R4 knobs (Stage 4)", () => {
   });
 
   test("daysInCash:20 on a receded (calm) dial → ratchet-snap back to equity", async () => {
-    store = new InMemoryStore();
+    store = await printedStore();
     // No family override ⇒ all-green ⇒ receded dial; a 20-day-old cash prior + cleared
     // tails ⇒ exit fires ⇒ idle-cash ratchet snaps straight to target (phase "equity").
     const res = await GET(new Request("https://lab.test/api/lab?s=daysInCash:20"));
@@ -2135,7 +2212,7 @@ describe("GET /api/lab - B-11: SLOW legs are DISPLAY-only, on both the live and 
   // that panel in its OWN field — additively, beside the display axis. Pins both B-11 halves, the
   // new field AND the neutrality claim (no scored field moves).
   test("a RED slow leg reddens the display axis only: `dialFamilies` and t1dial stay calm", async () => {
-    store = new InMemoryStore();
+    store = await printedStore();
     const calm = (await (await GET(new Request("https://lab.test/api/lab?s="))).json()) as LabResponse;
     const lit = (await (
       await GET(new Request("https://lab.test/api/lab?s=complacency-high:RED"))

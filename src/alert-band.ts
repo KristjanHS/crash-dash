@@ -823,7 +823,7 @@ export function buildLabBand(
   // it verbatim. Display only: the floor LEVEL is still `earlyWarnFires` (the per-member AND-gate,
   // OR across members), so nothing on the notify path moves. Falls back to the dial's `fastBreakEW`
   // when NO member reading is persisted (pre-detector row, or a run that dropped the price batch)
-  // so the row is never empty; the fallback keeps its original DB_SMH identity — no member
+  // so no empty row is built (a served one can be: ids with no data are left out of the answer); the fallback keeps its original DB_SMH identity — no member
   // reading exists to attribute it to.
   const ewMembers: LabBandMember[] = [];
   for (const id of EARLY_WARN_MEMBERS) {

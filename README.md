@@ -13,11 +13,14 @@ or by email when the level rises or the rung changes. It never trades; an alert 
 
 ## ▶ [Open the live app](https://crash-dash-pearl.vercel.app/overview)
 
-No account needed. Scored after each weekday's US close.
+No account needed. It shows today's alert level, which of the seven danger families are firing, and what
+lifted the level. Scored after each weekday's US close.
 
 [![The live overview page: the danger chain from score to band, above the seven family cards](docs/img/overview.png)](https://crash-dash-pearl.vercel.app/overview)
 
 [![The danger ledger further down the same page: one row per sleeve, sorted by its own danger score, with one signal cell per indicator family](docs/img/danger-ledger.png)](https://crash-dash-pearl.vercel.app/overview)
+
+`npm run shot:readme` captures both screenshots from the live page.
 
 ## Quick start
 
@@ -43,8 +46,7 @@ A real scoring run (`npm start`) also needs Docker for the local Supabase stack:
   that steps off the ladder entirely.
 - Pushes an alert band (OK, WATCH, WARNING, CRITICAL) to a phone through ntfy, and by email, when the band
   rises, the held rung changes, or a WARNING or worse has stood for 7 days.
-- Serves the reading on a public page (`/overview`) and a read API (`openapi.yaml`). It never trades;
-  an alert means "look closer".
+- Serves the reading on a public page (`/overview`) and a read API (`openapi.yaml`).
 
 ## How it works
 
@@ -60,15 +62,6 @@ those floors. A loud band does not move the position by itself.
 
 More detail: [running it](docs/running.md), [decoding a notification](docs/notifications.md),
 [indicators tracked](docs/indicators.md), [how the score works](docs/scoring.md), [glossary](docs/glossary.md).
-
-## Live deployment
-
-Open [/overview](https://crash-dash-pearl.vercel.app/overview), no account needed. It shows today's alert band,
-which of the seven danger families are firing, and what lifted the band. It is scored after each weekday's US
-close and never trades.
-
-The screenshots are the live `/overview` at a 1280×800 viewport and its danger ledger, captured by
-`npm run shot:readme`.
 
 ## How it was built
 
@@ -92,8 +85,9 @@ The worked trails, each with its diff and the check that guards it now, are in
 [docs/how-it-was-built.md](docs/how-it-was-built.md). They follow the same
 [plan, review and gate loop](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) as every other change.
 
-Outcomes, as shares of the commits an agent co-authored, from this repo's git history up to this
-README's last edit (`node scripts/outcome-stats.mjs`; `scripts/outcome-stats.test.ts` checks each figure against that history, locally: CI's shallow clone skips it):
+Outcomes, as shares of the commits an agent co-authored, up to this README's last edit.
+`node scripts/outcome-stats.mjs` computes them from the git history, and `scripts/outcome-stats.test.ts` checks
+the table against it. That test runs only locally, because CI's shallow clone lacks the history.
 
 | Outcome | Share | Definition |
 |---|---|---|
@@ -127,9 +121,10 @@ CI gates: workflows triggered on push / pull_request / merge_group; schedule- or
 - The geopolitical flags are set by hand in `config.json` and change only on a redeploy; only the oil-shock
   check on that channel is automatic.
 - The database-backed integration suite is not a CI gate: `integration.yml` runs on manual dispatch
-  only, so a push to main is checked by the unit suite and the notify-band oracle alone.
-- The code has no credit-spread, volatility-index or daily ETF/index-close source, so every indicator
-  built on those (`REFUSED_SERIES`, `NoFreeSourceError`) degrades.
+  only, so CI does not check a push to main against a database.
+- The code has no credit-spread, volatility-index, CAPE or daily ETF/index-close source, so every indicator
+  built on those (`REFUSED_SERIES`, `NoFreeSourceError`) degrades. Four of the seven families have no live
+  indicator that counts toward the score: volatility, cross-asset, trend and breadth, valuation and inflation.
 - One run per weekday at 22:00 UTC plus Saturday 05:00 UTC (`vercel.json`), so the band trails an
   intraday move by up to a trading day.
 - A worse indicator state confirms on the same close (only an improvement waits 2 clean closes,

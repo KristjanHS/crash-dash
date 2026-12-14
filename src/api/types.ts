@@ -168,7 +168,8 @@ export interface StatusResponse {
    * ⚠ ALL THREE ARE OPTIONAL, TOGETHER: the freshness read is its own store read and `/api/status`
    * degrades rather than 500s when it throws (the sibling envelope `api/lab.ts` uses), so a payload
    * that measured nothing omits them instead of serving `feedsLagging: 0` — which would read "all
-   * feeds current". They are emitted as a set or not at all, and `feedsLagging === laggingFeedIds.length`
+   * feeds current". They are emitted as a set or not at all, and `feedsLagging` ≥ `laggingFeedIds.length`
+   * (a feed with no observation is counted, not listed)
    * by construction (one expression produces both). The FE renders no pill when they are absent
    * (`feedsBehindPill`, public/feed-age-mark.js). `openapi.yaml` marks the same three optional.
    */

@@ -138,6 +138,14 @@ describe("diffusionText (public seam) === diffusionLabel (src/families.ts)", () 
     expect(diffusionText(present)).toBe(diffusionLabel(present));
   });
 
+  it("a scenario family whose hand-set inputs list no member reads `set by hand`; a carried one does not", () => {
+    const hand = { key: "volatility", live: true, coverageDegraded: false, members: [], absent: 0 };
+    expect(diffusionText(hand)).toBe("set by hand");
+    expect(diffusionText({ ...hand, absent: 2 })).toBe("set by hand (2 dark)");
+    expect(diffusionText({ ...hand, coverageDegraded: true, absent: 3 })).toBe("no members reporting (3 dark)");
+    expect(diffusionText({ ...hand, live: false, absent: 3 })).toBe("no members reporting (3 dark)");
+  });
+
   it("never prints a pair that reads as two independent populations (elevated >= red)", () => {
     // Non-vacuity guard for the nested-pair rule: the table must actually CONTAIN a case where
     // the two numbers differ, or the invariant would hold for an unrelated reason.

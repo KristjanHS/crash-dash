@@ -35,7 +35,7 @@ RED, and the dial reads families.
 
 ## The founding fast-track subset
 
-The live registry (`ALL_INDICATORS` in `src/registry.ts`, re-exported via `src/indicators.ts`) is the
+The live registry (`ALL_INDICATORS` in `src/registry.ts`) is the
 source of truth for how many indicators are tracked and which. No count is published here, because a
 hardcoded one rots. It spans the fast, slow-bubble, pension and bottom tracks (F3, F6–F13, G1, EBP, R6, R7, CG, VT, EURC, FXH,
 GT, GB, DISP, …). The tables below cover only the founding fast-track subset, grouped into
@@ -84,5 +84,5 @@ spreads) and R5 (VIX) are FRED ids whose owners bar redistribution, so `REFUSED_
 before any request and they degrade. The price ones (F4, F5) and R6 (MOVE, bond-market volatility;
 registry + fast confirmer) read daily closes, which the code has no source for, so they degrade too.
 The GEO channel is live as a hybrid of the auto G1 oil shock and manual flags (`geoBase` in
-`src/alert-band.ts`). Only F7 (CAPE valuation) is still a reserved seam. Term definitions live in the
+`src/alert-band.ts`). F7 (CAPE valuation) is a context card and is never scored. Term definitions live in the
 [glossary](glossary.md); the full rationale is in the [design doc](bigtech-crash-dashboard-design-v4.md) §4.

@@ -30,6 +30,8 @@
  *   `FamilyPanel` and all three producers set it), so it is seam-only and outside the parity table.
  * - Zero present members renders `no members reporting` — reachable, since `applyFamilyCarry`
  *   re-marks a fully dropped family live+firing with `members: []`.
+ * - The one wording with no server twin: a scenario family resting on inputs set by hand that have no
+ *   data lists no member, and reads `set by hand` (`isSetByHand`). The push never sees a scenario.
  *
  * ⚠ Input is the SERVED family panel — `f.members` and `f.absent` exactly as the server computed
  * them, never a display-pruned member list. The call site in `lab.js`
@@ -44,9 +46,15 @@ function isElevated(state) {
   return state === "AMBER" || state === "RED";
 }
 
+/** `true` for a live family with no member listed and full coverage: a scenario set its inputs by hand and they
+ *  have no data. A family carried from its last known state also lists none, but its coverage is degraded. */
+export function isSetByHand(f) {
+  return !!f && f.live === true && f.coverageDegraded === false && !(f.members || []).length;
+}
+
 /**
  * The diffusion label for a served family panel. Mirrors `diffusionLabel` (`src/families.ts`)
- * byte-for-byte; `diffusion-label.test.js` is the parity pin.
+ * byte-for-byte except `set by hand`; `diffusion-label.test.js` is the parity pin.
  */
 export function diffusionText(f) {
   const raw = f ? f.absent : undefined;
@@ -55,6 +63,7 @@ export function diffusionText(f) {
   const absent = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
   const members = (f && f.members) || [];
   const dark = absent === null ? " (? dark)" : absent > 0 ? ` (${absent} dark)` : "";
+  if (isSetByHand(f)) return `set by hand${dark}`;
   if (members.length === 0) return `no members reporting${dark}`;
   // `factor ?? id` — the browser twin of `distinctFactorCount` (src/geo-factor.ts), which the seam
   // cannot import. Same fallback, same nesting.

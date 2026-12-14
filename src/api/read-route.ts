@@ -6,6 +6,7 @@
 import { readEnv, type Env } from "../config.js";
 import { getStore, type ReadStore } from "../store.js";
 import { rejectUnknownParams, VINTAGE_HEADERS } from "./http.js";
+import { withoutNoDataIds } from "./no-data-ids.js";
 
 type HeaderMap = Readonly<Record<string, string>>;
 
@@ -16,7 +17,7 @@ export type RedactableOpts = { publicHeaders?: HeaderMap | (() => HeaderMap) };
 
 /**
  * The one response rule for a read whose body carries redactable fields. The handler builds the FULL body;
- * every request is served `redact(raw)` on `opts.publicHeaders` (default `VINTAGE_HEADERS`) — one shared edge copy,
+ * every request is served `redact(raw)`, its no-data inputs counted but not listed (`withoutNoDataIds`), on `opts.publicHeaders` (default `VINTAGE_HEADERS`) — one shared edge copy,
  * whatever headers the request carries. A `Response` from `bodyP` (a 404, a 400) passes through untouched.
  */
 export async function serveRedactable<T, R = T>(
@@ -27,7 +28,7 @@ export async function serveRedactable<T, R = T>(
   const raw = await bodyP;
   if (raw instanceof Response) return raw;
   const headers = typeof opts.publicHeaders === "function" ? opts.publicHeaders() : opts.publicHeaders;
-  return Response.json(redact(raw), { headers: headers ?? VINTAGE_HEADERS });
+  return Response.json(withoutNoDataIds(redact(raw)), { headers: headers ?? VINTAGE_HEADERS });
 }
 
 /** One read call past its query check: `params` = the request's query (null on a direct call without a request),

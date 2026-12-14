@@ -748,6 +748,15 @@ describe("computeFamilyPanelFromStates - scenario seeding rule", () => {
     expect(p.firingCount).toBe(1); // only credit fires
   });
 
+  test("a bridged curve with no data is dark: R8 drives the rates band, as on the live fold", () => {
+    const rates = (p: { families: FamilyPanel[] }) => p.families.find((f) => f.key === "rates")!;
+    const dark = rates(computeFamilyPanelFromStates({}, GLOBAL_FAMILIES, { R8: "RED" }, {}, {}, {}, new Set(["R1"])));
+    expect(dark.state).toBe("RED");
+    const ids = GLOBAL_FAMILIES.find((f) => f.key === "rates")!.ids.filter((id) => id !== "R1");
+    const live = rates(computeFamilyPanel(ids.map((id) => ({ id, state: (id === "R8" ? "RED" : "GREEN") as State })), GLOBAL_FAMILIES));
+    expect(dark.band).toEqual(live.band);
+  });
+
   test("no feedless family remains ⇒ the absent-able branch has no instance (premise pin)", () => {
     // Reds if a family goes feedless again — re-arm the absent-able tests with it.
     expect(US_FAMILIES.every((f) => f.ids.length > 0)).toBe(true);

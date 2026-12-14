@@ -41,6 +41,13 @@ describe("tileEmptyCopy (rung-3 stub reason)", () => {
     expect(tileEmptyCopy({ key: "credit" })).toBe("no live feed");
   });
 
+  it("says so when a scenario set the family by hand; a carried or dark family keeps the legacy copy", () => {
+    const hand = { key: "volatility", live: true, coverageDegraded: false, members: [] };
+    expect(tileEmptyCopy(hand)).toBe("set by hand");
+    expect(tileEmptyCopy({ ...hand, coverageDegraded: true })).toBe("no live feed");
+    expect(tileEmptyCopy({ ...hand, live: false })).toBe("no live feed");
+  });
+
   it("treats an empty `awaiting` as absent - never a dangling 'awaiting feed - '", () => {
     expect(tileEmptyCopy({ key: "valuation", awaiting: "" })).toBe("no live feed");
   });

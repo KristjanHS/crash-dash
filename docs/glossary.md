@@ -1,7 +1,7 @@
 # Glossary
 
 Plain-English definitions of the financial terms crash-dash uses. The app-specific scoring mechanics
-(confirmation buffer, danger dial, alert band) live in the
+(confirmation buffer, danger dial, alert band) are in
 [How the score works](scoring.md).
 
 **Credit spread** — the *extra* interest rate companies must pay to borrow, compared to the US
@@ -27,7 +27,7 @@ not always that one. It rises with the dial at once but steps down only after th
 for a couple of days, and it is then raised to the floor of any escalator that fired (such as a credit-spread
 blowout or a geopolitical flag), so the pushed band can sit above the dial's regime.
 
-**9-leg rotation ladder / held leg** — nine risk rungs from aggressive equities down to cash; the
+**9-leg rotation ladder / held leg** — nine risk rungs from aggressive to defensive equities; the
 danger field picks which rung ("held leg") to hold as danger shifts.
 
 **20d Δ (velocity)** — the change over the last 20 trading days. A spread can be *low but rising fast* —

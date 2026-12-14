@@ -120,9 +120,8 @@ describe("GET /api/status - the run-wide heartbeat and the per-feed pill are ind
     // F1 and F7 are the ONLY ids with a current stored observation ⇒ every other roster id is past
     // its own cut. This is the assertion a heartbeat-wired `feedsLagging` (0 here) cannot satisfy.
     expect(body.feedsLagging).toBe(CADENCE_OF.size - 2);
-    expect(body.laggingFeedIds?.length, "the tooltip ids ARE the counted set").toBe(body.feedsLagging);
-    expect(body.laggingFeedIds, "the two current feeds are not counted behind").not.toContain("F1");
-    expect(body.laggingFeedIds).not.toContain("F7");
+    expect(body.laggingFeedIds, "a feed with no observation is counted, never listed").toEqual([]);
+    expect(body.feedLag!.map((r) => r.id).sort(), "only the two feeds with data have a row").toEqual(["F1", "F7"]);
   });
 
   test("a reading's age follows the SERIES, not the older row the run wrote", () => {

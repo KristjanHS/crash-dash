@@ -121,20 +121,27 @@ interface ScenarioCtx {
   warn: (...args: unknown[]) => void;
 }
 
+/** The two readings the cash breaker takes its levels from, for a walk whose panel may hold neither. */
+const R4_LEVEL_CARRIERS: { members: { id: string; state: State }[] } = {
+  members: [{ id: "F1", state: "GREEN" }, { id: "VT", state: "GREEN" }],
+};
+
 /** `labBody`'s `?s=` branch: the scenario body off the parsed states/knobs. */
 async function scenarioBody(
   parsed: Exclude<ReturnType<typeof parseScenario>, { error: string }>,
   { scenarioStore, sharedStoreError, freshness, feedLag, freshnessMissing, walk, now, warn }: ScenarioCtx,
 ): Promise<LabResponse> {
+  // A member with no observation stays out unless the request sets it, exactly as the live board leaves it out.
+  const noData = new Set(feedLag.filter((n) => n.label === "NO-DATA").map((n) => n.id));
   // THREE panels: veto fields off frozen US_FAMILIES; the DIAL reduces against DIAL_FAMILIES; the
   // SERVED `globalFamilies` reduces against full GLOBAL_FAMILIES.
-  const usPanel = computeFamilyPanelFromStates(parsed.states, US_FAMILIES, parsed.members, LONG_LABEL_OF, LABEL_OF, FACTOR_OF);
+  const usPanel = computeFamilyPanelFromStates(parsed.states, US_FAMILIES, parsed.members, LONG_LABEL_OF, LABEL_OF, FACTOR_OF, noData);
   // DIAL_FAMILIES, not GLOBAL_FAMILIES: the scenario dial must reduce against the SAME table the
   // live path does (dial-assembly.ts drops the display-only SLOW legs) — scenario↔live parity.
-  const globalPanel = computeFamilyPanelFromStates(parsed.states, DIAL_FAMILIES, parsed.members, LONG_LABEL_OF, LABEL_OF, FACTOR_OF);
+  const globalPanel = computeFamilyPanelFromStates(parsed.states, DIAL_FAMILIES, parsed.members, LONG_LABEL_OF, LABEL_OF, FACTOR_OF, noData);
   // DISPLAY twin over the full table (assembleDial's `displayPanel` mirror): serving `globalPanel`
   // instead would drop the SLOW legs and break the `globalFamilies` parity pin (api/lab.test.ts).
-  const displayPanel = computeFamilyPanelFromStates(parsed.states, GLOBAL_FAMILIES, parsed.members, LONG_LABEL_OF, LABEL_OF, FACTOR_OF);
+  const displayPanel = computeFamilyPanelFromStates(parsed.states, GLOBAL_FAMILIES, parsed.members, LONG_LABEL_OF, LABEL_OF, FACTOR_OF, noData);
   // Scenario field runs the SAME engine inputs as live (live member history for hold / regime / ROC, live
   // prevTarget, live M5-gated held), substituting ONLY the `?s=` states at t — so `?s=`=today's
   // states deep-equals live UNCONDITIONALLY. History is never rewritten counterfactually.
@@ -223,8 +230,10 @@ async function scenarioBody(
       },
       {
         // Scenario-DERIVED readings: states from the display panel, R4 tail levels from the
-        // synthesized `hyOas`/`vt` knobs (every other level is 0 — states drive the rest).
-        readings: readingsFromPanels(displayPanel.families, walkAsOf, (id) =>
+        // synthesized `hyOas`/`vt` knobs (every other level is 0 — states drive the rest). The last
+        // entry carries both levels when the panel has no F1/VT; a reading already listed wins, and
+        // the family folds read `globalFamilies`, not this list.
+        readings: readingsFromPanels([...displayPanel.families, R4_LEVEL_CARRIERS], walkAsOf, (id) =>
           id === "F1" ? hyOas : id === "VT" ? vt : 0,
         ),
         lastPush: null,

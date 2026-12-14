@@ -21,7 +21,7 @@ two rows had rotted while nothing ran them: `src/run.ts` had become a short re-e
 uncovered branch is unreachable under vitest, and `src/fred.ts` branches measured 76.38 against a bar of 85.
 The `run.ts` row moved onto the three files its logic had moved to. Two coverage passes, one per vitest
 project, were rejected: the second pass overwrites the first pass's map, so files only the first touches
-would read 0%. Both reasons sit in a comment above the new step (`.github/workflows/ci.yml:93-106`).
+would read 0%. Both reasons sit in a comment above the new step in `.github/workflows/ci.yml`.
 
 ```diff
 -      - name: Test (unit — integration half self-skips without DB_TESTS=1 + creds)
@@ -47,7 +47,7 @@ floor of 55. The stable rows were tightened, and the loose ones now say they are
 What I decided. Every finished change is reviewed by a separate agent that did not write it. That review is
 what caught the false comment.
 
-The guard now. The CI step at `.github/workflows/ci.yml:107`, and the same thresholds at `make ship`
+The guard now. The `Test (unit + coverage gate …)` step in `.github/workflows/ci.yml`, and the same thresholds at `make ship`
 (`$COV` in `scripts/ship.sh`). The rule for the next re-measure sits in `vitest.config.ts:112-121`.
 
 ## 2. The notify-band oracle
@@ -76,8 +76,8 @@ What I decided. Where the push cuts sit is my call; the repo marks it a `[USER D
 (`docs/reference.md:41`). The scenario file states the rule for a mismatch: fix the scenario, never the
 production code (`scripts/simulate-notify.ts:212-214`).
 
-The guard now. `.github/workflows/ci.yml:110-114`, and `npm run check` runs it on every local check
-(`scripts/check.sh:62`). Its limit is written down: the simulator sets indicator states directly, so it never
+The guard now. The `Notify-band oracle` step in `.github/workflows/ci.yml`, and `npm run check` runs it on
+every local check (`scripts/check.sh`). Its limit is written down: the simulator sets indicator states directly, so it never
 touches the cut layer, and a green run proves nothing about a cut change (`.claude/rules/research-probes.md:31`).
 
 ## 3. Placeholders the deploy refuses to leave behind
@@ -105,7 +105,7 @@ enough, because the service-role key is also a JWT starting `eyJ`. So the stamp 
 ```
 
 What I decided. The repo is public, so no production value goes into git: `.env.example` holds placeholders
-only (`docs/reference.md:900`).
+only (`docs/reference.md:896`).
 
 The guard now. `scripts/stamp-deploy-config.test.ts` covers each refusal, including a service-role key, another
 project's key and a placeholder spelling that no token covers. After a deploy, `scripts/probe-prod-smoke.ts:10` checks that the served
@@ -153,7 +153,7 @@ fixed in a separate commit, `fdcff1546`:
 ```
 
 What I decided. A defect found along the way gets fixed in its own commit in the same session, never closed
-out as "pre-existing" (`CLAUDE.md:50`).
+out as "pre-existing" (`CLAUDE.md:49`).
 
 The guard now. `scripts/prod-writes-wiring.test.ts` makes its stub tools fail loudly and asserts that a
 failed publish exits 1 with the stub's error in its output. Restoring `; rc=$?` turns it red.

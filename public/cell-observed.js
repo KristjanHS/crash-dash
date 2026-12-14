@@ -51,8 +51,9 @@ export function isUnmeasured(cell) {
   return !!cell && cell.N > 0 && c.fresh + c.lag === 0 && c.absent > 0;
 }
 
-/** Scenario payloads fill a member that has no data as `calm` with `lag: "NO-DATA"`, which counts as
- *  lagging in the census. When that is ALL a cell rests on, rewrite it to the live path's shape (every
+/** A scenario can set a member that has no data to GREEN: it enters the member map as `calm` with
+ *  `lag: "NO-DATA"`, which counts as lagging in the census. `withoutNoDataIds` (src/api/no-data-ids.ts) drops
+ *  the entry from an answer, so only a body built without that step matches here. When that is ALL a cell rests on, rewrite it to the live path's shape (every
  *  member absent, no severity) so one predicate and one glyph serve both. A member the scenario sets to
  *  AMBER or RED is not such a fill, so its cell comes back unchanged. Scenario payloads only. `served` is `field.memberState`. */
 export function withoutFilledCalm(cell, memberIds, served) {

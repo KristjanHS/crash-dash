@@ -294,8 +294,10 @@ paths:
           required: false
           description: >-
             Scenario override — a comma-separated list of `key:value` segments.
-            Empty string is a valid all-green scenario (the client drops GREEN
-            families, so "everything calm" is `?s=`). SIX accepted segment
+            Empty string is a valid scenario, all green over the inputs that have
+            data (the client drops GREEN families, so "everything calm" is `?s=`);
+            an input with no data counts only when the request sets it or its
+            family. SIX accepted segment
             shapes, matched in this order:
             (1) `tail:0|1` and (2) `sustained:0|1` — R4 boolean knobs (`sustained`
             is retained for bookmarked URLs but no longer changes the path: NF-1(A)
@@ -1002,7 +1004,8 @@ components:
             OPTIONAL, and the three per-feed fields are emitted as a SET or not at all: the freshness
             read is its own store read, and a failure degrades this endpoint (it still serves the
             verdict) instead of 500ing. Absent means NOT MEASURED — never 0, which would claim every
-            feed is current. `feedsLagging` always equals `laggingFeedIds.length`.
+            feed is current. A feed with no observation is counted in `feedsLagging` but not listed, so the
+            count can exceed `laggingFeedIds.length`.
             PER-FEED pill: how many ids of `feedsTotal` are past THEIR OWN lag cut on THEIR OWN
             publication calendar (freshnessFrom, src/feed-lag.ts — the same per-id verdict /lab's board
             makes). Independent of the `lag` heartbeat above, which is one generic cut over the MAX
@@ -1010,7 +1013,7 @@ components:
         laggingFeedIds:
           type: array
           items: { type: string }
-          description: the ids counted by `feedsLagging` — the pill tooltip names them
+          description: the ids counted by `feedsLagging` that hold an observation — the pill tooltip names them
         feedsTotal:
           type: integer
           description: >-
@@ -1031,7 +1034,7 @@ components:
             renders "age now / healthy cut / deep-lag bar" without a second fetch. Distinct from
             /api/lab's `feedLag` (FeedLagNote, marked feeds only): this is the WHOLE roster. OPTIONAL
             and emitted with the pill fields — a degraded freshness read omits it rather than serving
-            a measurement-less roster. Lagging rows sort first.
+            a measurement-less roster. Lagging rows sort first. A feed with no observation has no row.
           items: { $ref: "#/components/schemas/FeedLagRow" }
         deployId:
           type: string
@@ -1750,7 +1753,8 @@ components:
             roster members that did NOT report this run ("dark") — the family's full id count
             minus `members.length`. Not derivable client-side, since `members` is already
             filtered to the present ids; without it the denominator shrinks silently. 0 on a
-            fully-reporting family and on a feedless stub.
+            fully-reporting family and on a feedless stub. A member a scenario sets by hand is not
+            absent, even when it has no data and `members` does not list it.
         band:
           type: object
           required: [state, firing, contribution, ids]
@@ -1784,7 +1788,8 @@ components:
           description: >-
             the dark ids behind `absent`, in roster order. Optional on the TS interface (many
             internal literals construct a panel), but ALWAYS emitted by the three producers, so
-            a served family carries it whenever `absent` is present.
+            a served family carries it whenever `absent` is present. May be shorter than `absent`:
+            an input with no observation is counted there and not listed here.
         coverageDegraded:
           type: boolean
           example: false
@@ -1885,7 +1890,8 @@ components:
           description: >-
             the member ids behind `absent`, in roster order — the /lab drill-down footnote names
             them so an absent count is investigable. Optional on the TS interface (literal churn,
-            the FamilyPanel.absentIds precedent) but always emitted by the engine.
+            the FamilyPanel.absentIds precedent) but always emitted by the engine. May be shorter
+            than `absent`: an input with no observation is counted there and not listed here.
         deepLag:
           type: integer
           description: >-
@@ -2541,7 +2547,11 @@ components:
             EMPTY when nothing is marked
             (the healthy state); a degraded freshness read also serves `[]`, and the grid then
             carries no marks either, so the two never disagree. DISPLAY ONLY — nothing here
-            reaches the band, the pick or notify.
+            reaches the band, the pick or notify. Inputs with no observation (`NO-DATA`) are not listed, here
+            or anywhere else in the body: not in `absentIds`, `coverage`, `band.ids` or `dangerRoster`.
+            Three exceptions: the request's own words echoed back (`states`, `members`, `knobs`), an id
+            a `lag:` knob names, and a scenario served with `freshnessMissing: true`, which cannot tell
+            which inputs have no data.
           items: { $ref: "#/components/schemas/FeedLagNote" }
         families:
           type: array

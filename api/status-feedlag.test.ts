@@ -105,10 +105,13 @@ describe("GET /api/status - the feedLag overview block (§7.2)", () => {
     body = await get(counting);
   });
 
-  test("the roster is registry-complete — one row per registered feed", () => {
+  test("one row per registered feed that holds an observation; the dark feed is only counted", () => {
     expect(body.feedLag, "the block is served when the freshness read succeeds").toBeDefined();
     const served = [...body.feedLag!.map((r) => r.id)].sort();
-    expect(served, "every registered feed gets a row").toEqual([...new Set(REGISTRY_IDS)].sort());
+    expect(served, "every registered feed with data gets a row").toEqual([...new Set(REGISTRY_IDS)].filter((id) => id !== DARK_ID).sort());
+    expect(body.feedsLagging, "the dark feed still counts as behind").toBe(1);
+    expect(body.laggingFeedIds, "and is not named").toEqual([]);
+    expect(body.feedsTotal, "the denominator keeps it").toBe(body.feedLag!.length + 1);
   });
 
   test("a fully-griddable fresh store serves an EMPTY unmeasuredFeedIds set beside the pill", () => {
@@ -135,12 +138,10 @@ describe("GET /api/status - the feedLag overview block (§7.2)", () => {
     const expectedStage1Calls = 1 + Math.ceil(slotIds.length / LAG_CHUNK_IDS);
     // + 1: the ETFs-group `return20d` read (api/status.ts `ETF_CARD_IDS`), not part of the freshness walk.
     expect(bulkCalls, "no stage-2 deep read on a fresh store").toBe(expectedStage1Calls + 1);
-    // The only lagging feed is the deliberately-dark slot id; every seeded feed is FRESH, and none
-    // carries a measured p90, so the whole roster is tier-derived.
+    // The only lagging feed is the deliberately-dark slot id, which has no row; every seeded feed is FRESH, and
+    // none carries a measured p90, so the whole roster is tier-derived.
     expect(body.feedLag!.every((r) => r.source === "tier"), "no measured p90 without a suspect").toBe(true);
-    expect(body.feedLag!.filter((r) => r.lag).map((r) => r.id), "only the dark feed lags").toEqual([DARK_ID]);
-    // §7.2: lagging rows sort first.
-    expect(body.feedLag![0]!.id, "the lagging feed sorts to the top").toBe(DARK_ID);
+    expect(body.feedLag!.filter((r) => r.lag), "no feed with data lags").toEqual([]);
   });
 
   test("R10: a row whose newest point is intraday (RUN_AT before the cutoff) serves provisional", () => {

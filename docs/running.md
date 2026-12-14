@@ -2,7 +2,7 @@
 
 ```bash
 npm start          # fetch indicators, score, push one notification
-npm run check      # typecheck + tests
+npm run check      # typecheck, lint, unit tests, notify-band oracle
 ```
 
 `npm start` reads `.env.local`. It requires `SUPABASE_URL` + `SUPABASE_SERVICE_KEY` (the store fails
@@ -63,7 +63,8 @@ If you hold your own data licences, the code is built around ports you can bind:
 ## Scheduled jobs
 
 This repo's workflows are `ci.yml` (the check gate on push and pull request, a weekly scheduled run, plus a
-deploy job that runs only with `CI_DEPLOY=true`) and `integration.yml` (dispatch only). The DR backup
+deploy job that runs only with `CI_DEPLOY=true`), `gitleaks.yml` (push and pull request), `scorecard.yml`
+(push to main and weekly) and `integration.yml` (dispatch only). The DR backup
 (`scripts/backup/`), a dead-man ping and a migration-drift check are optional operator-side schedules; a
 break-glass migrate job is an optional operator-side manual dispatch.
 `probe:prod-full`'s c9 check reads the latest `backup-prod-data` and `dead-man-ping` runs with `gh run list`

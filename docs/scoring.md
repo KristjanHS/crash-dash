@@ -78,10 +78,9 @@ are two different machines, each with its own list of inputs:
   carries no valuation multiplier. Valuation is a no-arm family (`NO_ARM_FAMILIES`), so `ECY` never arms
   or widens the window; its `MEMBER_WEIGHT.ECY` row deepens the rung within the window through `legP`,
   and it scores each leg through the `vb` cell (`FAMILY_LEG_WEIGHT.vb`). Then the per-leg danger field inside that window (the family cells and their
-  `MEMBER_WEIGHT` rows); the exogenous danger term (a confirmed oil shock, G1, OVX or Brent, raises
-  *every* leg's danger to at least its own `MEMBER_WEIGHT × severity`, more on the oil-sensitive ones; it
-  is a worst-of `max` term, never added on top of the other families, so it re-orders the board rather
-  than lifting it); the re-risk deadband (`RERISK_DEADBAND`, which makes re-risking *slower*, never
+  `MEMBER_WEIGHT` rows); the exogenous danger term (a confirmed oil shock, read from G1, OVX and
+  Brent; each leg's danger is the `max` of this term and its other terms, never their sum, and
+  `GP_CAP_FRACTION` caps the oil term just below the amber cut); the re-risk deadband (`RERISK_DEADBAND`, which makes re-risking *slower*, never
   faster; a re-risk commits on one close like a de-risk, subject only to this deadband and the trend
   veto); `TREND_GATE_FLOOR`; `CONC_THRESHOLD`; the cash overlay (scales non-equity without changing the
   leg); the R4 cash breaker (takes you off the ladder entirely).
@@ -89,14 +88,13 @@ are two different machines, each with its own list of inputs:
 `r4` and `geo` are the entries on both lists, for different reasons. For `r4` the causation runs the
 other way: the breaker moves the position, and *that* is why its floor fires. For `geo` a single reading
 has two separate effects: the same confirmed oil shock feeds the geo escalator floor *and*
-`combineLegDanger`'s exogenous term in `src/danger-engine.ts` (band = how loud, position = what to hold;
+`legDangerShare`'s exogenous term in `src/danger-share.ts` (band = how loud, position = what to hold;
 the double-count is deliberate). Leg selection is `computeField(…, dial.band, …)` in `src/run-core.ts`,
 which reads the dial's rung window, never the composed alert band.
 
 ## 5. When it pings you
 
-The run is daily, but it stays quiet unless something gets worse. Four independent triggers are OR'd,
-and any one of them pushes:
+The run is daily, but it stays quiet unless one of four independent triggers fires:
 
 - Notify on upgrade only: a push fires when the band *rises* vs. the previous run. Same-level runs and
   downgrades are silent (but still logged).
@@ -105,10 +103,13 @@ and any one of them pushes:
 - Weekly re-assert: a still-elevated alert (≥ WARNING) re-pings after 7 days even with no change, so a
   stuck warning doesn't fade from mind. A push that *failed* to deliver re-fires on the next run
   regardless of the interval.
-- Freshness heartbeat: if the latest data is lagging past the daily cut, a push flags it
-  (`[!] feed lag`), and each individually lagging indicator is named (`[!] lagging legs: …`) against its
-  own resolved cut: a per-feed `lagAfterDays` where the registry declares one, else the cadence tier
-  (`LAG_THRESHOLDS` in `src/ladder.ts` is the one source for both; the tiers track the publishers'
-  calendars, so don't restate their values here). An optional dead-man ping (an operator-side schedule,
-  [running.md](running.md#scheduled-jobs)) catches the opposite failure: a run that stops
-  firing entirely.
+- Late fault: a notify-worthy fault that the previous run logged after its own push triggers one on this
+  run, to the phone only.
+
+Stale data does not push by itself. If the latest data is lagging past the daily cut, the next push flags it
+(`[!] feed lag`), and each individually lagging indicator is named (`[!] lagging legs: …`) against its
+own resolved cut: a per-feed `lagAfterDays` where the registry declares one, else the cadence tier
+(`LAG_THRESHOLDS` in `src/ladder.ts` is the one source for both; the tiers track the publishers'
+calendars, so don't restate their values here). An optional dead-man ping (an operator-side schedule,
+[running.md](running.md#scheduled-jobs)) catches the opposite failure: a run that stops
+firing entirely.

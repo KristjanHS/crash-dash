@@ -4,6 +4,7 @@
  * Every projection here is DISPLAY-ONLY and never touches danger math.
  * DB_SMH stays off tiles — its cell lives in the BAND `ew` row, band-panel.js.
  */
+import { isSetByHand } from "./diffusion-label.js";
 
 /** ⚠ HAND-COPIED MIRROR of `COINCIDENT_TREND_MEMBERS` (src/families.ts): the trend ids adding
  *  `coincidentP` depth. `tile-members.test.js` pins the two equal. */
@@ -217,9 +218,12 @@ export function isNoArmFamily(key, noArmFamilies) {
  * than as a sanctioned stub. Every live family — and any family whose feeds merely dropped
  * this run — has no `awaiting` and keeps the legacy string verbatim.
  *
+ * A scenario family resting on inputs set by hand that have no data reads "set by hand".
+ *
  * The falsy guard is deliberate: `awaiting: ""` falls back to the legacy copy rather than
  * rendering a dangling "awaiting feed — ".
  */
 export function tileEmptyCopy(f) {
-  return f && f.awaiting ? `awaiting feed - ${f.awaiting}` : "no live feed";
+  if (f && f.awaiting) return `awaiting feed - ${f.awaiting}`;
+  return isSetByHand(f) ? "set by hand" : "no live feed";
 }

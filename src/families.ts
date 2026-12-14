@@ -866,8 +866,9 @@ export function applyFamilyCarry(
 }
 
 /**
- * Scenario path: compute the panel from hand-set per-family states. Live families are ALWAYS present
- * (default GREEN, overridden by `states`) — anti-fake-calm. A FEEDLESS family (empty `ids`) is the one
+ * Scenario path: compute the panel from hand-set per-family states. A member stands at its family's state in
+ * `states`, else GREEN. A `noData` member enters only when the scenario sets it or its family, so a family whose
+ * members all lack data and are not set is not live. A FEEDLESS family (empty `ids`) is the one
  * absent-able family: present only when `states` gives it a state. No family is feedless today (ECY
  * seated `valuation`), so the branch has no instance; kept for a future feedless family.
  */
@@ -884,11 +885,14 @@ export function computeFamilyPanelFromStates(
   // id → registry `geoFactor`, threaded like `labelOf`. Default `{}` ⇒ members omit `factor` and count
   // as their OWN factor in `diffusionLabel` (pre-R2 member-count behaviour).
   factorOf: Partial<Record<string, string>> = {},
+  // Ids with no observation behind them. Such a member enters only when the scenario sets it or its family;
+  // otherwise it is absent, as on the live path, never a default GREEN.
+  noData: ReadonlySet<string> = new Set(),
 ): FamilyPanelResult {
   const families: FamilyPanel[] = familyDefs.map((f) => {
     const override = states[f.key];
     // A FEEDLESS family (empty ids, e.g. the unscored valuation family) is present only when explicitly
-    // given a state; every fed / live family is always present.
+    // given a state; a fed family always takes the branch below.
     const feedlessStub = f.ids.length === 0;
     const present = feedlessStub ? override !== undefined : true;
     if (!present) {
@@ -921,7 +925,8 @@ export function computeFamilyPanelFromStates(
     // STAND-IN AUDIT (OQ-5 Stage 3.1): OK — a scenario-DSL default, not a measurement: this function's
     // input language IS "omitted ⇒ GREEN"; it synthesizes /lab + sim panels and never reads a live feed.
     const base: State = override ?? "GREEN";
-    const members = f.ids.map((id) => {
+    const set = (id: string): boolean => override !== undefined || memberStates[id] !== undefined;
+    const members = f.ids.filter((id) => set(id) || !noData.has(id)).map((id) => {
       const state = memberStates[id] ?? base;
       const label = labelOf[id] ?? id;
       const longLabel = longLabelOf[id];
@@ -933,12 +938,12 @@ export function computeFamilyPanelFromStates(
     });
     // D1: the family's state/firing/contribution ARE the band role (band-driving set) — a scenario
     // that reddens only a per-leg member no longer fires its family, exactly as the live path.
-    const band = bandRoleOf(members, bandIdsFor(f, (bridged) => f.ids.includes(bridged)));
+    const band = bandRoleOf(members, bandIdsFor(f, (bridged) => members.some((m) => m.id === bridged)));
     const cannotArm = cannotArmMark(members, band.ids);
-    // The scenario path synthesizes EVERY roster id, so nothing is dark (0 / []) and there is no lag
-    // input ⇒ coverage is never degraded. Derived with the same expressions as the live path.
+    // Only a `noData` id the scenario leaves alone is dark; there is no lag input ⇒ coverage is never
+    // degraded. Derived with the same expressions as the live path.
     const presentIds = new Set(members.map((m) => m.id));
-    return { key: f.key, label: f.label, state: band.state, live: true, firing: band.firing, contribution: band.contribution, members, absent: f.ids.length - members.length, absentIds: f.ids.filter((id) => !presentIds.has(id)), coverageDegraded: false, carriedOnly: false, verdictHoldIds: [], band, cannotArm, note: f.note, desc: f.desc, awaiting: f.awaiting };
+    return { key: f.key, label: f.label, state: band.state, live: members.length > 0, firing: band.firing, contribution: band.contribution, members, absent: f.ids.length - members.length, absentIds: f.ids.filter((id) => !presentIds.has(id)), coverageDegraded: false, carriedOnly: false, verdictHoldIds: [], band, cannotArm, note: f.note, desc: f.desc, awaiting: f.awaiting };
   });
 
   return finalizePanel(families);
