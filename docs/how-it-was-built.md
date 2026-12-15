@@ -1,7 +1,7 @@
 # How it was built
 
-The code is written by a coding agent (Claude Code), working from plans in [plans/](plans/) under the
-project rules in `.claude/rules/`. I set the goals, review the plans and make the rulings marked `[USER]` in
+The code is written by a coding agent (Claude Code), working from written plans (kept in the private
+working repo, not published here) under the project rules in `.claude/rules/`. I set the goals, review the plans and make the rulings marked `[USER]` in
 the code and docs. Five trails follow. Each one gives the problem, what the agent produced, what changed and why, the
 quoted diff, and the check that guards it now.
 

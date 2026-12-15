@@ -40,7 +40,7 @@ pushed to a phone (OK, WATCH, WARNING, CRITICAL).
 
 ## Plans and open work
 
-- [plans/](plans/): open plans, one per piece of work. Closed plans move to [plans/archive/](plans/archive/).
+- `plans/`: empty in this public copy. The plans, one per piece of work, stay in the private working repo.
 - [backlog.md](backlog.md): open follow-ups, each with the command that shows it is fixed.
 - [adding-an-indicator.md](adding-an-indicator.md): a stub. Its content moved into `reference.md`.
 
