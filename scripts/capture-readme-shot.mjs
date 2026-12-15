@@ -1,6 +1,5 @@
-// README screenshots of the live /overview page, written to docs/img/: families.png (the families board),
-// danger-ledger.png (the ledger; the pointer never enters it, so no cell tooltip is open) and indicator-detail.png
-// (Indicator detail with the S&P IT leg picked).
+// README screenshot of the live /overview page, written to docs/img/indicator-detail.png (Indicator detail with
+// the S&P IT leg picked). The families board and ledger are animations: scripts/capture-readme-anim.mjs.
 //
 //   npm run shot:readme                      # live deployment
 //   SHOT_URL=http://localhost:4321/overview npm run shot:readme   # mock preview (`npm run preview`)
@@ -12,8 +11,6 @@ import { DISMISS_KEY } from "../public/disclaimer.js";
 
 const URL_ = process.env.SHOT_URL || "https://crash-dash-pearl.vercel.app/overview";
 const img = (name) => fileURLToPath(new URL(`../docs/img/${name}`, import.meta.url));
-const FAMILIES_OUT = img("families.png");
-const LEDGER_OUT = img("danger-ledger.png");
 const DETAIL_OUT = img("indicator-detail.png");
 const DETAIL_LEG = "S&P IT";
 const MAX_BYTES = 400_000;
@@ -35,12 +32,9 @@ try {
   await page.addInitScript((k) => localStorage.setItem(k, "1"), DISMISS_KEY);
   const res = await page.goto(URL_, { waitUntil: "networkidle", timeout: 30_000 });
   if (!res || !res.ok()) throw new Error(`GET ${URL_} → HTTP ${res?.status() ?? "no response"}`);
-  const ledger = page.locator("#dangerField");
-  // Before any shot: only a cell with drill-down content carries `data-tip`, so neither the skeleton nor the
-  // "signals n/a" fallback grid is photographed.
-  await ledger.locator("td.sig[data-tip]").first().waitFor({ timeout: 30_000 });
-  await page.locator("#familiesBoard").screenshot({ path: FAMILIES_OUT });
-  await ledger.screenshot({ path: LEDGER_OUT });
+  // Before any shot: only a ledger cell with drill-down content carries `data-tip`, so neither the skeleton nor
+  // the "signals n/a" fallback grid is photographed.
+  await page.locator("#dangerField td.sig[data-tip]").first().waitFor({ timeout: 30_000 });
 
   const detail = page.locator("#zone-d");
   await detail.locator("select.leg-picker").selectOption(DETAIL_LEG);
@@ -50,13 +44,11 @@ try {
   await page.mouse.move(0, 0);
   await detail.screenshot({ path: DETAIL_OUT });
 
-  for (const out of [FAMILIES_OUT, LEDGER_OUT, DETAIL_OUT]) {
-    const { size } = await stat(out);
-    console.log(`${URL_} → ${out} (${size} bytes)`);
-    if (size > MAX_BYTES) {
-      console.error(`FAILED: ${size} bytes exceeds the ${MAX_BYTES}-byte budget for a README image`);
-      exitCode = 1;
-    }
+  const { size } = await stat(DETAIL_OUT);
+  console.log(`${URL_} → ${DETAIL_OUT} (${size} bytes)`);
+  if (size > MAX_BYTES) {
+    console.error(`FAILED: ${size} bytes exceeds the ${MAX_BYTES}-byte budget for a README image`);
+    exitCode = 1;
   }
 } catch (e) {
   console.error(`FAILED: ${e.message}`);

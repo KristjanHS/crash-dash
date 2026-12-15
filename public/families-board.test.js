@@ -231,9 +231,9 @@ describe("build + head paint (fixture in, markup/hidden out)", () => {
   it("the .t-diff count folds d.dialFamilies by key, and paints nothing without it", () => {
     const dialFamilies = [{ key: "credit", members: [{ id: "F1", state: "RED" }], absent: 1 }];
     renderFamiliesBoard(host, payload({ dialFamilies }));
-    expect(tiles[0].querySelector(".t-diff").textContent).toBe("1 red / 1 elevated of 1 (1 dark)");
+    expect(tiles[0].querySelector(".t-diff").innerHTML).toBe('1 red / 1 elevated of 1<span class="t-dark-n"> (1 dark)</span>');
     renderFamiliesBoard(host, payload({ dialFamilies: undefined }));
-    expect(tiles[0].querySelector(".t-diff").textContent).toBe("");
+    expect(tiles[0].querySelector(".t-diff").innerHTML).toBe("");
   });
 });
 

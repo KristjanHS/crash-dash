@@ -16,7 +16,7 @@
  */
 import { setHTML } from "./help-bar.js";
 import { secTip } from "./section-tips.js";
-import { diffusionText } from "./diffusion-label.js";
+import { diffusionParts } from "./diffusion-label.js";
 import { cannotArmMarkText, isNoArmFamily, NO_ARM_TITLE, CANNOT_ARM_TITLE, dialLiveIdsOf } from "./tile-members.js";
 import { attributionIndex } from "./leg-attribution.js";
 import { armFireClause, estPushTag } from "./dial-headline.js";
@@ -223,7 +223,9 @@ export function renderFamiliesBoard(host, d, deps = {}) {
       // when the DIAL panel actually carries this family: a payload without `dialFamilies` (a
       // response cached across the deploy that added it) or a family the dial table omits paints
       // NOTHING rather than falling back to the display fold — a wrong number reads as measured.
-      diff.textContent = dialF && f && f.live ? diffusionText(dialF) : "";
+      // The ` (N dark)` suffix rides `.t-dark-n` so the public /overview can hide it (lab.css); /lab shows it.
+      const [text, dark] = dialF && f && f.live ? diffusionParts(dialF) : ["", ""];
+      setHTML(diff, esc(text) + (dark ? `<span class="t-dark-n">${esc(dark)}</span>` : ""));
     }
     // Re-render the member legs each board update so per-leg colours track the current
     // states (buildTiles only paints them once — stale after a scenario refetch).

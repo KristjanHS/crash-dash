@@ -57,18 +57,25 @@ export function isSetByHand(f) {
  * byte-for-byte except `set by hand`; `diffusion-label.test.js` is the parity pin.
  */
 export function diffusionText(f) {
+  const [text, dark] = diffusionParts(f);
+  return text + dark;
+}
+
+/** `diffusionText` split as `[label, darkSuffix]` (suffix `""`, ` (N dark)` or ` (? dark)`), so a page can hide
+ *  the dark count on its own: the public /overview does (`.t-dark-n`, lab.css). */
+export function diffusionParts(f) {
   const raw = f ? f.absent : undefined;
   // Missing/garbled `absent` ⇒ UNKNOWN, not 0 (see the docblock): `(? dark)` says the shrink
   // cannot be quantified rather than silently asserting nothing is dark.
   const absent = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
   const members = (f && f.members) || [];
   const dark = absent === null ? " (? dark)" : absent > 0 ? ` (${absent} dark)` : "";
-  if (isSetByHand(f)) return `set by hand${dark}`;
-  if (members.length === 0) return `no members reporting${dark}`;
+  if (isSetByHand(f)) return ["set by hand", dark];
+  if (members.length === 0) return ["no members reporting", dark];
   // `factor ?? id` — the browser twin of `distinctFactorCount` (src/geo-factor.ts), which the seam
   // cannot import. Same fallback, same nesting.
   const factors = (ms) => new Set(ms.map((m) => m.factor ?? m.id)).size;
   const red = factors(members.filter((m) => m.state === "RED"));
   const elevated = factors(members.filter((m) => isElevated(m.state)));
-  return `${red} red / ${elevated} elevated of ${factors(members)}${dark}`;
+  return [`${red} red / ${elevated} elevated of ${factors(members)}`, dark];
 }

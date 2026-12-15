@@ -16,9 +16,9 @@ or by email when the level rises or the rung changes. It never trades; an alert 
 No account needed. It shows today's alert level, which of the seven danger families are firing, and what
 lifted the level. Scored after each weekday's US close.
 
-[![The families board: the regime and danger score above the seven family cards, each with its band, and the indicators driving the live ones](docs/img/families.png)](https://crash-dash-pearl.vercel.app/overview)
+[![The families board cycling through illustrative states: the regime and danger score above the seven family cards, each card fading between its bands as a tech scare and then credit stress come and go](docs/img/families.gif)](https://crash-dash-pearl.vercel.app/overview)
 
-[![The danger ledger further down the same page: one row per sleeve, sorted by its own danger score, with one signal cell per indicator family](docs/img/danger-ledger.png)](https://crash-dash-pearl.vercel.app/overview)
+[![The danger ledger further down the same page, cycling through illustrative states: one row per sleeve, re-sorting by its own danger score as the signal cells change, with the held position stepping from Semis to safer legs (Value, then Staples) and its reasoning expanded beneath it](docs/img/danger-ledger.gif)](https://crash-dash-pearl.vercel.app/overview)
 
 [![Indicator detail for the S&P IT leg: its indicators stacked most important first, each with its alert thresholds and a band strip of past states](docs/img/indicator-detail.png)](https://crash-dash-pearl.vercel.app/overview)
 
