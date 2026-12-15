@@ -131,6 +131,10 @@ describe("detail-tab seam", () => {
     const { details } = h.setStates.at(-1)[1];
     expect(details).toHaveLength(full.length);
     expect(details.every(Boolean)).toBe(true);
+    // The why prose names the hidden rows too, so the public view drops it; the holdings line stays.
+    expect(html).not.toContain("Why these indicators");
+    expect(html).not.toContain("leg-why");
+    expect(html).toContain("Top holdings.");
   });
 
   it("hideEmpty: a lone surviving leg chart keeps the stacked frame that names it; none left reads the no-ranked line", async () => {

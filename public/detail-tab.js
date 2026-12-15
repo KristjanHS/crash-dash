@@ -17,7 +17,9 @@
  *                                            indicator chart + the "leg chart at" picker; absent
  *                                            (/overview) ⇒ members-only stack
  *     hideEmpty                              OPTIONAL — `true` ⇒ leg mode drops eagerly fetched slots
- *                                            whose series has no points; absent ⇒ a message row
+ *                                            whose series has no points and omits the "Why these
+ *                                            indicators" block (holdings line stays); absent ⇒ a
+ *                                            message row + the block
  *     topIndicatorsFor(legKey, memberWeight) leg-top.js (via deps so /overview can swap ranking)
  *     guardToken(state, paths), isCurrent(state, token)  app-state.js, over THIS `state`
  *     setState(slice, patch)                 called exactly as `setState("zoneD", { details })`
@@ -158,7 +160,7 @@ function indicatorBlurb(meta, memberWeight = null, metas = []) {
 // constants rendered RAW; the `{ID}` tokens in `why` are substituted with each indicator's SERVED
 // label off `metas` (unknown/unloaded id ⇒ the bare id), and those labels come from served data so
 // they are esc()'d — no hand-typed indicator label lives in leg-desc.js. No-row sleeve ⇒ "".
-function legDescBlock(legKey, metas) {
+function legDescBlock(legKey, metas, withWhy = true) {
   const d = LEG_DESC[legKey];
   if (!d) return "";
   const labelById = new Map(metas.map((m) => [m.id, m.label]));
@@ -166,6 +168,7 @@ function legDescBlock(legKey, metas) {
   // The top-holdings chart line sits OUTSIDE the closed <details> so it reads without a click.
   const held = holdingList(d.holdings);
   const holdings = held ? `<p class="ext-links leg-holdings"><strong>Top holdings.</strong> ${held}</p>` : "";
+  if (!withWhy) return holdings;
   // Count-free on purpose: the seat count has moved once (5 -> 8) and a numeral here went stale
   // in the copy while the stack stayed correct. leg-top.test.js pins the prose to the row set.
   return `${holdings}<details class="leg-desc"><summary>Why these indicators</summary>
@@ -322,7 +325,9 @@ export async function renderDetailTab(panel, state, deps) {
 
   // Leg mode swaps the primary-only blurb for a CLOSED <details> basis/why block (leg-desc.js) —
   // no provenance line: the ranking's source is stated inside that block, not above the stack.
-  const legDesc = legPick ? legDescBlock(state.zoneD.legId, metas) : "";
+  // Under `hideEmpty` (/overview, the public view) only the holdings line stays: the why prose explains
+  // every member, the rows it hid included, and their data is not public — owner view only (USER 2026-12-15).
+  const legDesc = legPick ? legDescBlock(state.zoneD.legId, metas, !hideEmpty) : "";
   const blurb = legPick ? "" : indicatorBlurb(meta, weights, metas); // explainer stays primary-only
   // `?mult` rides the shared getSeries envelope, so every chart's bands retune
   // identically — ONE panel-level badge above the stack covers all charts.
