@@ -743,8 +743,8 @@ export function dangerFieldSkeletonHtml() {
           </section>
           <section class="df-lgd-card">
             <h3 class="df-lgd-t">How the cell was reached</h3>
-            <div class="df-lgd-row"><span class="df-lgd-k"><span class="sig-abs-n">ⁿ</span></span><span>n members carried no observation into this cell's max</span></div>
-            <div class="df-lgd-row"><span class="df-lgd-k"><span class="lg-absent">&nbsp;&nbsp;&nbsp;&nbsp;</span></span><span><b>dashed rule</b> - those n are simply absent</span></div>
+            <div class="df-lgd-row df-lgd-count"><span class="df-lgd-k"><span class="sig-abs-n">ⁿ</span></span><span>n members carried no observation into this cell's max</span></div>
+            <div class="df-lgd-row"><span class="df-lgd-k"><span class="lg-absent">&nbsp;&nbsp;&nbsp;&nbsp;</span></span><span><b>dashed rule</b> - some of its members are simply absent</span></div>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="lg-held">&nbsp;&nbsp;&nbsp;&nbsp;</span></span><span><b>overline + h</b> - the member THIS NUMBER came from was RAISED by the signal-hold window: its state is an earlier close's, while the family chips show today (hover for which member, how many closes back its severity was printed, and the window)</span></div>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="leg-held">held</span></span><span><b>held</b> - the state shown is not today's live close. Two mechanisms, one word: on a board chip it is the directional 2-close FOLD (raw state disagrees with confirmed, standing down after N clean closes); the cell overline above is the signal-hold WINDOW. Hover either for which and how long.</span></div>
             <p class="df-lgd-foot">The overline follows the NUMBER, not the member: only the member that WON the cell's max is marked, so a held member out-weighed by a live one leaves the cell bare - yet its held state still enters the family's share (the weighted mean of every reporting member), so a bare cell is no proof the hold added nothing, while its own row in the drill-down still reads <i>held</i> - the same member can be overlined on one leg and not the next, because each leg weights it differently. And it never claims the cell would read calmer unheld. The hold ends the moment that member prints green, so its window is an upper bound, not a countdown.</p>
@@ -752,7 +752,7 @@ export function dangerFieldSkeletonHtml() {
           <section class="df-lgd-card df-lgd-wide">
             <h3 class="df-lgd-t">Lag <span class="df-lgd-sub">(rightmost column - diagnostics, NOT signal)</span></h3>
             <div class="df-lgd-row"><span class="df-lgd-k"><span class="sig-lag">⌁</span></span><span>a feed behind this leg is behind</span></div>
-            <div class="df-lgd-row"><span class="df-lgd-k"><span class="sig-lag">◌</span>ⁿ</span><span>n of its signal cells rest on one</span></div>
+            <div class="df-lgd-row"><span class="df-lgd-k"><span class="sig-lag">◌</span><span class="cell-lag-n">ⁿ</span></span><span>some of its signal cells rest on one<span class="df-lgd-count"> (ⁿ counts them)</span></span></div>
             <p class="df-lgd-foot">Soft grey = lag · bright grey = deep lag - neither grey is a signal colour.</p>
           </section>
           <section class="df-lgd-card df-lgd-wide">

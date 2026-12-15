@@ -1015,8 +1015,9 @@
         grid-template-columns: 1fr;
       }
       /* The public page drops the superscript COUNTS (absent members, lagging feeds) beside the
-         glyphs on the families board and the danger ledger; /lab keeps them, and the hover
-         titles still name what is missing. */
+         glyphs - families board, danger ledger, chart titles - and the legend text that explains
+         them (`.df-lgd-count`); /lab keeps them, and the hover titles still name what is missing. */
+      #overview .df-lgd-count,
       #overview .sig-abs-n,
       #overview .fam-lag-n,
       #overview .chan-lag-n,
