@@ -1014,6 +1014,15 @@
       #overview .bench {
         grid-template-columns: 1fr;
       }
+      /* The public page drops the superscript COUNTS (absent members, lagging feeds) beside the
+         glyphs on the families board and the danger ledger; /lab keeps them, and the hover
+         titles still name what is missing. */
+      #overview .sig-abs-n,
+      #overview .fam-lag-n,
+      #overview .chan-lag-n,
+      #overview .cell-lag-n {
+        display: none;
+      }
       /* Collapsed = method cards hidden (visibility bar): the reader article drops out
          entirely so Families/board sit directly above the ledger with no empty sliver. */
       #lab.collapsed #reader {
