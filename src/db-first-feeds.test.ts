@@ -29,12 +29,16 @@ import { BREADTH_STORE_IDS, breadthCloseReadingSeries } from "./registry-price.j
 import { CG } from "./registry-composite.js";
 import { INDICATORS } from "./registry-fred.js";
 import { type Observation, type State } from "./domain-types.js";
-import { resetProviderFallbacks } from "./prices.js";
+import { resetProviderFallbacks, startPriceFeed } from "./prices.js";
 import { latchProviderFallbackViaRealHop } from "./test-helpers.js";
 
 const RUN_AT = "2026-09-01T00:00:00.000Z";
-// The provider-fallback latch is module state on a shared worker — a sibling file's hop must not hold breadth rewrites here.
-beforeEach(() => resetProviderFallbacks());
+// The provider-fallback latch AND the intraday feed mode are module state on a shared worker: a sibling file's hop,
+// or its intraday `runScoringCycle` (which arms the mode and never disarms it), must not hold breadth rewrites here.
+beforeEach(() => {
+  resetProviderFallbacks();
+  startPriceFeed(); // EOD mode: an armed intraday mode holds every FINAL rewrite (`finalRewriteHeld`)
+});
 const dateAt = (i: number): string => new Date(Date.UTC(2020, 0, 1) + i * 86_400_000).toISOString().slice(0, 10);
 const greenRows = (id: string, rows: number): StoredReading[] =>
   Array.from({ length: rows }, (_, i) => ({
