@@ -362,7 +362,7 @@ PY
 )"; rc=$?
   if [ "$rc" = 3 ]; then
     SHIP_PUSH=0
-    note "the hook's push-policy window is open now or opens within $((SHIP_PUSH_HORIZON_S / 60)) min: the $POLICY_HOOK guard refuses every push — deploying WITHOUT a push; the next out-of-window \`make ship\` folds + pushes."
+    note "the hook's push-policy window is open now$([ "$SHIP_PUSH_HORIZON_S" -gt 0 ] && echo " or opens within $((SHIP_PUSH_HORIZON_S / 60)) min"): the $POLICY_HOOK guard refuses every push — deploying WITHOUT a push; the next out-of-window \`make ship\` folds + pushes."
     return 0
   fi
   [ "$rc" = 0 ] || die "push-policy plan failed (exit $rc) — see the python error above; nothing was run."
