@@ -1,6 +1,7 @@
 // README animations of /overview against the MOCK preview: docs/img/families.gif + docs/img/danger-ledger.gif.
-// Three hand-written states (calm → tech scare → credit stress → back to calm) are served over the mock's /api/lab,
-// the page repaints in place, and rows glide / colours fade frame by frame. The states are illustrative, not data.
+// Three hand-written states per GIF are served over the mock's /api/lab (ledger: calm → tech scare → credit stress;
+// board: calm → rates scare → credit stress; both back to calm), the page repaints in place, and rows glide /
+// colours fade frame by frame. The states are illustrative, not data.
 //
 //   npm run preview   # in another shell (port 4321)
 //   npm run shot:readme:anim
@@ -84,8 +85,24 @@ function dialOf(s) {
     targetRung: Math.round(rung), band: s.band, dangerScore, regime, headline: `${regime} (illustrative)`,
   };
 }
-for (const s of STATES) s.dial = dialOf(s);
-const firedAt = (s) => `2026-06-28T05:00:0${STATES.indexOf(s)}.000Z`;
+// The board GIF shows the families board as a run of this code serves it: each family keeps only the members its
+// default feeds fill, and a family left with none is "no feed". Its states reuse the ledger's legs (off screen).
+const BOARD_IDS = new Set(["F3", "EBP", "R1", "R2", "R3", "R4", "R7", "R8", "EURC", "ESTR", "G1"]);
+const BOARD_STATES = [
+  { ...STATES[0], board: true, families: {} },
+  { ...STATES[1], board: true, id: "rates", families: { rates: "AMBER" } },
+  { ...STATES[2], board: true, families: { credit: "RED", rates: "AMBER", geopolitics: "AMBER" } },
+];
+const ALL_STATES = [...STATES, ...BOARD_STATES];
+for (const s of ALL_STATES) s.dial = dialOf(s);
+const firedAt = (s) => `2026-06-28T05:00:0${ALL_STATES.indexOf(s)}.000Z`;
+
+/** The board's panel as a run of this code serves it: unfed members dropped, a family with none not live. */
+function boardPanel(f) {
+  const members = f.members.filter((m) => BOARD_IDS.has(m.id));
+  const live = members.length > 0;
+  return { ...f, members, live, absent: f.absent + f.members.length - members.length, ...(live ? {} : { state: null, firing: false, contribution: null }) };
+}
 
 function labFor(base, s) {
   const lab = structuredClone(base);
@@ -99,8 +116,13 @@ function labFor(base, s) {
   }
   lab.field.held = lab.field.legRows.find((r) => r.sleeve === s.held);
   lab.field.band = s.band;
+  if (s.board) {
+    lab.globalFamilies = lab.globalFamilies.map(boardPanel);
+    if (lab.dialFamilies) lab.dialFamilies = lab.dialFamilies.map(boardPanel);
+  }
   for (const list of [lab.globalFamilies, lab.dialFamilies]) {
     for (const f of list || []) {
+      if (!f.live) continue;
       const st = s.families[f.key] || "GREEN";
       f.state = st;
       f.firing = st !== "GREEN";
@@ -171,6 +193,7 @@ const VIEWS = [
     keySel: "#dfGrid tr.df-row, #dfGrid tr.df-attrib",
     keyOf: (el) => (el.classList.contains("df-attrib") ? "attrib" : el.querySelector(".sleeve-name")?.textContent),
     fadeSel: "#dfGrid tr.df-attrib > td > *",
+    states: STATES,
   },
   {
     out: "families.gif",
@@ -178,6 +201,7 @@ const VIEWS = [
     keySel: "#tiles .tile",
     keyOf: (el) => el.dataset.key,
     fadeSel: "#nothing",
+    states: BOARD_STATES,
   },
 ];
 
@@ -191,10 +215,11 @@ async function capture(page, view, dir) {
     await page.locator(view.sel).screenshot({ path: p });
     frames.push([p, ms]);
   };
-  await show(page, STATES[0]);
-  for (let i = 0; i < STATES.length; i++) {
+  const states = view.states;
+  await show(page, states[0]);
+  for (let i = 0; i < states.length; i++) {
     await shot(HOLD_MS);
-    const next = STATES[(i + 1) % STATES.length];
+    const next = states[(i + 1) % states.length];
     const before = await page.evaluate(`${fn(SNAP)}(${keyArgs})`);
     await show(page, next);
     await page.evaluate(
@@ -266,9 +291,11 @@ try {
   // Both panels keep their tallest state's height (own background), so frames match in size
   // and the families board's height can't shift the ledger below it.
   const tallest = VIEWS.map(() => 0);
-  for (const s of STATES) {
-    await show(page, s);
-    for (const [i, v] of VIEWS.entries()) tallest[i] = Math.max(tallest[i], (await page.locator(v.sel).boundingBox()).height);
+  for (const [i, v] of VIEWS.entries()) {
+    for (const s of v.states) {
+      await show(page, s);
+      tallest[i] = Math.max(tallest[i], (await page.locator(v.sel).boundingBox()).height);
+    }
   }
   const css = VIEWS.map((v, i) => `${v.sel}{box-sizing:border-box!important;min-height:${Math.ceil(tallest[i])}px!important}`);
   // Rows gliding past each other stay opaque, so their text never overlaps. On the row, not its cells:
