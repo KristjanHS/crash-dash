@@ -156,7 +156,7 @@ function indicatorBlurb(meta, memberWeight = null, metas = []) {
 }
 
 // Leg-stack description block (leg-desc.js): a CLOSED <details> carrying the leg's basis + why,
-// rendered above the leg-source provenance line in leg mode. `basis`/`why` are trusted hand-authored
+// rendered under the holdings line in leg mode (withWhy false: holdings only). `basis`/`why` are trusted hand-authored
 // constants rendered RAW; the `{ID}` tokens in `why` are substituted with each indicator's SERVED
 // label off `metas` (unknown/unloaded id ⇒ the bare id), and those labels come from served data so
 // they are esc()'d — no hand-typed indicator label lives in leg-desc.js. No-row sleeve ⇒ "".
