@@ -1018,7 +1018,8 @@
          glyphs - families board, danger ledger, chart titles - and the legend text that explains
          them (`.df-lgd-count`), plus the ledger's sub-lines under the numbers: `.lg-pct` (the danger
          percentile, `—` while history is short) and `.lg-lit` (`1/2 lit`, whose denominator drops the
-         absent families). /lab keeps them all, and the hover titles still name what is missing. */
+         absent families), and the cell panel's `N absent` census (`.ct-absent`). /lab keeps them all, and the hover titles still name what is missing. */
+      #overview .ct-absent,
       #overview .lg-pct,
       #overview .lg-lit,
       #overview .df-lgd-count,

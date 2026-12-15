@@ -102,6 +102,8 @@ function footer(cell, unstamped, labels, members, nameAbsent) {
     .map((id) => (labels && labels[id] ? memberName({ id, label: labels[id] }) : id))
     .join(", ");
   const absentClause = c.absent > 0 && absentNames ? `${c.absent} absent (${esc(absentNames)})` : `${c.absent} absent`;
+  // `.ct-absent`: the public /overview hides the absent count (lab.css); /lab shows it.
+  const absentSpan = `<span class="ct-absent"> · ${absentClause}</span>`;
   const h = heldOf(cell);
   // B2 — named on its OWN line: it is provenance for the cell's severity, not another observation
   // counter. The hold ENDS AS SOON AS THE MEMBER PRINTS GREEN, so the window is an upper bound and the
@@ -122,8 +124,8 @@ function footer(cell, unstamped, labels, members, nameAbsent) {
   // to `—`; the roster size is still a fact and stays. Printing `0 lag` here would be the mirrored defect
   // — absence reading as "every feed current".
   const census = unstamped
-    ? `observed ${c.fresh + c.lag} reporting · fresh/lag - (freshness not measured) · ${absentClause}`
-    : `observed ${c.fresh} fresh · ${c.lag} lag · ${absentClause}`;
+    ? `observed ${c.fresh + c.lag} reporting · fresh/lag - (freshness not measured)${absentSpan}`
+    : `observed ${c.fresh} fresh · ${c.lag} lag${absentSpan}`;
   return `<div class="ct-census">${census}</div>` + held;
 }
 
@@ -135,7 +137,10 @@ function footer(cell, unstamped, labels, members, nameAbsent) {
 function foldLabel(folded) {
   const calm = folded.filter((m) => m.sev === "calm").length;
   const absent = folded.length - calm;
-  return [calm ? `${calm} calm` : "", absent ? `${absent} absent` : ""].filter(Boolean).join(" · ");
+  // With a calm part the absent tail rides a `.ct-absent` span (hidden on /overview); with none, the caller's
+  // whole count line is absent-only and carries the class itself.
+  if (!calm) return absent ? `${absent} absent` : "";
+  return `${calm} calm` + (absent ? `<span class="ct-absent"> · ${absent} absent</span>` : "");
 }
 
 /**
@@ -170,7 +175,7 @@ export function cellTipHtml(cell, members, unstamped, labels, nameAbsent = false
       `<button type="button" class="ct-fold" aria-expanded="false">+${foldLabel(folded)} ▸</button>` +
       `<div class="ct-folded" hidden>${listed.map(memberRow).join("")}</div>`;
   // Nothing to open: the count alone, not a button.
-  else if (folded.length) fold = `<div class="ct-census">+${foldLabel(folded)}</div>`;
+  else if (folded.length) fold = `<div class="ct-census ct-absent">+${foldLabel(folded)}</div>`; // listed is empty ⇒ no calm member
   return (
     `<div class="ct-head">${esc(fam)} · ${esc(String(cell.M))}/${esc(String(cell.N))} firing</div>` +
     `<div class="ct-rows">${drivers.map(memberRow).join("")}</div>` +

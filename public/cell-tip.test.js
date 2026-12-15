@@ -60,7 +60,7 @@ describe("cellTipHtml - reading order", () => {
       m("R2", "absent", 0.8, "10y Δ"),
     ]);
     // A combined `+3` would assert three members were observed idle when one never reported.
-    expect(html).toContain("+2 calm · 1 absent ▸");
+    expect(html).toContain('+2 calm<span class="ct-absent"> · 1 absent</span> ▸');
     // …and an all-calm fold does not print a `0 absent` clause.
     expect(cellTipHtml(cell(), [m("R1", "calm", 1, "10y−3m")])).toContain("+1 calm ▸");
   });
@@ -79,9 +79,10 @@ describe("cellTipHtml - reading order", () => {
 });
 
 describe("cellTipHtml - footer states only what the server measured", () => {
+  // The absent clause rides a `.ct-absent` span: the public /overview hides it (lab.css), /lab shows it.
   it("the census rides its own line", () => {
     expect(cellTipHtml(cell({ observed: { fresh: 8, lag: 0, absent: 0 } }), [])).toContain(
-      "observed 8 fresh · 0 lag · 0 absent",
+      'observed 8 fresh · 0 lag<span class="ct-absent"> · 0 absent</span>',
     );
   });
 
@@ -91,27 +92,27 @@ describe("cellTipHtml - footer states only what the server measured", () => {
   it("the census NAMES the served absentIds - labelled, raw-id fallback, silent when unserved", () => {
     const c = cell({ observed: { fresh: 2, lag: 0, absent: 1, absentIds: ["AT1"] } });
     expect(cellTipHtml(c, [], false, { AT1: "CoCo" }, true)).toContain(
-      "observed 2 fresh · 0 lag · 1 absent (AT1 CoCo)",
+      'observed 2 fresh · 0 lag<span class="ct-absent"> · 1 absent (AT1 CoCo)</span>',
     );
     // no label map (older /api/danger-model cache) → the raw id still names the member
     expect(cellTipHtml(c, [], false, undefined, true)).toContain("1 absent (AT1)");
     // pre-absentIds cached /api/lab response → the bare count, unchanged
     expect(
       cellTipHtml(cell({ observed: { fresh: 2, lag: 0, absent: 1 } }), [], false, { AT1: "CoCo" }, true),
-    ).toContain("observed 2 fresh · 0 lag · 1 absent");
+    ).toContain('observed 2 fresh · 0 lag<span class="ct-absent"> · 1 absent</span>');
   });
 
   it("without `nameAbsent` an absent member is counted in the fold and the census, and named in neither", () => {
     const c = cell({ observed: { fresh: 1, lag: 0, absent: 1, absentIds: ["R6"] } });
     const absent = m("R6", "absent", 0.8, "MOVE");
     const mixed = cellTipHtml(c, [m("R1", "calm", 1, "10y−3m"), absent], false, { R6: "MOVE" });
-    expect(mixed).toContain("+1 calm · 1 absent ▸");
+    expect(mixed).toContain('+1 calm<span class="ct-absent"> · 1 absent</span> ▸');
     expect(mixed).toContain("R1 10y−3m");
-    expect(mixed).toContain("0 lag · 1 absent</div>");
+    expect(mixed).toContain('0 lag<span class="ct-absent"> · 1 absent</span></div>');
     expect(mixed).not.toMatch(/R6|MOVE/);
     // Only absent members: nothing to open, so the count is not a button.
     const alone = cellTipHtml(c, [absent], false, { R6: "MOVE" });
-    expect(alone).toContain("+1 absent</div>");
+    expect(alone).toContain('<div class="ct-census ct-absent">+1 absent</div>'); // the whole line hides on /overview
     expect(alone).not.toMatch(/R6|MOVE|<button/);
   });
 
