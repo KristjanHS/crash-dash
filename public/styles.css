@@ -1037,7 +1037,7 @@ body {
 }
 
 /* Leg-stack basis/why block — a CLOSED <details> above the chart stack (first <details> in
-   public/; app.js legDescBlock). */
+   public/; detail-tab.js legDescBlock). */
 .leg-desc {
   margin: 0 0 8px;
   font-size: var(--fs-13px);

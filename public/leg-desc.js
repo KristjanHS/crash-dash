@@ -12,7 +12,7 @@
  *           "Top holdings." line (ext-links.js); S&P 500 also carries Alphabet (user-named, #5 by weight).
  * Both are hand-authored trusted constants, rendered RAW (same discipline as indicator-desc.js's
  * `why`/`lies`). The one dynamic thing in `why` is the `{ID}` tokens: the render site
- * (app.js's legDescBlock) substitutes each `{F9}`-style token with that indicator's SERVED label off
+ * (detail-tab.js's legDescBlock) substitutes each `{F9}`-style token with that indicator's SERVED label off
  * state.lastView.indicators (unknown/unloaded id ⇒ the bare id). Those labels come from served data,
  * so they are esc()'d at substitution - NO hand-typed indicator label ever enters this file (same
  * rule as legImpactClauses deriving its roster from the served weight table). Keyed by
