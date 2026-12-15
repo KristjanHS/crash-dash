@@ -45,10 +45,8 @@ try {
   const detail = page.locator("#zone-d");
   await detail.locator("select.leg-picker").selectOption(DETAIL_LEG);
   await detail.locator("svg[data-chart-slot]").first().waitFor({ timeout: 30_000 });
-  await page.waitForLoadState("networkidle");
-  if ((await detail.innerText()).includes("No history yet")) {
-    throw new Error(`Indicator detail for ${DETAIL_LEG} shows a "No history yet" row`);
-  }
+  const msgs = await detail.locator(".chart-msg").allInnerTexts();
+  if (msgs.length) throw new Error(`Indicator detail for ${DETAIL_LEG} shows a message row: ${msgs.join(" | ")}`);
   await page.mouse.move(0, 0);
   await detail.screenshot({ path: DETAIL_OUT });
 
