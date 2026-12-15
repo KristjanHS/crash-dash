@@ -323,10 +323,12 @@ warn_recap() {
 # pinned `<sha>:refs/heads/<branch>`, so without this step a release reached prod and then died at
 # the push (2026-11-13: 58 in-window commits, prod ahead of origin). Folding here, before the pin,
 # makes the folded commit the one that is verified, deployed and pushed.
-#   · window open now, or within SHIP_PUSH_HORIZON_S (a ship takes 5–15 min) ⇒ NO-PUSH release
+#   · window open now, or within SHIP_PUSH_HORIZON_S ⇒ NO-PUSH release
 #     [USER 2026-11-13]: no fold, deploy as usual, §6 skips the push with a note, and the next
 #     out-of-window `make ship` folds + pushes. Prod is ahead of origin until then — chosen over a
-#     stale board (a weekday ladder ship may land in the window; its timer runs horizon 0).
+#     stale board. Default horizon 0 [USER 2026-12-15: a ship before 08:00 must push]: the hook
+#     refuses only while the window is open, and §6 re-checks the clock right before the push, so
+#     a ship that runs into the window still skips its push instead of being refused.
 #   · count, range and fold base all come from the hook itself (runpy: `work_commits` /
 #     `fold_base` over its own `HEAD --not --remotes` range) — never a re-typed copy, so what is
 #     folded is exactly what the hook would refuse, and a merge with no in-window commit passes;
@@ -338,7 +340,7 @@ warn_recap() {
 #     one except for the repoint commit (sha cites in tracked files), so staged and unstaged
 #     work survives, and read-tree refuses rather than clobber a dirty file the repoint touches.
 POLICY_PY=""   # §00: the script hook.<ship.pushPolicyHook>.command runs
-SHIP_PUSH_HORIZON_S="${SHIP_PUSH_HORIZON_S:-2700}"
+SHIP_PUSH_HORIZON_S="${SHIP_PUSH_HORIZON_S:-0}"
 SHIP_PUSH=1
 POLICY_GATE=0   # 1 once §00 finds the policy hook configured AND its script present
 FOLD_BRANCH=""
