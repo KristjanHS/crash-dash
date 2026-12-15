@@ -22,8 +22,6 @@ lifted the level. Scored after each weekday's US close.
 
 [![Indicator detail for the S&P IT leg: its indicators stacked most important first, each with its alert thresholds and a band strip of past states](docs/img/indicator-detail.png)](https://crash-dash-pearl.vercel.app/overview)
 
-`npm run shot:readme` captures all three screenshots from the live page.
-
 ## Quick start
 
 Needs Node 24 (`.nvmrc`).
