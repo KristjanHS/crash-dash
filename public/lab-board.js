@@ -691,7 +691,11 @@ function wireCellTip(field) {
     const openNow = list.hidden;
     list.hidden = !openNow;
     btn.setAttribute("aria-expanded", String(openNow));
-    btn.textContent = btn.textContent.replace(openNow ? "▸" : "▾", openNow ? "▾" : "▸");
+    // Swap the arrow in its own text node: `btn.textContent =` would flatten the button's `.ct-absent-n`
+    // span into plain text, un-hiding the absent count on /overview.
+    const from = openNow ? "▸" : "▾";
+    const arrow = [...btn.childNodes].reverse().find((n) => n.nodeType === 3 && n.nodeValue.includes(from));
+    if (arrow) arrow.nodeValue = arrow.nodeValue.replace(from, openNow ? "▾" : "▸");
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") close();
