@@ -8,7 +8,9 @@ A daily market-danger gauge that says which risk-ladder rung to hold.
 
 crash-dash scores how dangerous markets look right now, from free public data on credit, interest rates,
 inflation and oil. It boils that down to three things: a danger score, an alert level from OK to CRITICAL, and
-which rung to hold on a nine-step ladder from aggressive to defensive equities. It sends an alert to a phone
+which rung to hold on a nine-step ladder from aggressive to defensive equities. A rung is one group of
+stocks: rung 1 is semiconductors, rung 5 the S&P 500, rung 9 consumer staples. As danger rises, it says to
+step down the ladder, for example from semiconductors to the S&P 500. It sends an alert to a phone
 or by email when the level rises or the rung changes. It never trades; an alert means "look closer".
 
 ## ▶ [Open the live app](https://crash-dash-pearl.vercel.app/overview)
@@ -29,8 +31,8 @@ Needs Node 24 (`.nvmrc`).
 ```bash
 git clone https://github.com/KristjanHS/crash-dash.git && cd crash-dash
 npm ci
-npm run preview    # the pages on mock data: http://localhost:4321/overview
-npm run check      # typecheck, lint, unit tests, notify-band oracle
+npm run preview    # the pages on mock data: http://localhost:4321/overview (holds the terminal; Ctrl+C stops it)
+npm run check      # in a second terminal: typecheck, lint, unit tests, notify-band oracle
 ```
 
 A real scoring run (`npm start`) also needs Docker for the local Supabase stack: [docs/running.md](docs/running.md).
@@ -82,10 +84,16 @@ and refuses to publish anything but the public one. `npm run check` re-runs the 
 lists what CI gates on, and a hook (`.claude/hooks/guard-ask.sh`) warns the agent before it edits a gate.
 
 The worked trails, each with its diff and the check that guards it now, are in
-[docs/how-it-was-built.md](docs/how-it-was-built.md). They follow the same
-[plan, review and gate loop](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) as every other change.
+[docs/how-it-was-built.md](docs/how-it-was-built.md). They follow the same plan, review and gate loop as
+every other change.
 
-Outcomes, as shares of the commits an agent co-authored, up to this README's last edit.
+**For engineering managers:** this repo is one worked example of the
+[delivery process](https://github.com/KristjanHS/claudeconf/blob/main/docs/delivery-process.md) described in
+claudeconf; its [measurements](https://github.com/KristjanHS/claudeconf/blob/main/docs/measurements/README.md) are there too.
+
+Outcomes, as shares of the commits an agent co-authored since the repository went public, up to this
+README's last edit. The earlier history is squashed into one commit, so the review fixes in trails 1 and 4
+of [docs/how-it-was-built.md](docs/how-it-was-built.md) are not counted.
 `node scripts/outcome-stats.mjs` computes them from the git history, and `scripts/outcome-stats.test.ts` checks
 the table against it. That test runs only locally, because CI's shallow clone lacks the history.
 
