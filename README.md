@@ -20,8 +20,6 @@ lifted the level. Scored after each weekday's US close.
 
 [![The danger ledger further down the same page: one row per sleeve, sorted by its own danger score, with one signal cell per indicator family](docs/img/danger-ledger.png)](https://crash-dash-pearl.vercel.app/overview)
 
-`npm run shot:readme` captures both screenshots from the live page.
-
 ## Quick start
 
 Needs Node 24 (`.nvmrc`).
