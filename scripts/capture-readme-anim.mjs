@@ -77,7 +77,10 @@ function dialOf(s) {
   const leadingFiring = firing(["credit", "rates"]);
   const coincidentFiring = firing(["volatility", "cross-asset", "trend"]);
   const positionP = coincidentFiring / 3;
-  const rung = Math.min(9, 1 + 3 * leadingFiring + 2 * positionP + s.bump);
+  let rung = Math.min(9, 1 + 3 * leadingFiring + 2 * positionP + s.bump);
+  // Two-key caps: unfired ≤ rung 5, unprimed ≤ rung 3 (rungs 7–9 need both).
+  if (!coincidentFiring) rung = Math.min(rung, 5);
+  if (!leadingFiring) rung = Math.min(rung, 3);
   const dangerScore = (rung - 1) / 8;
   const regime = ["Calm", "Caution", "Stress", "Crisis"][Math.min(3, Math.floor(dangerScore / 0.25))];
   return {
@@ -86,12 +89,13 @@ function dialOf(s) {
   };
 }
 // The board GIF shows the families board as a run of this code serves it: each family keeps only the members its
-// default feeds fill, and a family left with none is "no feed". Its states reuse the ledger's legs (off screen).
+// default feeds fill (hand-listed), and a family left with none is "no feed". Its states reuse the ledger's legs
+// (off screen); with no coincident family fed, the dial caps at rung 5 and cross-asset's systemic bump is 0.
 const BOARD_IDS = new Set(["F3", "EBP", "R1", "R2", "R3", "R4", "R7", "R8", "EURC", "ESTR", "G1"]);
 const BOARD_STATES = [
-  { ...STATES[0], board: true, families: {} },
-  { ...STATES[1], board: true, id: "rates", families: { rates: "AMBER" } },
-  { ...STATES[2], board: true, families: { credit: "RED", rates: "AMBER", geopolitics: "AMBER" } },
+  { ...STATES[0], board: true, id: "board-calm", families: {} },
+  { ...STATES[1], board: true, id: "board-rates", families: { rates: "AMBER" } },
+  { ...STATES[2], board: true, id: "board-credit", bump: 0, families: { credit: "RED", rates: "AMBER", geopolitics: "AMBER" } },
 ];
 const ALL_STATES = [...STATES, ...BOARD_STATES];
 for (const s of ALL_STATES) s.dial = dialOf(s);
@@ -240,7 +244,12 @@ async function show(page, s) {
   if (current === s) return;
   current = s;
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await page.waitForFunction((r) => document.querySelector("#regime")?.textContent.includes(r), s.dial.regime);
+  // Two states can share a regime (the ledger's calm, then the board's), so the stub-tile count must match too.
+  await page.waitForFunction(
+    ([r, stubs]) =>
+      document.querySelector("#regime")?.textContent.includes(r) && document.querySelectorAll("#tiles .tile.s").length === stubs,
+    [s.dial.regime, s.board ? 4 : 0],
+  );
   await check(page, s);
 }
 
@@ -288,16 +297,17 @@ try {
   await page.waitForSelector("#dfGrid.show-attrib");
   await check(page, current);
   await mkdir(fileURLToPath(new URL("../docs/img/", import.meta.url)), { recursive: true });
-  // Both panels keep their tallest state's height (own background), so frames match in size
-  // and the families board's height can't shift the ledger below it.
-  const tallest = VIEWS.map(() => 0);
+  // While a view records, both panels keep their tallest height over that view's states (own background), so
+  // frames match in size and the families board's height can't shift the ledger below it. Measured unpinned.
+  const tallest = VIEWS.map(() => VIEWS.map(() => 0));
   for (const [i, v] of VIEWS.entries()) {
     for (const s of v.states) {
       await show(page, s);
-      tallest[i] = Math.max(tallest[i], (await page.locator(v.sel).boundingBox()).height);
+      for (const [j, w] of VIEWS.entries()) tallest[i][j] = Math.max(tallest[i][j], (await page.locator(w.sel).boundingBox()).height);
     }
   }
-  const css = VIEWS.map((v, i) => `${v.sel}{box-sizing:border-box!important;min-height:${Math.ceil(tallest[i])}px!important}`);
+  const pin = (i) => VIEWS.map((w, j) => `${w.sel}{box-sizing:border-box!important;min-height:${Math.ceil(tallest[i][j])}px!important}`).join("\n");
+  const css = [];
   // Rows gliding past each other stay opaque, so their text never overlaps. On the row, not its cells:
   // the empty-signal cell (.sg-na) is itself translucent.
   const panel = await page.evaluate(() => getComputedStyle(document.querySelector("#dangerField")).backgroundColor);
@@ -305,7 +315,9 @@ try {
   // Rows paint over the attribution row, whose fading children would otherwise stack above a gliding row.
   css.push("#dfGrid tbody tr.df-row{position:relative;z-index:1}");
   await page.addStyleTag({ content: css.join("\n") });
-  for (const view of VIEWS) {
+  const pinTag = await page.addStyleTag({ content: "/* pin */" });
+  for (const [i, view] of VIEWS.entries()) {
+    await pinTag.evaluate((el, text) => (el.textContent = text), pin(i));
     const frames = await capture(page, view, dir);
     await encode(frames, view.out, dir);
     const { size } = await stat(img(view.out));
