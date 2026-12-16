@@ -193,15 +193,19 @@ diagnose() {
 # would run up to 9 minutes in exactly the failure this script exists to survive (a dead host route
 # can stall rather than refuse — the kill-kong fault injection only covers the fast-refusal half).
 # Deadline arithmetic keeps the wall clock inside the budget (+ one in-flight probe).
+# The DB port is gated too: it is forwarded on its own, and `migration up --db-url` is the first host
+# touch of :55322 — 2026-12-16 it refused (ECONNREFUSED) while the db container was docker-healthy and
+# :55321 served 200, and `make ship` died on it. A dead forward here escalates like a dead :55321.
 wait_ready() {
-  local budget="${1:-90}" code=""
+  local budget="${1:-90}" code="" db="closed"
   local deadline=$((SECONDS + budget))  # separate statement: `local a=$1 b=$((a))` reads a as unset
   while [ "$SECONDS" -lt "$deadline" ]; do
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$CI_READY_URL" || true)
-    [ "$code" = "200" ] && return 0
+    if timeout 5 bash -c "exec 3<>/dev/tcp/127.0.0.1/$CI_DB_PORT" 2>/dev/null; then db="open"; else db="closed"; fi
+    [ "$code" = "200" ] && [ "$db" = "open" ] && return 0
     sleep 1
   done
-  echo "ci-stack.sh: $CI_READY_URL never served 200 in ${budget}s (last HTTP ${code:-none})" >&2
+  echo "ci-stack.sh: not ready in ${budget}s — $CI_READY_URL last HTTP ${code:-none}, DB port :$CI_DB_PORT $db" >&2
   return 1
 }
 
