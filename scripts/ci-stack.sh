@@ -185,17 +185,19 @@ diagnose() {
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$CI_READY_URL" || true)
   # curl still WRITES the 000 placeholder before exiting non-zero, so never append a fallback here.
   echo "readiness probe: HTTP ${code:-none} <- $CI_READY_URL"
+  if timeout 5 bash -c "exec 3<>/dev/tcp/127.0.0.1/$CI_DB_PORT" 2>/dev/null; then echo "DB port :$CI_DB_PORT open"; else echo "DB port :$CI_DB_PORT closed"; fi
   echo "----------------------------"
 }
 
-# Poll the CLI's own readiness endpoint until it serves 200. Budget is ELAPSED SECONDS, not an
+# Poll until the CLI's readiness endpoint serves 200 AND :55322 accepts TCP. Budget is ELAPSED SECONDS, not an
 # attempt count: a probe that hangs costs `--max-time 5` + the 1s sleep, so a 90-iteration loop
 # would run up to 9 minutes in exactly the failure this script exists to survive (a dead host route
 # can stall rather than refuse — the kill-kong fault injection only covers the fast-refusal half).
-# Deadline arithmetic keeps the wall clock inside the budget (+ one in-flight probe).
+# Deadline arithmetic keeps the wall clock inside the budget (+ one in-flight pass: ≤ 5s curl + 5s TCP).
 # The DB port is gated too: it is forwarded on its own, and `migration up --db-url` is the first host
 # touch of :55322 — 2026-12-16 it refused (ECONNREFUSED) while the db container was docker-healthy and
-# :55321 served 200, and `make ship` died on it. A dead forward here escalates like a dead :55321.
+# :55321 served 200, and `make ship` died on it. A REFUSED :55322 escalates like a dead :55321; a
+# forward that accepts then resets passes this TCP check and still fails at `migration up`.
 wait_ready() {
   local budget="${1:-90}" code="" db="closed"
   local deadline=$((SECONDS + budget))  # separate statement: `local a=$1 b=$((a))` reads a as unset
