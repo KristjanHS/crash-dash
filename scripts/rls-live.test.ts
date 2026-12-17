@@ -8,11 +8,11 @@ import { hasDb } from "../src/store.test-helpers.js";
 
 /** RLS-off tables, with the reason. `_disposable_stack` = ci-stack.sh's CI marker, not a migration table. */
 const NO_RLS: Record<string, string> = { _disposable_stack: "ci marker" };
-/** WARN+ advisor findings kept on purpose, keyed `<name> <detail>`. A stale row fails. */
-const ADVISOR_KEEP: Record<string, string> = {
-  "fkey_to_auth_unique Table `auth`.`refresh_tokens` has a foreign key `refresh_tokens_parent_fkey` referencing an auth unique constraint":
-    "GoTrue's own table (local stack runs GoTrue so `status -o env` emits the service-role key) — not our schema",
-};
+/** WARN+ advisor findings kept on purpose, keyed `<name> <detail>`. A stale row fails. NO_RLS tables'
+ *  `rls_disabled_in_public` ERROR is the same fact as their NO_RLS row (flagged since postgres 17.11 / CLI 2.122). */
+const ADVISOR_KEEP: Record<string, string> = Object.fromEntries(
+  Object.entries(NO_RLS).map(([t, why]) => [`rls_disabled_in_public Table \`public.${t}\` is public, but RLS has not been enabled.`, why]),
+);
 
 const RLS_OFF_SQL = `select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity order by 1`;
